@@ -2,6 +2,8 @@
 
 [**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)
 
+[How to read the results: terms, units and a worked example](docs/verification/numeric-qualifiers.md#how-to-read-this-report)
+
 [Historical 16-processor power catalogue: ISA, compiled C listings and instruction counts](docs/verification/generated-c-processors.md)
 
 The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.

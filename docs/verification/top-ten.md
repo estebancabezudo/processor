@@ -2,6 +2,8 @@
 
 Of 168 machines, 68 passed all three tasks in the [Boolean suite](../../suite.json). Sixteen tied for first place with eight executed instruction words across the three programs. The table shows ten of those joint winners. To make the selection reproducible, ties are displayed by increasing word width, register count, then numeric operation signature. These display keys carry no performance weight.
 
+Here *word bits* is the width of a data value. A *writable register* holds one such value. The instruction set (ISA) lists the available operations in order of their numeric codes (opcodes). The three task columns count executed instructions, including the final STOP. [Guide to reading processor reports](numeric-qualifiers.md#how-to-read-this-report)
+
 | Processor ID | Word bits | Writable registers | ISA in opcode order (0, 1, 2) | Intersection | Union | Exclusive difference | Total |
 |---|---:|---|---|---:|---:|---:|---:|
 | `w8-r1-6.8` | 8 | R0 | STOP, XOR, AND | 2 | 4 | 2 | 8 |

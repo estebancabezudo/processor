@@ -1,15 +1,33 @@
 # Four generated processors that execute the full C suite
 
-The 384-candidate grid admitted four processors. Each executed the same 32 workload cases, including the same ordered peripheral reads and write. The ranking uses modeled sequential cycles, then total program words. Each row links to the exact candidate code.
+We tried 384 simulated processor designs. Four ran all three C programs correctly on the same 32 sets of inputs, including reading from and writing to a simulated device. The table orders them by estimated clock ticks for all 32 runs. A tie goes to the smaller compiled programs.
 
-| Rank | Processor | Writable registers | ISA size | Stored words | Executed instructions | Sequential cycles |
+## How to read this report
+
+| Term in the report | What it tells you |
+|---|---|
+| Test case (cases) | One run of a program with specified inputs and an expected result. Computing 3 raised to 5 and checking for 243 is one case. |
+| Writable registers | How many places inside the processor a program can use to hold a value. Each holds 32 bits here. The count excludes the constant zero register and the separate program counter. |
+| Instruction set (ISA) size | How many different operations the processor offers. ISA stands for *instruction set architecture*. A program can use the same operation many times. |
+| Program size (stored words) | How many instructions the compiled program contains, counting each stored line once. Here one *instruction word* stores one operation and its operands (the values, registers or addresses it works with). It has no assigned size in bytes. The summary adds the sizes of the three separate programs. |
+| Start address (entry PC) | Where the processor begins running the program. PC stands for *program counter*, which holds the address of the next instruction. In these listings, addresses start at 0 and advance by one per stored word. |
+| Executed instructions | How many instructions the simulator actually ran, added across the indicated test cases. An instruction inside a loop counts again on every visit. |
+| Estimated clock ticks (sequential cycles) | A clock cycle is one tick of the processor clock. This model adds the assumed cost of each executed instruction and each device wait, one after another. To estimate seconds, divide the ticks by the clock frequency in ticks per second. |
+
+**Read one actual row.** On the first processor, the power program occupies **28** instruction words at addresses 0–27. It starts at **16**, where it sets up the call to the power calculation. Across **6** test cases the simulator executed **244** instructions. The timing model estimates **1,438** ticks for that work, including 32 ticks each time it executes a multiply. You can follow those same numbers in the [first processor listing](#mmio-with-mul).
+
+**Processor names.** MMIO means *memory-mapped input/output*: the processor communicates with a peripheral (an attached device) by reading or writing an assigned address. The *ports* variants use dedicated input/output instructions and a port number. MUL is the instruction that multiplies two values and keeps the low 32 bits. The *software multiply* variants compute that part of the product with a loop.
+
+| Rank | Processor | Writable registers | Available operations | Program size (words) | Instructions executed in 32 runs | Estimated clock ticks |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | [MMIO with MUL](#mmio-with-mul) | 32 | 25 | 695 | 35,088 | 40,511 |
 | 2 | [Ports with MUL](#ports-with-mul) | 32 | 27 | 713 | 35,280 | 40,607 |
 | 3 | [MMIO with software multiply](#mmio-with-software-multiply) | 32 | 24 | 758 | 40,213 | 42,505 |
 | 4 | [Ports with software multiply](#ports-with-software-multiply) | 32 | 26 | 776 | 40,405 | 42,601 |
 
-Each section gives the complete opcode map and logical assembly. Expand a listing to inspect every word, including compiler-generated arithmetic helpers. Addresses count words from zero within each independent program. The first integer in each encoded word indexes the local opcode map. The common register convention uses R0 for zero, R1 for return, R2 for the stack pointer and R4/R5 for arguments or return values. R9–R11 are compiler scratch registers. R32 is within the budget of these candidates; the budget does not imply every register is touched. All programs advance a separate PC.
+**Reading a line of compiled code.** At address 16 in the first power listing, the encoded word `[0, 2, 2, -16]` is shown in *assembly* (a human-readable instruction) as `ADDI R2, R2, -16`. The first number, the *opcode*, selects the operation. Here 0 selects “add a constant.” The other numbers select the destination register R2, the source register R2 and the constant −16. The instruction subtracts 16 from the stack pointer, reserving 16 bytes of temporary memory. The opcode map above each listing is the key for that processor.
+
+R0 always reads as zero. R1 holds a return address so a function can go back to its caller. R2 tracks the stack, the memory used to save values during calls. R4/R5 carry function inputs or results. R9–R11 are temporary registers available to the compiler. The 32-register budget describes capacity; individual programs may use fewer.
 
 All four include ADD, signed high-half multiplication (MULH), unsigned division (DIVU) and remainder (REMU). The software-multiply variants implement the low product with shift-and-add instructions. In the MMIO pair, native MUL executes 101 times across the full suite. Changing its latency from 32 to 52 cycles, with every other model parameter fixed, raises the native cost from 40,511 to 42,531 cycles. The software variant stays at 42,505. The crossover assumes equal clock periods. Physical timings and construction costs remain unmeasured.
 
@@ -19,7 +37,7 @@ Candidate ID: `w32-r32-mmio-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.S
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MUL`, `22 MULH`, `23 DIVU`, `24 REMU`.
 
-| Program | Cases | Entry PC | Stored words | Executed instructions | Sequential cycles |
+| Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
 | [examples/power.c](../../examples/power.c) | 6 | 16 | 28 | 244 | 1,438 |
 | [examples/operators.c](../../examples/operators.c) | 13 | 0 | 87 | 1,089 | 3,728 |
@@ -753,7 +771,7 @@ Candidate ID: `w32-r32-ports-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MUL`, `22 MULH`, `23 DIVU`, `24 REMU`, `25 IN`, `26 OUT`.
 
-| Program | Cases | Entry PC | Stored words | Executed instructions | Sequential cycles |
+| Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
 | [examples/power.c](../../examples/power.c) | 6 | 16 | 34 | 280 | 1,456 |
 | [examples/operators.c](../../examples/operators.c) | 13 | 0 | 93 | 1,167 | 3,767 |
@@ -1505,7 +1523,7 @@ Candidate ID: `w32-r32-mmio-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.S
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MULH`, `22 DIVU`, `23 REMU`.
 
-| Program | Cases | Entry PC | Stored words | Executed instructions | Sequential cycles |
+| Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
 | [examples/power.c](../../examples/power.c) | 6 | 34 | 46 | 1,374 | 1,452 |
 | [examples/operators.c](../../examples/operators.c) | 13 | 0 | 114 | 3,974 | 5,404 |
@@ -2302,7 +2320,7 @@ Candidate ID: `w32-r32-ports-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MULH`, `22 DIVU`, `23 REMU`, `24 IN`, `25 OUT`.
 
-| Program | Cases | Entry PC | Stored words | Executed instructions | Sequential cycles |
+| Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
 | [examples/power.c](../../examples/power.c) | 6 | 34 | 52 | 1,410 | 1,470 |
 | [examples/operators.c](../../examples/operators.c) | 13 | 0 | 120 | 4,052 | 5,443 |

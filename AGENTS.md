@@ -7,3 +7,5 @@
 - [PROCESSOR-004] Qualify generated processors by compiling each required C workload to their declared ISA and executing it with their register, memory and peripheral contract. Exclude failed candidates from rankings.
 
 - [PROCESSOR-005] Require hardwired instruction control. Rank eligible candidates by explicit clock-cycle models and identify measured versus assumed timing. Retain instruction counts, program size and physical costs as separate metrics.
+
+- [PROCESSOR-006] In operator reports, define metrics, units, acronyms and processor terms at first use or beside the table. State what each total covers and illustrate unfamiliar counts with a verified example.

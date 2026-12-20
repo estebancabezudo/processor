@@ -2,6 +2,8 @@
 
 Experiment at revision `00e6cb0` with Clang 19.1.7. All 16 generated machines use 32-bit words. Ten compiled the [same C program](../../examples/power.c) and passed all six [configured cases](../../c-search.json). The program reads two words from a peripheral, computes a power modulo 2³² and writes one result.
 
+For definitions of registers, instruction words, opcodes and execution counts, see the [guide to reading processor reports](numeric-qualifiers.md#how-to-read-this-report). This historical ranking uses executed instruction counts.
+
 ## Qualified processors
 
 Select a processor to see its instructions, register roles, entry address, full program and execution counts. ISA size counts available operations. Program words count instructions stored once. Executed instructions include every loop iteration, call and I/O operation across the six runs. Tied machines share a rank.
