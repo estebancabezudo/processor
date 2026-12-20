@@ -36,3 +36,7 @@ Results rank solved tasks first, then total executed words for the solved tasks.
 Keep each selected logical model and its tests as the contract for multiple competing physical realizations. Explore direct transistor networks, pass-transistor logic and other circuit families alongside gate-based designs. Require logical equivalence and electrical validation (including signal levels, loading and restoration) before pricing a realization. Later comparisons must account for delay, energy, performance per transistor and per currency unit, component costs and variety, solder joints, board area, routing, assembly, diagnosis, modularity and repairability. Unknown costs stay unknown; a gate count is not a physical measurement.
 
 Run `python3 -m unittest -v` for focused checks. Generated results stay under the ignored files directory.
+
+## Compiling C and comparing peripheral interfaces
+
+A separate experimental Control32 model compiles a freestanding C example with Clang 19 and executes it with a simulated peripheral. Run `python3 control32.py 3 5 --io mmio --listing` or select `--io ports`. The [worked comparison](docs/verification/top-ten.md#running-a-c-program-with-a-peripheral) includes the ISA, generated instructions, measured program lengths and planned readiness-protocol experiments. The Boolean screening tool still requires only Python. Running the Control32 tests also requires clang-19 on PATH.

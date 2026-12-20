@@ -1,0 +1,163 @@
+"""Architecture and design
+Compile freestanding C via Clang's register allocation and instruction selection.
+Translate a small assembly subset to Control32 logical instructions. Execute
+only the resulting candidate program against a separate memory and device bus.
+"""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+
+MASK = (1 << 32) - 1
+PORT = 0x1000
+STACK_BYTES = 256
+REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4")
+DEFAULT_SOURCE = Path(__file__).with_name("examples") / "power.c"
+
+
+def compile_program(source, mode="mmio"):
+    if mode not in ("mmio", "ports"):
+        raise ValueError(f"Unknown I/O mode: {mode}")
+    command = ["clang-19", "--target=riscv32", "-march=rv32im", "-mabi=ilp32",
+               "-O1", "-fno-inline", "-fno-optimize-sibling-calls", "-ffreestanding", "-S", str(source), "-o", "-"]
+    if mode == "ports":
+        command.insert(1, "-DEXPLICIT_PORT_IO")
+    assembly = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
+    code, labels = assemble(assembly, mode)
+    return code, labels["power_ports" if mode == "ports" else "power_device"], mode
+
+
+def assemble(assembly, mode):
+    labels = {}
+    instructions = []
+    for raw in assembly.splitlines():
+        line = raw.partition("#")[0].strip()
+        if not line:
+            continue
+        if line.endswith(":"):
+            label = line[:-1]
+            if label in labels:
+                raise ValueError(f"Duplicate label: {label}")
+            labels[label] = len(instructions)
+            continue
+        op, *args = line.replace(",", " ").split()
+        if op in {".text", ".attribute", ".file", ".globl", ".p2align", ".type",
+                  ".size", ".ident", ".addrsig"} or line.startswith('.section\t".note.GNU-stack"'):
+            continue
+        instructions.append((op, args))
+
+    def reg(name):
+        return REGISTERS.index(name)
+
+    code = []
+    for op, args in instructions:
+        match op, args:
+            case "li", [d, n]:
+                word = ("ADDI", reg(d), 0, int(n, 0))
+            case "mv", [d, a]:
+                word = ("ADDI", reg(d), reg(a), 0)
+            case ("addi" | "andi" | "srli"), [d, a, n]:
+                word = (op.upper(), reg(d), reg(a), int(n, 0))
+            case "mul", [d, a, b]:
+                word = ("MUL", reg(d), reg(a), reg(b))
+            case ("beqz" | "bnez"), [a, label]:
+                word = ("BR", reg(a), int(op == "bnez"), labels[label])
+            case "call", ["input_word"] if mode == "ports":
+                word = ("IN", reg("a0"), reg("a0"))
+            case "call", ["output_word"] if mode == "ports":
+                word = ("OUT", reg("a1"), reg("a0"))
+            case ("j" | "call"), [label]:
+                word = ("LINK", int(op == "call"), labels[label])
+            case "ret", []:
+                word = ("JREG", reg("ra"))
+            case ("lw" | "sw"), [r, address]:
+                match_address = re.fullmatch(r"(-?\d+)\((\w+)\)", address)
+                if not match_address:
+                    raise ValueError(f"Unsupported address: {address}")
+                offset, base = match_address.groups()
+                word = (op.upper(), reg(r), reg(base), int(offset))
+            case _:
+                raise ValueError(f"Unsupported compiler output: {op} {args}")
+        code.append(word)
+    return code, labels
+
+
+def run(image, base, exponent, step_limit=10000):
+    code, pc, mode = image
+    regs = [0] * len(REGISTERS)
+    regs[1:3] = [MASK, STACK_BYTES]
+    if mode == "mmio":
+        regs[4] = PORT
+    ram = [0] * (STACK_BYTES // 4)
+    inputs = (base & MASK, exponent & MASK)
+    events = []
+    for steps in range(1, step_limit + 1):
+        if not 0 <= pc < len(code):
+            raise ValueError(f"Invalid instruction address: {pc}")
+        op, *args = code[pc]
+        pc += 1
+        d = args[0]
+        if op == "JREG":
+            pc = regs[d]
+            if pc == MASK:
+                return events, steps
+        elif op in ("IN", "OUT") and mode == "ports":
+            port = regs[args[1]]
+            if op == "IN" and port in (0, 1):
+                regs[d] = inputs[port]
+                events.append(("read", port, regs[d]))
+            elif op == "OUT" and port == 2:
+                events.append(("write", port, regs[d]))
+            else:
+                raise ValueError(f"Invalid port access: {op} at {port}")
+        elif op == "LINK":
+            regs[d], pc = pc, args[1]
+        elif op == "BR":
+            if bool(regs[d]) == bool(args[1]):
+                pc = args[2]
+        else:
+            a, n = regs[args[1]], args[2]
+            if op == "ADDI":
+                regs[d] = (a + n) & MASK
+            elif op == "ANDI":
+                regs[d] = a & n
+            elif op == "SRLI":
+                regs[d] = a >> n
+            elif op == "MUL":
+                regs[d] = (a * regs[n]) & MASK
+            elif op in ("LW", "SW"):
+                address = (a + n) & MASK
+                if address < STACK_BYTES and address % 4 == 0:
+                    if op == "LW":
+                        regs[d] = ram[address // 4]
+                    else:
+                        ram[address // 4] = regs[d]
+                elif mode == "mmio" and op == "LW" and address in (PORT, PORT + 4):
+                    regs[d] = inputs[(address - PORT) // 4]
+                    events.append(("read", address, regs[d]))
+                elif mode == "mmio" and op == "SW" and address == PORT + 8:
+                    events.append(("write", address, regs[d]))
+                else:
+                    raise ValueError(f"Invalid bus access: {op} at {address:#x}")
+            else:
+                raise ValueError(f"Unknown Control32 instruction: {op}")
+        regs[0] = 0
+    raise ValueError("Program exceeded the instruction limit")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Compile and run a Control32 peripheral program")
+    parser.add_argument("base", type=int)
+    parser.add_argument("exponent", type=int)
+    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--listing", action="store_true")
+    parser.add_argument("--io", choices=("mmio", "ports"), default="mmio")
+    options = parser.parse_args()
+    image = compile_program(options.source, options.io)
+    if options.listing:
+        for index, instruction in enumerate(image[0]):
+            print(index, *instruction)
+    events, steps = run(image, options.base, options.exponent)
+    print(f"{len(image[0])} program words, {steps} executed instructions")
+    for action, address, value in events:
+        print(f"{action:5} {address:#06x} {value}")
