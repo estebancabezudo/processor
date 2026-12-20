@@ -5,3 +5,5 @@
 - [PROCESSOR-003] Preserve a small, headless project. Store generated experiments under ignored files/ and report simulated, estimated and measured costs separately.
 
 - [PROCESSOR-004] Qualify generated processors by compiling each required C workload to their declared ISA and executing it with their register, memory and peripheral contract. Exclude failed candidates from rankings.
+
+- [PROCESSOR-005] Require hardwired instruction control. Rank eligible candidates by explicit clock-cycle models and identify measured versus assumed timing. Retain instruction counts, program size and physical costs as separate metrics.

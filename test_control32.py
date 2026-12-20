@@ -29,7 +29,7 @@ class PeripheralProgramTest(unittest.TestCase):
 class GeneratedProcessorTest(unittest.TestCase):
     def test_grid_and_software_multiply(self):
         from c_search import search
-        report = search(DEFAULT_SOURCE.parent.parent / "c-search.json")
+        report = search(DEFAULT_SOURCE.parent.parent / "c-search-power.json")
         rows = {r["id"]: r for r in report["candidates"]}
         self.assertEqual(len(rows), 16)
         self.assertEqual(len(report["ranking"]), 10)
@@ -45,3 +45,44 @@ class GeneratedProcessorTest(unittest.TestCase):
             events, _ = run((program["code"], program["entry"], "mmio"), a, b,
                             step_limit=100000, isa=soft["isa"], writable_registers=11)
             self.assertEqual(events[-1], ("write", PORT + 8, pow(a, b, 1 << 32)))
+
+
+class ExpandedSearchTest(unittest.TestCase):
+    def test_operator_coverage_and_mandatory_numeric_gate(self):
+        from c_search import search
+        from hardwired import decoder
+
+        report = search(DEFAULT_SOURCE.parent.parent / "c-search.json")
+        rows = report["candidates"]
+        self.assertEqual(len(rows), 384)
+        self.assertEqual(len({row["id"] for row in rows}), len(rows))
+        for row in rows:
+            self.assertIn("always_comb", decoder(row))
+            for sample in row["measurements"]:
+                self.assertEqual(sample["cycles"]["single_cycle"], sum(sample["instructions"].values()))
+        self.assertTrue(any("examples/operators.c" in row["passed_workloads"] for row in rows))
+        for name, ranked in report["rankings"].items():
+            self.assertEqual(set(ranked), {r["id"] for r in rows if r["eligible"]})
+            self.assertTrue(all(len(r["passed_workloads"]) == 3 for r in rows if r["id"] in ranked))
+        self.assertTrue(all("reason" in r for r in rows if not r["eligible"]))
+
+    def test_latency_reverses_ranking(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from c_search import search
+
+        grid = json.loads((DEFAULT_SOURCE.parent.parent / "c-search-power.json").read_text())
+        grid.update(writable_registers=[11], io=["mmio"], primary_clock_model="slow",
+                    clock_models={"short": {}, "slow": {"MUL": 33, "LW": 2, "SW": 2, "io_wait": 2}})
+        grid["workloads"][0]["source"] = str(DEFAULT_SOURCE)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "grid.json"
+            path.write_text(json.dumps(grid))
+            report = search(path)
+        rows = {r["id"]: r for r in report["candidates"]}
+        self.assertIn("MUL", rows[report["rankings"]["short"][0]]["isa"])
+        self.assertNotIn("MUL", rows[report["ranking"][0]]["isa"])
+        native = rows["w32-r11-mmio-MUL"]
+        soft = rows["w32-r11-mmio-ADD"]
+        self.assertEqual((native["cycles"]["slow"], soft["cycles"]["slow"]), (1474, 1452))

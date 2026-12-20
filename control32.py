@@ -11,7 +11,9 @@ import subprocess
 MASK = (1 << 32) - 1
 PORT = 0x1000
 STACK_BYTES = 256
-REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4")
+REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4",
+             None, None, None, "a5", "a6", "a7", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
+             "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10")
 DEFAULT_SOURCE = Path(__file__).with_name("examples") / "power.c"
 
 
@@ -19,7 +21,7 @@ def compile_program(source, mode="mmio"):
     if mode not in ("mmio", "ports"):
         raise ValueError(f"Unknown I/O mode: {mode}")
     command = ["clang-19", "--target=riscv32", "-march=rv32im", "-mabi=ilp32",
-               "-O1", "-fno-inline", "-fno-optimize-sibling-calls", "-ffreestanding", "-S", str(source), "-o", "-"]
+               "-std=c11", "-O1", "-fno-inline", "-fno-optimize-sibling-calls", "-ffreestanding", "-S", str(source), "-o", "-"]
     if mode == "ports":
         command.insert(1, "-DEXPLICIT_PORT_IO")
     assembly = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
@@ -52,20 +54,33 @@ def assemble(assembly, mode):
     code = []
     for op, args in instructions:
         match op, args:
+            case "lui", [d, n]:
+                word = ("ADDI", reg(d), 0, (int(n, 0) << 12) & MASK)
             case "li", [d, n]:
                 word = ("ADDI", reg(d), 0, int(n, 0))
             case "mv", [d, a]:
                 word = ("ADDI", reg(d), reg(a), 0)
             case ("addi" | "andi" | "srli"), [d, a, n]:
                 word = (op.upper(), reg(d), reg(a), int(n, 0))
-            case "mul", [d, a, b]:
-                word = ("MUL", reg(d), reg(a), reg(b))
+            case ("seqz" | "snez"), [d, a]:
+                word = (op.upper(), reg(d), reg(a), 0)
+            case "neg", [d, a]:
+                word = ("SUB", reg(d), 0, reg(a))
+            case "not", [d, a]:
+                word = ("XORI", reg(d), reg(a), -1)
+            case ("slli" | "ori" | "xori"), [d, a, n]:
+                word = (op.upper(), reg(d), reg(a), int(n, 0))
+            case ("add" | "mul" | "mulh" | "sub" | "xor" | "or" | "and" | "sll" | "srl" |
+                  "sltu" | "divu" | "remu"), [d, a, b]:
+                word = (op.upper(), reg(d), reg(a), reg(b))
             case ("beqz" | "bnez"), [a, label]:
                 word = ("BR", reg(a), int(op == "bnez"), labels[label])
             case "call", ["input_word"] if mode == "ports":
                 word = ("IN", reg("a0"), reg("a0"))
             case "call", ["output_word"] if mode == "ports":
                 word = ("OUT", reg("a1"), reg("a0"))
+            case "call", [label] if label not in labels:
+                raise ValueError(f"Unlinked target function: {label}")
             case ("j" | "call"), [label]:
                 word = ("LINK", int(op == "call"), labels[label])
             case "ret", []:
@@ -82,7 +97,7 @@ def assemble(assembly, mode):
     return code, labels
 
 
-def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8):
+def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None):
     code, pc, mode = image
     regs = [0] * (1 + writable_registers)
     regs[1:3] = [MASK, STACK_BYTES]
@@ -99,6 +114,8 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
             if type(op) is not int or not 0 <= op < len(isa):
                 raise ValueError(f"Invalid candidate opcode: {op}")
             op = isa[op]
+        if instruction_counts is not None:
+            instruction_counts[op] = instruction_counts.get(op, 0) + 1
         pc += 1
         d = args[0]
         if op == "JREG":
@@ -129,6 +146,38 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
                 regs[d] = a >> n
             elif op == "ADD":
                 regs[d] = (a + regs[n]) & MASK
+            elif op == "SUB":
+                regs[d] = (a - regs[n]) & MASK
+            elif op == "SEQZ":
+                regs[d] = int(a == 0)
+            elif op == "SNEZ":
+                regs[d] = int(a != 0)
+            elif op == "SLTU":
+                regs[d] = int(a < regs[n])
+            elif op == "SLL":
+                regs[d] = (a << (regs[n] & 31)) & MASK
+            elif op == "SRL":
+                regs[d] = a >> (regs[n] & 31)
+            elif op == "SLLI":
+                regs[d] = (a << n) & MASK
+            elif op == "XOR":
+                regs[d] = a ^ regs[n]
+            elif op == "OR":
+                regs[d] = a | regs[n]
+            elif op == "AND":
+                regs[d] = a & regs[n]
+            elif op == "XORI":
+                regs[d] = (a ^ n) & MASK
+            elif op == "ORI":
+                regs[d] = (a | n) & MASK
+            elif op == "DIVU":
+                regs[d] = a // regs[n] if regs[n] else MASK
+            elif op == "REMU":
+                regs[d] = a % regs[n] if regs[n] else a
+            elif op == "MULH":
+                left = (a ^ 0x80000000) - 0x80000000
+                right = (regs[n] ^ 0x80000000) - 0x80000000
+                regs[d] = (left * right >> 32) & MASK
             elif op == "MUL":
                 regs[d] = (a * regs[n]) & MASK
             elif op in ("LW", "SW"):

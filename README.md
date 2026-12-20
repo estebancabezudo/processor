@@ -1,6 +1,6 @@
 # Processor
 
-[**Generated processor catalogue: ISA, compiled C listings and instruction counts**](docs/verification/generated-c-processors.md)
+[Historical 16-processor power catalogue: ISA, compiled C listings and instruction counts](docs/verification/generated-c-processors.md)
 
 The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.
 
@@ -15,9 +15,38 @@ python3 c_search.py c-search.json > files/c-search/results.json
 
 The [grid](c-search.json) defines the optional instruction catalogue, writable register counts, I/O interfaces and C workloads with expected results. The current device contract reads two unsigned words and writes one. Use paths relative to the grid for additional C sources following the entry points and I/O contract in [power.c](examples/power.c). The C compiler uses a shared Clang front end and a separate lowering step for each generated ISA. Inspect each result's ISA array (index = opcode), entry address and numeric instruction listing. The emulator decodes each word through that candidate's table. Multiplication can lower to a target-side shift-and-add loop when ADD and three scratch registers are available. An unsupported lowering, failed execution or wrong I/O trace disqualifies the candidate. Missing tools are experiment setup errors.
 
-The initial grid enumerates 16 combinations of two optional operations (ADD and MUL), two register budgets (8 and 11 writable registers, plus a constant zero register) and two peripheral interfaces. All use 32-bit words, an explicit base of eight instructions and the same memory model. Ten qualified on the six power cases. Four MMIO candidates tied for fewest executed instructions (244 total, 28 program words), including the eight-register machine with MUL alone as its optional instruction. The 11-register MMIO candidate with ADD alone also qualified (1,374 instructions, 46 program words). These are logical instruction counts. Delay, energy and transistor count have yet to be modeled.
+### Expanded search and qualification
 
-The ranking sorts eligible candidates by total executed instructions, then total program words. Identifier order makes exact ties reproducible. Compilation failure identifies a limitation of this candidate/compiler pairing under the current budget. It does not prove that no instruction sequence exists. This first ABI covers a subset of freestanding C and a constrained seed family. General instruction discovery and other word widths require additional compiler back ends. The earlier Boolean search below supplies operation-level evidence only.
+The current grid generates 384 machines (6 register budgets × 32 optional ISA subsets × 2 I/O interfaces). Budgets range over 8, 11, 16, 21, 24 and 32 writable registers. Five independently optional operations are ADD, MUL, MULH (signed high product), DIVU and REMU. Twelve common bitwise, compare, shift and subtract extensions supplement the original eight base operations. Edit the fixed and optional sets to explore different families. The ABI and application precision in this experiment remain 32 bits. Front-end output is reused only for the same source and interface. The grid limit is 400. Screening stops each candidate at its first failure.
+
+| Mandatory workload in order | Cases per candidate | Candidates passing this stage and all earlier stages |
+|---|---:|---:|
+| [Power and peripheral I/O](examples/power.c) | 6 | 272 |
+| [C11 expression operators](examples/operators.c) | 13 | 24 |
+| [Signed wide integers and floating point](examples/numeric.c) | 13 | 0 |
+
+**The current overall ranking is empty.** The final 24 stop when the target compiler cannot link the 64-bit signed division helper `__divdi3`. The source also needs floating-point support. No host arithmetic helper is substituted for target code. Failed candidates remain in the results with their first failure and measurements on completed programs. A failure establishes a limitation of the machine/compiler pair. Missing target-side runtime routines could be compiled to ordinary candidate instructions in a later experiment.
+
+The operator probe covers the C11 expression operator families, including all compound assignments, prefix/postfix increments and decrements, address and indirection, subscripts, calls, member access, cast, comma, conditional, and short-circuit logic. It also uses a compound literal, generic selection, sizeof and alignment. Inputs vary at runtime. Some source operations are resolved or combined during compilation. The separate numeric probe exercises signed 64-bit and float/double expressions with bounded, defined inputs. The pinned outputs were cross-checked using host GCC. This is an executable freestanding benchmark contract. Exhaustive type combinations, library services, concurrency and all possible C programs are outside its evidence. [WG14 expression specification, section 6.5](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
+
+### Clock-cycle scoring
+
+Eligibility always comes first. Among eligible candidates each clock model ranks ascending total **modeled cycles** across the same required cases, then stored program words. Identifier order makes ties reproducible. Each completed workload records its dynamic opcode histogram, peripheral transfers and cycle estimates. For a model, sum each opcode execution count times its latency, then add the peripheral wait cycles per transfer. The model assumes serial execution without pipeline overlap or cache effects. Unspecified opcodes take one cycle. The primary `sequential` scenario assigns 32 cycles to native multiply, high multiply, divide and remainder, two cycles to each load/store and two extra cycles per peripheral transaction. The alternate `single_cycle` scenario charges one cycle per instruction with immediate I/O. These are editable hypotheses. Cycle counts times the candidate's clock period give execution time. Clock period, transistor cost and energy still need independent physical evidence.
+
+The following sensitivity check uses the six power cases alone. Both machines have 21 writable registers and memory-mapped I/O; their instruction sets differ only in native MUL. All costs except MUL use the sequential profile.
+
+| Implementation | Executed instructions | Stored words | Cycles if MUL takes 32 clocks | Cycles if MUL takes 33 clocks |
+|---|---:|---:|---:|---:|
+| Native MUL | 244 | 28 | 1,438 | 1,474 |
+| Shift-and-add in the program | 1,374 | 46 | 1,452 | 1,452 |
+
+The native program executes MUL 36 times. Its cycle cost is 286 + 36 times the MUL latency. The crossover is between 32 and 33 clocks at the same clock frequency. These partial workload measurements do not promote either candidate to the overall ranking.
+
+### Hardware control contract
+
+Only hardwired control is admitted. `python3 hardwired.py c-search.json CANDIDATE_ID` emits that machine's combinational SystemVerilog decoder and result logic. Copy the ID from a result row. The block maps an opcode directly to register writeback, next PC and bus controls. It has no microinstruction store or microprogram counter. Register values, decoded operand fields, program fetch, register storage and bus responses are supplied externally. A visible software multiplication loop is charged instruction by instruction. The emitter provides a combinational realization, while the alternative multicycle cost assumptions model possible hardwired schedules. The latter have not been implemented or timed in RTL.
+
+The [original grid](c-search-power.json) reproduces the historical six-case power experiment. Its default one-cycle profile retains the original instruction-count ordering. The older Boolean experiment below supplies operation-level evidence.
 
 ## Boolean experiment: three stages
 
