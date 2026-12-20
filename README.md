@@ -1,5 +1,7 @@
 # Processor
 
+[**Generated processor catalogue: ISA, compiled C listings and instruction counts**](docs/verification/generated-c-processors.md)
+
 The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.
 
 ## Run the C search
