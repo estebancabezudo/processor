@@ -41,6 +41,36 @@ The XOR + AND machines perform intersection and exclusive difference directly. E
 
 The XOR + OR machines reverse the tradeoff. Union takes two words including STOP, while intersection takes four. A second register gave neither family a shorter program on this suite. More frequent unions or intersections in an application could favor one family.
 
+## One program on each machine: detect newly active inputs
+
+Suppose a peripheral reports one on/off signal per bit. A is its previous reading and B is its current reading. Return a mask containing only signals that changed from 0 to 1. For A = 0xA5 and B = 0x3C, the result is 0x18: bits 3 and 4 became active (bit 0 is the least significant bit). Each output bit depends only on the matching input bits. Integer addition would also need a carry from a neighboring bit, which these machines cannot express.
+
+Read each row from left to right. Every cell is one instruction. The mnemonic and register names describe the emulator's instruction tuples.
+
+| Processor | First instruction | Second instruction | Return |
+|---|---|---|---|
+| `w8-r1-6.8` | `R0 ← A XOR B` | `R0 ← R0 AND B` | `STOP R0` |
+| `w8-r1-6.14` | `R0 ← A OR B` | `R0 ← R0 XOR A` | `STOP R0` |
+| `w8-r2-6.8` | `R0 ← A XOR B` | `R0 ← R0 AND B` | `STOP R0` |
+| `w8-r2-6.14` | `R0 ← A OR B` | `R0 ← R0 XOR A` | `STOP R0` |
+| `w16-r1-6.8` | `R0 ← A XOR B` | `R0 ← R0 AND B` | `STOP R0` |
+| `w16-r1-6.14` | `R0 ← A OR B` | `R0 ← R0 XOR A` | `STOP R0` |
+| `w16-r2-6.8` | `R0 ← A XOR B` | `R0 ← R0 AND B` | `STOP R0` |
+| `w16-r2-6.14` | `R0 ← A OR B` | `R0 ← R0 XOR A` | `STOP R0` |
+| `w32-r1-6.8` | `R0 ← A XOR B` | `R0 ← R0 AND B` | `STOP R0` |
+| `w32-r1-6.14` | `R0 ← A OR B` | `R0 ← R0 XOR A` | `STOP R0` |
+
+On the AND machines, XOR finds all changed bits (0x99) and AND with B keeps the ones currently active (0x18). On the OR machines, OR collects everything active in either reading (0xBD) and XOR with A removes everything previously active (0x18). Both implementations use one register and execute three words including STOP.
+
+The exact emulator programs, in the same order as the instructions above, are:
+
+```text
+XOR + AND machines   [[1,0,0,1], [2,0,4,1], [0,0,4,0]]
+XOR + OR machines    [[2,0,0,1], [1,0,4,0], [0,0,4,0]]
+```
+
+Verification covered all 65,536 pairs of byte-valued readings on each of the ten models, plus the worked example and 100 seeded native-width input pairs per model. Every return value matched the reference expression `B & ~A`.
+
 ## Scope and reproduction
 
 The screening rule first maximizes tasks solved, then minimizes total executed words, counting STOP once per program. The suite gives equal weight to intersection, union and exclusive difference and permits five data instructions per task. Follow the [three-stage run](../../README.md#three-stages) with the [parameter grid](../../parameters.json) to reproduce the results at model revision `caa004e`. The counts describe simulated programs. General-purpose capability, transistor cost, energy and elapsed hardware time remain untested.
