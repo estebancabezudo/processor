@@ -4,7 +4,7 @@ Experiment at revision `00e6cb0` with Clang 19.1.7. All 16 generated machines us
 
 ## Qualified processors
 
-Select a processor to see its opcode map, entry address, full program and execution counts. ISA size counts available operations. Program words count instructions stored once. Executed instructions include every loop iteration, call and I/O operation across the six runs. Tied machines share a rank.
+Select a processor to see its instructions, register roles, entry address, full program and execution counts. ISA size counts available operations. Program words count instructions stored once. Executed instructions include every loop iteration, call and I/O operation across the six runs. Tied machines share a rank.
 
 | Rank | Processor and listing | Writable registers | ISA size | Program words | Executed instructions |
 |---:|---|---:|---:|---:|---:|
@@ -25,12 +25,12 @@ All six stopped at compilation of the multiplication. No executable was emitted.
 
 | Processor | Writable registers | ISA size | Compiler limitation |
 |---|---:|---:|---|
-| `w32-r8-mmio-base` | 8 | 8 | No native MUL or register-to-register ADD. |
-| `w32-r8-ports-base` | 8 | 10 | No native MUL or register-to-register ADD. |
-| `w32-r11-mmio-base` | 11 | 8 | No native MUL or register-to-register ADD. |
-| `w32-r11-ports-base` | 11 | 10 | No native MUL or register-to-register ADD. |
-| `w32-r8-mmio-ADD` | 8 | 9 | ADD available, insufficient scratch registers for this lowering. |
-| `w32-r8-ports-ADD` | 8 | 11 | ADD available, insufficient scratch registers for this lowering. |
+| [w32-r8-mmio-base](#w32-r8-mmio-base) | 8 | 8 | No native MUL or register-to-register ADD. |
+| [w32-r8-ports-base](#w32-r8-ports-base) | 8 | 10 | No native MUL or register-to-register ADD. |
+| [w32-r11-mmio-base](#w32-r11-mmio-base) | 11 | 8 | No native MUL or register-to-register ADD. |
+| [w32-r11-ports-base](#w32-r11-ports-base) | 11 | 10 | No native MUL or register-to-register ADD. |
+| [w32-r8-mmio-ADD](#w32-r8-mmio-add) | 8 | 9 | ADD available, insufficient scratch registers for this lowering. |
+| [w32-r8-ports-ADD](#w32-r8-ports-add) | 8 | 11 | ADD available, insufficient scratch registers for this lowering. |
 
 ## Reading the listings
 
@@ -40,7 +40,34 @@ The first integer in each encoded word indexes that processor’s opcode map. In
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`, `9 MUL`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Preserves the peripheral address across the call. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Writable temporary. Unused in this compiled program. |
+| R10 | — | Writable temporary. Unused in this compiled program. |
+| R11 | — | Writable temporary. Unused in this compiled program. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -87,7 +114,33 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 MUL`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Preserves the peripheral address across the call. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Writable temporary. Unused in this compiled program. |
+| R10 | — | Writable temporary. Unused in this compiled program. |
+| R11 | — | Writable temporary. Unused in this compiled program. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -134,7 +187,31 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`, `9 MUL`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Preserves the peripheral address across the call. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -181,7 +258,30 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 MUL`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Preserves the peripheral address across the call. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -228,7 +328,36 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`, `9 MUL`, `10 IN`, `11 OUT`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+| 10 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 11 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Keeps the first input while the second port is read. |
+| R4 | a0 | First argument and function return value. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. Later holds the word sent to OUT. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Writable temporary. Unused in this compiled program. |
+| R10 | — | Writable temporary. Unused in this compiled program. |
+| R11 | — | Writable temporary. Unused in this compiled program. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -281,7 +410,35 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 MUL`, `9 IN`, `10 OUT`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+| 9 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 10 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Keeps the first input while the second port is read. |
+| R4 | a0 | First argument and function return value. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. Later holds the word sent to OUT. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Writable temporary. Unused in this compiled program. |
+| R10 | — | Writable temporary. Unused in this compiled program. |
+| R11 | — | Writable temporary. Unused in this compiled program. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -334,7 +491,33 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`, `9 MUL`, `10 IN`, `11 OUT`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+| 10 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 11 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Keeps the first input while the second port is read. |
+| R4 | a0 | First argument and function return value. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. Later holds the word sent to OUT. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -387,7 +570,32 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 MUL`, `9 IN`, `10 OUT`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `MUL dst, left, right` | Multiply both source registers and write the low 32 bits to dst. |
+| 9 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 10 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Keeps the first input while the second port is read. |
+| R4 | a0 | First argument and function return value. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. Later holds the word sent to OUT. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -440,7 +648,33 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 34.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Preserves the peripheral address across the call. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Shift-and-add multiplicand, doubled after each bit. |
+| R10 | — | Remaining multiplier, shifted right after each bit. |
+| R11 | — | Low multiplier bit that controls the conditional addition. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -505,7 +739,35 @@ PC   Encoded word         Assembly
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 34.
 
-Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 ADD`, `9 IN`, `10 OUT`.
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 10 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. Keeps the first input while the second port is read. |
+| R4 | a0 | First argument and function return value. Holds the base argument and later the running result. |
+| R5 | a1 | Second argument. Holds the remaining exponent. Later holds the word sent to OUT. |
+| R6 | a2 | General temporary. Holds the base being squared. |
+| R7 | a3 | General temporary. Holds the selected factor (the current base or 1). |
+| R8 | a4 | General temporary. Holds the low bit of the exponent for the conditional branch. |
+| R9 | — | Shift-and-add multiplicand, doubled after each bit. |
+| R10 | — | Remaining multiplier, shifted right after each bit. |
+| R11 | — | Low multiplier bit that controls the conditional addition. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
 | Base | Exponent | Device output | Executed instructions |
 |---:|---:|---:|---:|
@@ -571,3 +833,185 @@ PC   Encoded word         Assembly
 50   [0, 2, 2, 16]        ADDI R2, R2, 16
 51   [5, 1]               JREG R1
 ```
+
+### w32-r8-mmio-base
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
+
+### w32-r8-ports-base
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 9 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
+
+### w32-r11-mmio-base
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| R9 | — | Writable temporary available to the compiler. |
+| R10 | — | Writable temporary available to the compiler. |
+| R11 | — | Writable temporary available to the compiler. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
+
+### w32-r11-ports-base
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 9 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| R9 | — | Writable temporary available to the compiler. |
+| R10 | — | Writable temporary available to the compiler. |
+| R11 | — | Writable temporary available to the compiler. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
+
+### w32-r8-mmio-ADD
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. Addresses 0x1000 and 0x1004 supply the peripheral inputs. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. Address 0x1008 accepts the peripheral result. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. Holds the peripheral address 0x1000 at entry. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
+
+### w32-r8-ports-ADD
+
+Compilation stopped before execution. Register roles describe the machine and compiler conventions.
+
+| Opcode | Instruction and operands | Effect |
+|---:|---|---|
+| 0 | `ADDI dst, src, imm` | Add the immediate to src and write the low 32 bits to dst. A zero immediate copies src. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src selected by the immediate mask and write the result to dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by count bits, filling with zeros, and write to dst. |
+| 3 | `BR src, test, target` | Jump to target if src is zero (test = 0) or nonzero (test = 1). Otherwise continue at the next word. |
+| 4 | `LINK dst, target` | Save the next instruction address in dst and jump to target. R0 discards the link. |
+| 5 | `JREG src` | Jump to the address in src. The emulator ends execution at the return sentinel 0xFFFFFFFF. |
+| 6 | `LW dst, base, offset` | Load a 32-bit word from the aligned byte address base + offset into dst. |
+| 7 | `SW src, base, offset` | Store the 32-bit word in src at the aligned byte address base + offset. |
+| 8 | `ADD dst, left, right` | Add both source registers and write the low 32 bits to dst. |
+| 9 | `IN dst, port` | Read the port numbered by the port register into dst. Ports 0 and 1 supply the base and exponent. |
+| 10 | `OUT src, port` | Write src to the port numbered by the port register. Port 2 accepts the result. |
+
+| Register | Compiler alias | Purpose |
+|---|---|---|
+| R0 | zero | Constant zero. Writes are discarded. |
+| R1 | ra | Return address for a call. Initially holds the emulator return sentinel 0xFFFFFFFF. |
+| R2 | sp | Stack pointer. Starts at byte address 256, just above stack RAM. |
+| R3 | s0 | Callee-saved general register. |
+| R4 | a0 | First argument and function return value. |
+| R5 | a1 | Second argument. |
+| R6 | a2 | General temporary. |
+| R7 | a3 | General temporary. |
+| R8 | a4 | General temporary. |
+| PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
