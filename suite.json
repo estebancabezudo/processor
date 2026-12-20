@@ -1,0 +1,7 @@
+{
+  "name": "binary logic",
+  "targets": {"intersection": 8, "union": 14, "difference_bits": 6},
+  "max_operations": 5,
+  "state_budget": 4096,
+  "examples": [[0, 0], [0, 1], [1, 0], [1, 1], [85, 170], [165, 60], [255, 127]]
+}

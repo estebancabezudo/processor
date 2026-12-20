@@ -1,0 +1,5 @@
+- [PROCESSOR-001] Read README.md for the current objective, model, executable stages and next research stage.
+
+- [PROCESSOR-002] Use Spanish for operator reports and English for technical artifacts. Keep logical screening independent of any physical implementation.
+
+- [PROCESSOR-003] Preserve a small, headless project. Store generated experiments under ignored files/ and report simulated, estimated and measured costs separately.
