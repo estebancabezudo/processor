@@ -2,6 +2,8 @@
 
 [**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)
 
+[Instruction descriptions and register roles](docs/verification/numeric-qualifiers.md#instruction-and-register-reference) · [Report checklist](DOCUMENTATION.md)
+
 [How to read the results: terms, units and a worked example](docs/verification/numeric-qualifiers.md#how-to-read-this-report)
 
 [Historical 16-processor power catalogue: ISA, compiled C listings and instruction counts](docs/verification/generated-c-processors.md)

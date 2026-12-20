@@ -9,3 +9,5 @@
 - [PROCESSOR-005] Require hardwired instruction control. Rank eligible candidates by explicit clock-cycle models and identify measured versus assumed timing. Retain instruction counts, program size and physical costs as separate metrics.
 
 - [PROCESSOR-006] In operator reports, define metrics, units, acronyms and processor terms at first use or beside the table. State what each total covers and illustrate unfamiliar counts with a verified example.
+
+- [PROCESSOR-007] Before creating, regenerating or editing processor documentation, read [DOCUMENTATION.md](DOCUMENTATION.md) and check the finished report against it before publication.

@@ -31,11 +31,57 @@ R0 always reads as zero. R1 holds a return address so a function can go back to 
 
 All four include ADD, signed high-half multiplication (MULH), unsigned division (DIVU) and remainder (REMU). The software-multiply variants implement the low product with shift-and-add instructions. In the MMIO pair, native MUL executes 101 times across the full suite. Changing its latency from 32 to 52 cycles, with every other model parameter fixed, raises the native cost from 40,511 to 42,531 cycles. The software variant stays at 42,505. The crossover assumes equal clock periods. Physical timings and construction costs remain unmeasured.
 
+## Instruction and register reference
+
+The four links in the ranking open the corresponding instruction tables. Each opcode belongs to that processor. For example, opcode 21 means MUL on the first machine and MULH on the third. In the tables, dst is the destination register, src is a source register, and left and right are source registers in operand order. A constant or offset is a number stored in the instruction. A data operation writes its result to dst.
+
+All four machines have the same 32-bit register layout. The roles below describe how the compiler uses the available storage.
+
+| Registers | Purpose |
+|---|---|
+| R0 | Always reads zero. A write to R0 is discarded. |
+| R1 | Holds the address to return to after a function call. |
+| R2 | Stack pointer. Starts at byte address 256 above the stack RAM and moves as a function reserves or releases temporary storage. |
+| R3, R22–R31 | Registers a function preserves for its caller when it uses them. |
+| R4–R8, R12–R14 | Argument and temporary registers. R4 and R5 also carry return values. In the memory-mapped machines R4 starts with the peripheral base address. |
+| R9–R11 | Compiler scratch space for expanding operations into short instruction sequences, including shift-and-add multiplication when needed. |
+| R15–R21 | Temporary values that the caller must save if it needs them after a call. |
+| R32 | Writable storage with no assigned name in the current compiler register map. |
+| PC | Separate program counter that selects the next instruction address. |
+
 ## MMIO with MUL
 
 Candidate ID: `w32-r32-mmio-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MUL`, `22 MULH`, `23 DIVU`, `24 REMU`.
+
+| Opcode | Instruction and operands | What it does |
+|---:|---|---|
+| 0 | `ADDI dst, src, constant` | Add the constant to src and store the low 32 bits in dst. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src whose mask bits are 1. Store the result in dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by the stored count, filling from the left with zeros. |
+| 3 | `BR src, test, target` | Jump to the absolute instruction address target when src is zero (test 0) or nonzero (test 1). Otherwise continue to the next instruction. |
+| 4 | `LINK dst, target` | Save the address of the next instruction in dst, then jump to target. Using R0 discards the saved address. |
+| 5 | `JREG src` | Jump to the address in src. Returning to the initial return address 0xFFFFFFFF ends the simulation. |
+| 6 | `LW dst, base, offset` | Read one 32-bit word at byte address base + offset into dst. The address must be divisible by four. Addresses 0x1000 and 0x1004 read the two device inputs. |
+| 7 | `SW src, base, offset` | Write src as one 32-bit word at byte address base + offset. The address must be divisible by four. Address 0x1008 sends the result to the device. |
+| 8 | `SUB dst, left, right` | Subtract right from left and store the low 32 bits in dst. |
+| 9 | `AND dst, left, right` | Set each result bit when both corresponding input bits are 1. |
+| 10 | `OR dst, left, right` | Set each result bit when either or both corresponding input bits are 1. |
+| 11 | `XOR dst, left, right` | Set each result bit when the corresponding input bits differ. |
+| 12 | `XORI dst, src, mask` | Flip the bits of src selected by the constant mask. |
+| 13 | `ORI dst, src, mask` | Set the bits selected by the constant mask and keep the other bits of src. |
+| 14 | `SLL dst, src, countReg` | Shift src left, dropping bits above bit 31 and filling with zeros. The low five bits of countReg give the shift count. |
+| 15 | `SRL dst, src, countReg` | Shift src right, filling with zeros. The low five bits of countReg give the shift count. |
+| 16 | `SLLI dst, src, count` | Shift src left by the stored count, filling with zeros and keeping the low 32 bits. |
+| 17 | `SLTU dst, left, right` | Store 1 if left is smaller than right when both are read as unsigned integers. Otherwise store 0. |
+| 18 | `SEQZ dst, src, 0` | Store 1 if src is zero, or 0 otherwise. The trailing field is unused. |
+| 19 | `SNEZ dst, src, 0` | Store 1 if src is nonzero, or 0 otherwise. The trailing field is unused. |
+| 20 | `ADD dst, left, right` | Add both source registers and store the low 32 bits in dst. |
+| 21 | `MUL dst, left, right` | Multiply both source registers and store the low 32 bits of their product. |
+| 22 | `MULH dst, left, right` | Interpret both registers as signed 32-bit integers, multiply them and store bits 32–63 of the product. |
+| 23 | `DIVU dst, left, right` | Store the whole-number quotient of unsigned left divided by unsigned right. A zero divisor produces 0xFFFFFFFF. |
+| 24 | `REMU dst, left, right` | Store the remainder of unsigned left divided by unsigned right. A zero divisor returns left. |
 
 | Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
@@ -770,6 +816,36 @@ Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7
 Candidate ID: `w32-r32-ports-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MUL`, `22 MULH`, `23 DIVU`, `24 REMU`, `25 IN`, `26 OUT`.
+
+| Opcode | Instruction and operands | What it does |
+|---:|---|---|
+| 0 | `ADDI dst, src, constant` | Add the constant to src and store the low 32 bits in dst. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src whose mask bits are 1. Store the result in dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by the stored count, filling from the left with zeros. |
+| 3 | `BR src, test, target` | Jump to the absolute instruction address target when src is zero (test 0) or nonzero (test 1). Otherwise continue to the next instruction. |
+| 4 | `LINK dst, target` | Save the address of the next instruction in dst, then jump to target. Using R0 discards the saved address. |
+| 5 | `JREG src` | Jump to the address in src. Returning to the initial return address 0xFFFFFFFF ends the simulation. |
+| 6 | `LW dst, base, offset` | Read one 32-bit word at byte address base + offset into dst. The address must be divisible by four. |
+| 7 | `SW src, base, offset` | Write src as one 32-bit word at byte address base + offset. The address must be divisible by four. |
+| 8 | `SUB dst, left, right` | Subtract right from left and store the low 32 bits in dst. |
+| 9 | `AND dst, left, right` | Set each result bit when both corresponding input bits are 1. |
+| 10 | `OR dst, left, right` | Set each result bit when either or both corresponding input bits are 1. |
+| 11 | `XOR dst, left, right` | Set each result bit when the corresponding input bits differ. |
+| 12 | `XORI dst, src, mask` | Flip the bits of src selected by the constant mask. |
+| 13 | `ORI dst, src, mask` | Set the bits selected by the constant mask and keep the other bits of src. |
+| 14 | `SLL dst, src, countReg` | Shift src left, dropping bits above bit 31 and filling with zeros. The low five bits of countReg give the shift count. |
+| 15 | `SRL dst, src, countReg` | Shift src right, filling with zeros. The low five bits of countReg give the shift count. |
+| 16 | `SLLI dst, src, count` | Shift src left by the stored count, filling with zeros and keeping the low 32 bits. |
+| 17 | `SLTU dst, left, right` | Store 1 if left is smaller than right when both are read as unsigned integers. Otherwise store 0. |
+| 18 | `SEQZ dst, src, 0` | Store 1 if src is zero, or 0 otherwise. The trailing field is unused. |
+| 19 | `SNEZ dst, src, 0` | Store 1 if src is nonzero, or 0 otherwise. The trailing field is unused. |
+| 20 | `ADD dst, left, right` | Add both source registers and store the low 32 bits in dst. |
+| 21 | `MUL dst, left, right` | Multiply both source registers and store the low 32 bits of their product. |
+| 22 | `MULH dst, left, right` | Interpret both registers as signed 32-bit integers, multiply them and store bits 32–63 of the product. |
+| 23 | `DIVU dst, left, right` | Store the whole-number quotient of unsigned left divided by unsigned right. A zero divisor produces 0xFFFFFFFF. |
+| 24 | `REMU dst, left, right` | Store the remainder of unsigned left divided by unsigned right. A zero divisor returns left. |
+| 25 | `IN dst, portReg` | Read the device port numbered by portReg into dst. Ports 0 and 1 supply the two inputs. |
+| 26 | `OUT src, portReg` | Send src to the device port numbered by portReg. Port 2 accepts the result. |
 
 | Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
@@ -1522,6 +1598,33 @@ Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7
 Candidate ID: `w32-r32-mmio-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MULH`, `22 DIVU`, `23 REMU`.
+
+| Opcode | Instruction and operands | What it does |
+|---:|---|---|
+| 0 | `ADDI dst, src, constant` | Add the constant to src and store the low 32 bits in dst. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src whose mask bits are 1. Store the result in dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by the stored count, filling from the left with zeros. |
+| 3 | `BR src, test, target` | Jump to the absolute instruction address target when src is zero (test 0) or nonzero (test 1). Otherwise continue to the next instruction. |
+| 4 | `LINK dst, target` | Save the address of the next instruction in dst, then jump to target. Using R0 discards the saved address. |
+| 5 | `JREG src` | Jump to the address in src. Returning to the initial return address 0xFFFFFFFF ends the simulation. |
+| 6 | `LW dst, base, offset` | Read one 32-bit word at byte address base + offset into dst. The address must be divisible by four. Addresses 0x1000 and 0x1004 read the two device inputs. |
+| 7 | `SW src, base, offset` | Write src as one 32-bit word at byte address base + offset. The address must be divisible by four. Address 0x1008 sends the result to the device. |
+| 8 | `SUB dst, left, right` | Subtract right from left and store the low 32 bits in dst. |
+| 9 | `AND dst, left, right` | Set each result bit when both corresponding input bits are 1. |
+| 10 | `OR dst, left, right` | Set each result bit when either or both corresponding input bits are 1. |
+| 11 | `XOR dst, left, right` | Set each result bit when the corresponding input bits differ. |
+| 12 | `XORI dst, src, mask` | Flip the bits of src selected by the constant mask. |
+| 13 | `ORI dst, src, mask` | Set the bits selected by the constant mask and keep the other bits of src. |
+| 14 | `SLL dst, src, countReg` | Shift src left, dropping bits above bit 31 and filling with zeros. The low five bits of countReg give the shift count. |
+| 15 | `SRL dst, src, countReg` | Shift src right, filling with zeros. The low five bits of countReg give the shift count. |
+| 16 | `SLLI dst, src, count` | Shift src left by the stored count, filling with zeros and keeping the low 32 bits. |
+| 17 | `SLTU dst, left, right` | Store 1 if left is smaller than right when both are read as unsigned integers. Otherwise store 0. |
+| 18 | `SEQZ dst, src, 0` | Store 1 if src is zero, or 0 otherwise. The trailing field is unused. |
+| 19 | `SNEZ dst, src, 0` | Store 1 if src is nonzero, or 0 otherwise. The trailing field is unused. |
+| 20 | `ADD dst, left, right` | Add both source registers and store the low 32 bits in dst. |
+| 21 | `MULH dst, left, right` | Interpret both registers as signed 32-bit integers, multiply them and store bits 32–63 of the product. |
+| 22 | `DIVU dst, left, right` | Store the whole-number quotient of unsigned left divided by unsigned right. A zero divisor produces 0xFFFFFFFF. |
+| 23 | `REMU dst, left, right` | Store the remainder of unsigned left divided by unsigned right. A zero divisor returns left. |
 
 | Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
@@ -2319,6 +2422,35 @@ Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7
 Candidate ID: `w32-r32-ports-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`.
 
 Opcode map: `0 ADDI`, `1 ANDI`, `2 SRLI`, `3 BR`, `4 LINK`, `5 JREG`, `6 LW`, `7 SW`, `8 SUB`, `9 AND`, `10 OR`, `11 XOR`, `12 XORI`, `13 ORI`, `14 SLL`, `15 SRL`, `16 SLLI`, `17 SLTU`, `18 SEQZ`, `19 SNEZ`, `20 ADD`, `21 MULH`, `22 DIVU`, `23 REMU`, `24 IN`, `25 OUT`.
+
+| Opcode | Instruction and operands | What it does |
+|---:|---|---|
+| 0 | `ADDI dst, src, constant` | Add the constant to src and store the low 32 bits in dst. |
+| 1 | `ANDI dst, src, mask` | Keep the bits of src whose mask bits are 1. Store the result in dst. |
+| 2 | `SRLI dst, src, count` | Shift src right by the stored count, filling from the left with zeros. |
+| 3 | `BR src, test, target` | Jump to the absolute instruction address target when src is zero (test 0) or nonzero (test 1). Otherwise continue to the next instruction. |
+| 4 | `LINK dst, target` | Save the address of the next instruction in dst, then jump to target. Using R0 discards the saved address. |
+| 5 | `JREG src` | Jump to the address in src. Returning to the initial return address 0xFFFFFFFF ends the simulation. |
+| 6 | `LW dst, base, offset` | Read one 32-bit word at byte address base + offset into dst. The address must be divisible by four. |
+| 7 | `SW src, base, offset` | Write src as one 32-bit word at byte address base + offset. The address must be divisible by four. |
+| 8 | `SUB dst, left, right` | Subtract right from left and store the low 32 bits in dst. |
+| 9 | `AND dst, left, right` | Set each result bit when both corresponding input bits are 1. |
+| 10 | `OR dst, left, right` | Set each result bit when either or both corresponding input bits are 1. |
+| 11 | `XOR dst, left, right` | Set each result bit when the corresponding input bits differ. |
+| 12 | `XORI dst, src, mask` | Flip the bits of src selected by the constant mask. |
+| 13 | `ORI dst, src, mask` | Set the bits selected by the constant mask and keep the other bits of src. |
+| 14 | `SLL dst, src, countReg` | Shift src left, dropping bits above bit 31 and filling with zeros. The low five bits of countReg give the shift count. |
+| 15 | `SRL dst, src, countReg` | Shift src right, filling with zeros. The low five bits of countReg give the shift count. |
+| 16 | `SLLI dst, src, count` | Shift src left by the stored count, filling with zeros and keeping the low 32 bits. |
+| 17 | `SLTU dst, left, right` | Store 1 if left is smaller than right when both are read as unsigned integers. Otherwise store 0. |
+| 18 | `SEQZ dst, src, 0` | Store 1 if src is zero, or 0 otherwise. The trailing field is unused. |
+| 19 | `SNEZ dst, src, 0` | Store 1 if src is nonzero, or 0 otherwise. The trailing field is unused. |
+| 20 | `ADD dst, left, right` | Add both source registers and store the low 32 bits in dst. |
+| 21 | `MULH dst, left, right` | Interpret both registers as signed 32-bit integers, multiply them and store bits 32–63 of the product. |
+| 22 | `DIVU dst, left, right` | Store the whole-number quotient of unsigned left divided by unsigned right. A zero divisor produces 0xFFFFFFFF. |
+| 23 | `REMU dst, left, right` | Store the remainder of unsigned left divided by unsigned right. A zero divisor returns left. |
+| 24 | `IN dst, portReg` | Read the device port numbered by portReg into dst. Ports 0 and 1 supply the two inputs. |
+| 25 | `OUT src, portReg` | Send src to the device port numbered by portReg. Port 2 accepts the result. |
 
 | Program | Test cases | Start address (entry PC) | Program size (words) | Instructions executed across cases | Estimated clock ticks |
 |---|---:|---:|---:|---:|---:|
