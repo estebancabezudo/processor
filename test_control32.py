@@ -55,6 +55,7 @@ class ExpandedSearchTest(unittest.TestCase):
         report = search(DEFAULT_SOURCE.parent.parent / "c-search.json")
         rows = report["candidates"]
         self.assertEqual(len(rows), 384)
+        self.assertEqual(len(report["ranking"]), 4)
         self.assertEqual(len({row["id"] for row in rows}), len(rows))
         for row in rows:
             self.assertIn("always_comb", decoder(row))
@@ -86,3 +87,40 @@ class ExpandedSearchTest(unittest.TestCase):
         native = rows["w32-r11-mmio-MUL"]
         soft = rows["w32-r11-mmio-ADD"]
         self.assertEqual((native["cycles"]["slow"], soft["cycles"]["slow"]), (1474, 1452))
+
+    def test_numeric_runtime_against_native_c(self):
+        import ctypes
+        import json
+        import subprocess
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from c_search import generate, lower
+
+        source = DEFAULT_SOURCE.with_name("numeric.c")
+        grid = json.loads((source.parent.parent / "c-search.json").read_text())
+        rng = random.Random(109)
+        cases = [(rng.getrandbits(32), rng.getrandbits(32)) for _ in range(64)]
+        cases += [(32768, 0), (32767, 65535), (65535, 0), (255, 15)]
+        with TemporaryDirectory() as directory:
+            library = Path(directory) / "oracle.so"
+            subprocess.run(["clang-19", "-O2", "-shared", "-fPIC", str(source),
+                            "-o", str(library)], check=True)
+            oracle = ctypes.CDLL(str(library)).power_device
+            oracle.argtypes = [ctypes.POINTER(ctypes.c_uint32)]
+            oracle.restype = None
+            for mode in grid["io"]:
+                ir = compile_program(source, mode)
+                addresses = [PORT, PORT + 4, PORT + 8] if mode == "mmio" else [0, 1, 2]
+                candidates = [cpu for cpu in generate(grid) if cpu["writable_registers"] == 32
+                              and cpu["io"] == mode
+                              and {"ADD", "DIVU", "REMU", "MULH"}.issubset(cpu["isa"])]
+                for cpu in candidates:
+                    image = lower(ir, cpu)
+                    for a, b in cases:
+                        port = (ctypes.c_uint32 * 3)(a, b, 0)
+                        oracle(port)
+                        events, _ = run(image, a, b, isa=cpu["isa"], writable_registers=32,
+                                        step_limit=100000)
+                        self.assertEqual(events, [("read", addresses[0], a),
+                                                  ("read", addresses[1], b),
+                                                  ("write", addresses[2], port[2])])

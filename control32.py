@@ -12,7 +12,7 @@ MASK = (1 << 32) - 1
 PORT = 0x1000
 STACK_BYTES = 256
 REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4",
-             None, None, None, "a5", "a6", "a7", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
+             "__tmp0", "__tmp1", "__tmp2", "a5", "a6", "a7", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
              "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10")
 DEFAULT_SOURCE = Path(__file__).with_name("examples") / "power.c"
 
@@ -25,8 +25,51 @@ def compile_program(source, mode="mmio"):
     if mode == "ports":
         command.insert(1, "-DEXPLICIT_PORT_IO")
     assembly = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
+    helpers = {"divdi3", "floatunsisf", "divsf3", "extendsfdf2", "adddf3", "fixunsdfsi"}
+    calls = set(re.findall(r"^\s*call\s+__(\w+)", assembly, re.MULTILINE))
+    defined = set(re.findall(r"^__(\w+):", assembly, re.MULTILINE))
+    needed = sorted((calls - defined) & helpers)
+    if needed:
+        runtime = Path(__file__).with_name("numeric_runtime.c")
+        build = ["clang-19", "--target=riscv32", "-march=rv32im", "-mabi=ilp32", "-std=c11",
+                 "-Os", "-ffreestanding", "-fno-jump-tables", "-S", str(runtime), "-o", "-"]
+        build.extend("-DUSE_" + name for name in needed)
+        support = subprocess.run(build, check=True, capture_output=True, text=True).stdout
+        assembly += support.replace(".L", ".Lruntime_")
     code, labels = assemble(assembly, mode)
     return code, labels["power_ports" if mode == "ports" else "power_device"], mode
+
+
+def expand(op, args):
+    # Expand before resolving labels, so each emitted instruction is addressable
+    # and charged. Compiler-private scratch registers are part of the budget.
+    temp, mask = "__tmp0", "__tmp1"
+    if op in ("beq", "bne", "bltu"):
+        a, b, label = args
+        compare = "sltu" if op == "bltu" else "xor"
+        branch = "beqz" if op == "beq" else "bnez"
+        return [(compare, [temp, a, b]), (branch, [temp, label])]
+    if op in ("bltz", "bgez", "blez"):
+        a, label = args
+        if op == "blez":
+            return [("beqz", [a, label]), ("srli", [temp, a, "31"]), ("bnez", [temp, label])]
+        branch = "beqz" if op == "bgez" else "bnez"
+        return [("srli", [temp, a, "31"]), (branch, [temp, label])]
+    if op in ("slti", "sltiu"):
+        d, a, n = args
+        if op == "sltiu":
+            return [("li", [temp, n]), ("sltu", [d, a, temp])]
+        return [("xori", [mask, a, str(1 << 31)]),
+                ("li", [temp, str(int(n, 0) ^ (1 << 31))]), ("sltu", [d, mask, temp])]
+    if op == "srai":
+        d, a, n = args
+        shift = int(n, 0)
+        if not shift:
+            return [("mv", [d, a])]
+        return [("srli", [temp, a, "31"]), ("neg", [temp, temp]),
+                ("slli", [temp, temp, str(32 - shift)]), ("srli", [d, a, n]),
+                ("or", [d, d, temp])]
+    return [(op, args)]
 
 
 def assemble(assembly, mode):
@@ -46,7 +89,7 @@ def assemble(assembly, mode):
         if op in {".text", ".attribute", ".file", ".globl", ".p2align", ".type",
                   ".size", ".ident", ".addrsig"} or line.startswith('.section\t".note.GNU-stack"'):
             continue
-        instructions.append((op, args))
+        instructions.extend(expand(op, args))
 
     def reg(name):
         return REGISTERS.index(name)

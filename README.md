@@ -1,5 +1,7 @@
 # Processor
 
+[**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)
+
 [Historical 16-processor power catalogue: ISA, compiled C listings and instruction counts](docs/verification/generated-c-processors.md)
 
 The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.
@@ -23,9 +25,11 @@ The current grid generates 384 machines (6 register budgets × 32 optional ISA s
 |---|---:|---:|
 | [Power and peripheral I/O](examples/power.c) | 6 | 272 |
 | [C11 expression operators](examples/operators.c) | 13 | 24 |
-| [Signed wide integers and floating point](examples/numeric.c) | 13 | 0 |
+| [Signed wide integers and floating point](examples/numeric.c) | 13 | 4 |
 
-**The current overall ranking is empty.** The final 24 stop when the target compiler cannot link the 64-bit signed division helper `__divdi3`. The source also needs floating-point support. No host arithmetic helper is substituted for target code. Failed candidates remain in the results with their first failure and measurements on completed programs. A failure establishes a limitation of the machine/compiler pair. Missing target-side runtime routines could be compiled to ordinary candidate instructions in a later experiment.
+**Four candidates qualified.** All use the 32-register budget. Both I/O interfaces qualified with and without native low-word MUL. Each qualifier provides MULH. Of the 24 machines entering the numeric stage, 16 exceeded their compiler register budget and four lacked a lowering for MULH. These failures describe this compiler and grid. The search did not test budgets between 24 and 32.
+
+Clang now compiles the [integer-only numerical runtime](numeric_runtime.c) into the target program when it emits a call to one of the six supported helpers. The linker uses the RV32 ILP32 soft-float register convention. The runtime implements signed multiword division, unsigned integer to binary32 conversion, binary32 division, binary32 to binary64 extension, binary64 addition and binary64 to unsigned integer conversion. Every expanded instruction, call, return and stack access is executed and charged on the candidate. Floating-point rounding is nearest, ties to even. Floating-point exception flags and alternate rounding modes are outside the runtime contract. The [current catalogue](docs/verification/numeric-qualifiers.md) records exact instruction listings, per-workload costs and the MUL latency crossover for the complete suite.
 
 The operator probe covers the C11 expression operator families, including all compound assignments, prefix/postfix increments and decrements, address and indirection, subscripts, calls, member access, cast, comma, conditional, and short-circuit logic. It also uses a compound literal, generic selection, sizeof and alignment. Inputs vary at runtime. Some source operations are resolved or combined during compilation. The separate numeric probe exercises signed 64-bit and float/double expressions with bounded, defined inputs. The pinned outputs were cross-checked using host GCC. This is an executable freestanding benchmark contract. Exhaustive type combinations, library services, concurrency and all possible C programs are outside its evidence. [WG14 expression specification, section 6.5](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
 
@@ -40,7 +44,7 @@ The following sensitivity check uses the six power cases alone. Both machines ha
 | Native MUL | 244 | 28 | 1,438 | 1,474 |
 | Shift-and-add in the program | 1,374 | 46 | 1,452 | 1,452 |
 
-The native program executes MUL 36 times. Its cycle cost is 286 + 36 times the MUL latency. The crossover is between 32 and 33 clocks at the same clock frequency. These partial workload measurements do not promote either candidate to the overall ranking.
+The native program executes MUL 36 times. Its cycle cost is 286 + 36 times the MUL latency. The crossover is between 32 and 33 clocks at the same clock frequency. These measurements describe the power workload alone. The full-suite crossover for the qualifying 32-register MMIO pair occurs between 51 and 52 clocks per MUL.
 
 ### Hardware control contract
 
