@@ -1,8 +1,23 @@
 # Processor
 
-Build the logical machine first. Compare realizations in transistors only after a candidate passes its computational contract. Python 3.11+ and its standard library suffice.
+The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.
 
-## Three stages
+## Run the C search
+
+From the repository root with Python 3.11+ and Clang 19:
+
+```sh
+mkdir -p files/c-search
+python3 c_search.py c-search.json > files/c-search/results.json
+```
+
+The [grid](c-search.json) defines the optional instruction catalogue, writable register counts, I/O interfaces and C workloads with expected results. The current device contract reads two unsigned words and writes one. Use paths relative to the grid for additional C sources following the entry points and I/O contract in [power.c](examples/power.c). The C compiler uses a shared Clang front end and a separate lowering step for each generated ISA. Inspect each result's ISA array (index = opcode), entry address and numeric instruction listing. The emulator decodes each word through that candidate's table. Multiplication can lower to a target-side shift-and-add loop when ADD and three scratch registers are available. An unsupported lowering, failed execution or wrong I/O trace disqualifies the candidate. Missing tools are experiment setup errors.
+
+The initial grid enumerates 16 combinations of two optional operations (ADD and MUL), two register budgets (8 and 11 writable registers, plus a constant zero register) and two peripheral interfaces. All use 32-bit words, an explicit base of eight instructions and the same memory model. Ten qualified on the six power cases. Four MMIO candidates tied for fewest executed instructions (244 total, 28 program words), including the eight-register machine with MUL alone as its optional instruction. The 11-register MMIO candidate with ADD alone also qualified (1,374 instructions, 46 program words). These are logical instruction counts. Delay, energy and transistor count have yet to be modeled.
+
+The ranking sorts eligible candidates by total executed instructions, then total program words. Identifier order makes exact ties reproducible. Compilation failure identifies a limitation of this candidate/compiler pairing under the current budget. It does not prove that no instruction sequence exists. This first ABI covers a subset of freestanding C and a constrained seed family. General instruction discovery and other word widths require additional compiler back ends. The earlier Boolean search below supplies operation-level evidence only.
+
+## Boolean experiment: three stages
 
 From this directory, use new output paths on each run:
 

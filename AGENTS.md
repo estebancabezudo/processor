@@ -3,3 +3,5 @@
 - [PROCESSOR-002] Use Spanish for operator reports and English for technical artifacts. Keep logical screening independent of any physical implementation.
 
 - [PROCESSOR-003] Preserve a small, headless project. Store generated experiments under ignored files/ and report simulated, estimated and measured costs separately.
+
+- [PROCESSOR-004] Qualify generated processors by compiling each required C workload to their declared ISA and executing it with their register, memory and peripheral contract. Exclude failed candidates from rankings.

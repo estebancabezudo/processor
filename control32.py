@@ -82,9 +82,9 @@ def assemble(assembly, mode):
     return code, labels
 
 
-def run(image, base, exponent, step_limit=10000):
+def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8):
     code, pc, mode = image
-    regs = [0] * len(REGISTERS)
+    regs = [0] * (1 + writable_registers)
     regs[1:3] = [MASK, STACK_BYTES]
     if mode == "mmio":
         regs[4] = PORT
@@ -95,6 +95,10 @@ def run(image, base, exponent, step_limit=10000):
         if not 0 <= pc < len(code):
             raise ValueError(f"Invalid instruction address: {pc}")
         op, *args = code[pc]
+        if isa is not None:
+            if type(op) is not int or not 0 <= op < len(isa):
+                raise ValueError(f"Invalid candidate opcode: {op}")
+            op = isa[op]
         pc += 1
         d = args[0]
         if op == "JREG":
@@ -123,6 +127,8 @@ def run(image, base, exponent, step_limit=10000):
                 regs[d] = a & n
             elif op == "SRLI":
                 regs[d] = a >> n
+            elif op == "ADD":
+                regs[d] = (a + regs[n]) & MASK
             elif op == "MUL":
                 regs[d] = (a * regs[n]) & MASK
             elif op in ("LW", "SW"):

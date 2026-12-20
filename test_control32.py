@@ -24,3 +24,24 @@ class PeripheralProgramTest(unittest.TestCase):
                         ("write", addresses[2], pow(base, exponent, 1 << 32)),
                     ])
                     self.assertGreater(steps, 0)
+
+
+class GeneratedProcessorTest(unittest.TestCase):
+    def test_grid_and_software_multiply(self):
+        from c_search import search
+        report = search(DEFAULT_SOURCE.parent.parent / "c-search.json")
+        rows = {r["id"]: r for r in report["candidates"]}
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(len(report["ranking"]), 10)
+        self.assertEqual(set(report["ranking"]), {key for key, row in rows.items() if row["eligible"]})
+        soft = rows["w32-r11-mmio-ADD"]
+        self.assertTrue(soft["eligible"])
+        self.assertNotIn("MUL", soft["isa"])
+        self.assertFalse(rows["w32-r8-mmio-ADD"]["eligible"])
+        program, = soft["programs"]
+        rng = random.Random(104)
+        for _ in range(50):
+            a, b = rng.getrandbits(32), rng.getrandbits(32)
+            events, _ = run((program["code"], program["entry"], "mmio"), a, b,
+                            step_limit=100000, isa=soft["isa"], writable_registers=11)
+            self.assertEqual(events[-1], ("write", PORT + 8, pow(a, b, 1 << 32)))
