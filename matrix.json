@@ -1,4 +1,5 @@
 {
+  "hardware": {"adder_bits": [8, 32], "address_adder": ["shared", "dedicated"]},
   "grids": [
     "c-search.json",
     "c-search-power.json"

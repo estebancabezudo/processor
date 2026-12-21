@@ -162,13 +162,19 @@ def assemble(assembly, mode):
 
 
 def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None, ram_accesses=None,
-        ram_bytes=STACK_BYTES, retain_words=False, bound_costs=None):
+        ram_bytes=STACK_BYTES, retain_words=False, bound_costs=None, memory_writes=None):
     code, pc, mode = image
     regs = [0] * (1 + writable_registers)
     regs[1:3] = [MASK, ram_bytes]
     if mode == "mmio":
         regs[4] = PORT
     ram = [0] * (ram_bytes // 4)
+    if memory_writes is not None:
+        class TracedRam(list):
+            def __setitem__(self, index, value):
+                memory_writes.append((4 * index, value))
+                super().__setitem__(index, value)
+        ram = TracedRam(ram)
     traffic = ram_accesses if ram_accesses is not None else Counter()
     bound = BoundWords(ram, retain_words, traffic) if isa and "MBIND" in isa else None
     inputs = (base & MASK, exponent & MASK)

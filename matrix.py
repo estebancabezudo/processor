@@ -18,6 +18,7 @@ import time
 from c_search import cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
 import processor
+from hardware import qualify
 from report import render
 
 ROOT = Path(__file__).resolve().parent
@@ -181,6 +182,7 @@ def sweep(root, output):
         count = len(machines) * len(workloads)
         cases = len(machines) * sum(len(w["cases"]) for w in workloads.values())
         print(f"Starting {len(machines)} C machines, {count} compilations, {cases} possible executions",flush=True)
+        qualifiers, programs = [], {}
         frontend, images, ranks = {}, set(), {p: [] for p in profiles}
         summary = Counter(machines=len(machines), planned_workloads=count, planned_cases=cases)
         with gzip.open(temp/"run.gz","wt",compresslevel=1) as stream:
@@ -202,6 +204,7 @@ def sweep(root, output):
                         if ref not in images:
                             emit(dict(type="program",id=ref,code=image[0],entry=image[1],io=image[2]))
                             images.add(ref)
+                            programs[ref] = dict(code=image[0],entry=image[1],io=image[2])
                         row["program"] = ref
                     summary[row["status"]] += 1
                     summary["executed_cases"] += len(row.get("cases",[]))
@@ -209,11 +212,16 @@ def sweep(root, output):
                     outcomes.append(row)
                 eligible = all(r["status"]=="passed" for r in outcomes)
                 if eligible:
+                    qualifiers.append((cpu,outcomes))
                     summary["qualified"] += 1
                     for p in profiles:
                         cycles = sum(c["cycles"][p] for r in outcomes for c in r["cases"])
                         ranks[p].append((cycles,cpu["key"]))
                 emit(dict(type="candidate",cpu=cpu,eligible=eligible,outcomes=outcomes))
+            if qualifiers:
+                for implementation in qualify(temp,qualifiers,programs,workloads,load(root/"matrix.json")["hardware"],root):
+                    emit(dict(type="hardware", **implementation))
+                    summary["hardware_variants"] += 1
             boolean_machines = list(map(processor.build, processor.combine(load(root/"parameters.json"))))
             boolean = processor.test(boolean_machines, load(root/"suite.json"))
             for machine in boolean_machines:

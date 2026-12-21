@@ -8,6 +8,7 @@ import json
 
 
 def render(snapshot, destination):
+    implementations = []
     programs, eligible, coverage, reasons = {}, {}, defaultdict(Counter), Counter()
     with gzip.open(snapshot, "rt") as source:
         for line in source:
@@ -26,6 +27,8 @@ def render(snapshot, destination):
                             reasons[case.get("error", "Unexpected peripheral transactions")] += 1
                 if row["eligible"]:
                     eligible[row["cpu"]["key"]] = row
+            elif row["type"] == "hardware":
+                implementations.append(row)
             elif row["type"] == "summary":
                 summary = row
     counts = summary["counts"]
@@ -60,6 +63,22 @@ def render(snapshot, destination):
             place, prior = position, score
         sections.append(f"| {place} | [{cpu['id']}](#cpu-{position}) | {cpu['ram_bytes']} | "
                         f"{cpu['strategy']} | {cpu['io']} | " + " | ".join(f"{scores[p][key]:,}" for p in profiles) + " |")
+    if implementations:
+        sections.extend(["", "## Hardware comparison", "",
+            f"{len(implementations)} complete processor circuits ran the compiled inputs. Every row passed "
+            "the peripheral trace, RAM write sequence and retired instruction count for every input.",
+            "", "Sorted by cycles × depth, a relative time estimate assuming one delay unit per generic logic cell. "
+            "Register setup, wiring and external zero-wait instruction/data memory delays are excluded. "
+            "Cells count synthesized logic and flip-flops equally. Physical area, nanoseconds and transistor count are unmeasured.",
+            "", "| Processor | Address adder | Data adder bits | Simulated cycles | Generic cells | Flip-flops included | Logic depth | Cycles × depth |",
+            "|---|---|---:|---:|---:|---:|---:|---:|"])
+        for h in sorted(implementations,key=lambda h:(h["cycles"]*h["depth"],sum(h["cells"].values()),h["key"])):
+            key = h["key"]
+            cpu = eligible[key]["cpu"]
+            sections.append(f"| [{cpu['id']} · {cpu['ram_bytes']} B](#cpu-{ids[key]}) | "
+                            f"{'shared' if h['shared'] else 'dedicated'} | {h['width']} | {h['cycles']:,} | "
+                            f"{sum(h['cells'].values()):,} | {sum(n for k,n in h['cells'].items() if 'DFF' in k):,} | "
+                            f"{h['depth']} | {h['cycles']*h['depth']:,} |")
     sections.extend(["", "## Timing assumptions", "",
                      "One tick per unspecified opcode. Device waits are charged per transfer. Bound-word transfers use "
                      "the configured load and store latencies. All counts assume serial issue.", ""])
