@@ -16,7 +16,7 @@ BASE = ("ADDI", "ANDI", "SRLI", "BR", "LINK", "JREG", "LW", "SW")
 
 # Positions are stable so filtering the experiment does not rename a design.
 OPTION_ORDER = ("ADD", "MUL", "MULH", "DIVU", "REMU", "SUB", "AND", "OR", "XOR", "XORI",
-                "ORI", "SLL", "SRL", "SLLI", "SLTU", "SEQZ", "SNEZ")
+                "ORI", "SLL", "SRL", "SLLI", "SLTU", "SEQZ", "SNEZ", "ADDM")
 EXTENSIONS = set(OPTION_ORDER)
 NAMES = (
     "Ana Alba Alicia Alma Amalia Amelia Andrea Angela Aurora Beatriz Blanca Camila "
@@ -69,6 +69,41 @@ def generate(grid):
                    "control": "hardwired", "word_bits": 32, "writable_registers": n, "io": mode, "isa": isa}
 
 
+def memory_additions(code, entry):
+    """Fuse stack updates only when the following instruction kills the temporary."""
+    targets = {entry} | {w[-1] for w in code if w[0] in ("BR", "LINK")}
+    replacements = {}
+    for start, load in enumerate(code):
+        if load[0] != "LW" or load[2] != 2:
+            continue
+        _, temp, base, offset = load
+        if temp in (0, base):
+            continue
+        add = start + 1
+        # Clang sometimes schedules an independent loop decrement between load and add.
+        if add < len(code) and code[add][0] == "ADDI":
+            _, dest, source, _ = code[add]
+            if dest in (temp, base) or source == temp:
+                continue
+            add += 1
+        if add + 2 >= len(code) or any(pc in targets for pc in range(start + 1, add + 2)):
+            continue
+        op, *args = code[add]
+        if op != "ADD" or args[0] != temp or args[1:].count(temp) != 1:
+            continue
+        if code[add + 1] != ("SW", temp, base, offset):
+            continue
+        kill = code[add + 2]
+        # A shift from a different source overwrites temp before any later use.
+        if kill[0] != "SLLI" or kill[1] != temp or kill[2] == temp:
+            continue
+        source = args[2] if args[1] == temp else args[1]
+        replacements[start] = []
+        replacements[add] = [("ADDM", source, base, offset)]
+        replacements[add + 1] = []
+    return replacements
+
+
 def lower(intermediate, cpu):
     code, entry, mode = intermediate
     isa = cpu["isa"]
@@ -81,8 +116,13 @@ def lower(intermediate, cpu):
     result = []
     offsets = []
     patches = []
-    for word in code:
+    replacements = memory_additions(code, entry) if "ADDM" in isa else {}
+    for pc, word in enumerate(code):
         offsets.append(len(result))
+        if pc in replacements:
+            if not replacements[pc]:
+                continue
+            word, = replacements[pc]
         op, *args = word
         if op in REGISTER_BINARY:
             used = args
@@ -124,7 +164,8 @@ def timing_profiles(grid):
         for op, clocks in profile.items():
             if op not in set(BASE) | EXTENSIONS | {"IN", "OUT", "io_wait"}:
                 raise ValueError(f"Unknown timing parameter: {op}")
-            if type(clocks) is not int or clocks < (0 if op == "io_wait" else 1):
+            minimum = {"io_wait": 0, "ADDM": 2}.get(op, 1)
+            if type(clocks) is not int or clocks < minimum:
                 raise ValueError(f"Invalid cycle cost for {op}")
     primary = grid.get("primary_clock_model", next(iter(profiles)))
     if primary not in profiles:
@@ -133,12 +174,13 @@ def timing_profiles(grid):
 
 
 def cycle_cost(histogram, transfers, profile):
-    return (sum(count * profile.get(op, 1) for op, count in histogram.items())
+    return (sum(count * profile.get(op, 2 if op == "ADDM" else 1) for op, count in histogram.items())
             + transfers * profile.get("io_wait", 0))
 
 
-def search(path):
-    grid = json.loads(path.read_text())
+def search(path, grid=None):
+    if grid is None:
+        grid = json.loads(path.read_text())
     workloads = grid["workloads"]
     profiles, primary = timing_profiles(grid)
     if not workloads or any(not w["cases"] for w in workloads):
@@ -154,11 +196,12 @@ def search(path):
         rows.append(row)
         for workload in workloads:
             source = path.parent / workload["source"]
-            key = (source, cpu["io"])
+            pin = workload.get("pin_to_ram", False)
+            key = (source, cpu["io"], pin)
             row["failed_workload"] = workload["source"]
             if key not in frontend:
                 try:
-                    frontend[key] = compile_program(*key)
+                    frontend[key] = compile_program(source, cpu["io"], pin_to_ram=pin)
                 except (ValueError, KeyError, subprocess.CalledProcessError) as error:
                     frontend[key] = str(error)
             try:
@@ -170,14 +213,15 @@ def search(path):
                 break
             code, entry, mode = image
             addresses = (PORT, PORT + 4, PORT + 8) if mode == "mmio" else (0, 1, 2)
-            row["programs"].append({"source": workload["source"], "entry": entry, "code": code})
+            row["programs"].append({"source": workload["source"], "pin_to_ram": pin, "entry": entry, "code": code})
             row["program_words"] += len(code)
             histogram = Counter()
+            accesses = Counter(reads=0, writes=0)
             transfers = 0
             for a, b, expected in workload["cases"]:
                 try:
                     events, steps = run(image, a, b, step_limit=100000, isa=cpu["isa"],
-                                        writable_registers=cpu["writable_registers"], instruction_counts=histogram)
+                                        writable_registers=cpu["writable_registers"], instruction_counts=histogram, ram_accesses=accesses)
                 except ValueError as error:
                     row["reason"] = f"Execution rejected: {error}"
                     break
@@ -193,6 +237,7 @@ def search(path):
             for name, value in clocks.items():
                 row["cycles"][name] += value
             row["measurements"].append({"source": workload["source"], "instructions": dict(histogram),
+                                        "pin_to_ram": pin, "ram_accesses": dict(accesses),
                                         "io_transfers": transfers, "cycles": clocks})
             row["passed_workloads"].append(workload["source"])
         else:
@@ -205,8 +250,34 @@ def search(path):
             "ranking": rankings[primary], "candidates": rows}
 
 
+def memory_grid(path):
+    """Compare the same two machine configurations on both accumulator placements."""
+    grid = json.loads(path.read_text())
+    grid["writable_registers"] = [32]
+    grid["io"] = ["mmio"]
+    grid["fixed_extensions"] = grid.get("fixed_extensions", []) + grid["optional_operations"]
+    grid["optional_operations"] = ["ADDM"]
+    grid["clock_models"] = {
+        "sequential": dict(grid["clock_models"]["sequential"], ADDM=4),
+        "slow_ram": dict(grid["clock_models"]["sequential"], LW=4, SW=4, ADDM=8),
+    }
+    cases = []
+    for seed, count in [(0, 0), (7, 1), (7, 10), (0xffffffff, 32), (0xabcdef01, 128)]:
+        value = seed
+        total = 0
+        for _ in range(count):
+            total = (total + value) & MASK
+            value = (value ^ (value << 1)) & MASK
+        cases.append([seed, count, total])
+    for pin in (False, True):
+        grid["workloads"].append({"source": "examples/accumulate.c", "pin_to_ram": pin, "cases": cases})
+    return grid
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Compare generated machines on compiled C")
     parser.add_argument("grid", type=Path)
+    parser.add_argument("--compare-memory", action="store_true", help="run the paired accumulator experiment")
     args = parser.parse_args()
-    print(json.dumps(search(args.grid), indent=2))
+    report = search(args.grid, memory_grid(args.grid) if args.compare_memory else None)
+    print(json.dumps(report, indent=2))

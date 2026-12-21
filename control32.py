@@ -17,11 +17,13 @@ REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4",
 DEFAULT_SOURCE = Path(__file__).with_name("examples") / "power.c"
 
 
-def compile_program(source, mode="mmio"):
+def compile_program(source, mode="mmio", *, pin_to_ram=False):
     if mode not in ("mmio", "ports"):
         raise ValueError(f"Unknown I/O mode: {mode}")
     command = ["clang-19", "--target=riscv32", "-march=rv32im", "-mabi=ilp32",
                "-std=c11", "-O1", "-fno-inline", "-fno-optimize-sibling-calls", "-ffreestanding", "-S", str(source), "-o", "-"]
+    if pin_to_ram:
+        command.insert(1, "-DPIN_TO_RAM")
     if mode == "ports":
         command.insert(1, "-DEXPLICIT_PORT_IO")
     assembly = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
@@ -140,7 +142,7 @@ def assemble(assembly, mode):
     return code, labels
 
 
-def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None):
+def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None, ram_accesses=None):
     code, pc, mode = image
     regs = [0] * (1 + writable_registers)
     regs[1:3] = [MASK, STACK_BYTES]
@@ -223,10 +225,17 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
                 regs[d] = (left * right >> 32) & MASK
             elif op == "MUL":
                 regs[d] = (a * regs[n]) & MASK
-            elif op in ("LW", "SW"):
+            elif op in ("LW", "SW", "ADDM"):
                 address = (a + n) & MASK
                 if address < STACK_BYTES and address % 4 == 0:
-                    if op == "LW":
+                    if ram_accesses is not None:
+                        if op in ("LW", "ADDM"):
+                            ram_accesses["reads"] += 1
+                        if op in ("SW", "ADDM"):
+                            ram_accesses["writes"] += 1
+                    if op == "ADDM":
+                        ram[address // 4] = (ram[address // 4] + regs[d]) & MASK
+                    elif op == "LW":
                         regs[d] = ram[address // 4]
                     else:
                         ram[address // 4] = regs[d]

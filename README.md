@@ -1,5 +1,7 @@
 # Processor
 
+[Direct memory arithmetic versus register arithmetic: matched C programs, RAM traffic and cycles](docs/verification/memory-arithmetic.md)
+
 [**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)
 
 [Instruction descriptions and register roles](docs/verification/numeric-qualifiers.md#instruction-and-register-reference) · [Report checklist](DOCUMENTATION.md)

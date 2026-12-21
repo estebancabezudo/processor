@@ -129,3 +129,31 @@ class ExpandedSearchTest(unittest.TestCase):
                         self.assertEqual(events, [("read", addresses[0], a),
                                                   ("read", addresses[1], b),
                                                   ("write", addresses[2], port[2])])
+
+
+class MemoryArithmeticTest(unittest.TestCase):
+    def test_paired_experiment(self):
+        from c_search import memory_grid, search
+
+        path = DEFAULT_SOURCE.parent.parent / "c-search.json"
+        report = search(path, memory_grid(path))
+        register, memory = report["candidates"]
+        self.assertEqual(len(report["ranking"]), 2)
+        free, pinned = memory["measurements"][-2:]
+        baseline = register["measurements"][-1]
+        self.assertEqual(free["ram_accesses"], {"reads": 10, "writes": 10})
+        self.assertEqual(pinned["ram_accesses"], {"reads": 186, "writes": 186})
+        self.assertEqual(pinned["ram_accesses"], baseline["ram_accesses"])
+        self.assertEqual(pinned["instructions"]["ADDM"], 171)
+        self.assertEqual(free, register["measurements"][-2])
+        self.assertEqual(baseline["cycles"]["sequential"] - pinned["cycles"]["sequential"], 171)
+
+    def test_fusion_guards(self):
+        from c_search import memory_additions
+
+        code = [("LW", 6, 2, 12), ("ADD", 6, 6, 4), ("SW", 6, 2, 12), ("SLLI", 6, 4, 1)]
+        self.assertTrue(memory_additions(code, 0))
+        self.assertFalse(memory_additions(code, 1))
+        self.assertFalse(memory_additions(code + [("BR", 4, 1, 2)], 0))
+        self.assertFalse(memory_additions(code[:3] + [("SLLI", 6, 6, 1)], 0))
+        self.assertFalse(memory_additions([("LW", 6, 4, 12)] + code[1:], 0))
