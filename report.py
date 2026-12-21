@@ -1,0 +1,111 @@
+"""Architecture and design
+Render the completed matrix snapshot into one replaceable Markdown catalogue.
+Each listing is shared only when both its numeric image and decoded operations agree.
+"""
+from collections import Counter, defaultdict
+import gzip
+import json
+
+
+def render(snapshot, destination):
+    programs, eligible, coverage, reasons = {}, {}, defaultdict(Counter), Counter()
+    with gzip.open(snapshot, "rt") as source:
+        for line in source:
+            row = json.loads(line)
+            if row["type"] == "manifest":
+                manifest = row
+            elif row["type"] == "program":
+                programs[row["id"]] = row
+            elif row["type"] == "candidate":
+                for trial in row["outcomes"]:
+                    coverage[trial["workload"]][trial["status"]] += 1
+                    if "error" in trial:
+                        reasons[trial["error"]] += 1
+                    for case in trial.get("cases", []):
+                        if not case["ok"]:
+                            reasons[case.get("error", "Unexpected peripheral transactions")] += 1
+                if row["eligible"]:
+                    eligible[row["cpu"]["key"]] = row
+            elif row["type"] == "summary":
+                summary = row
+    counts = summary["counts"]
+    workloads = manifest["workloads"]
+    profiles = list(manifest["clock_models"])
+    primary = "sequential" if "sequential" in profiles else profiles[0]
+    rank = summary["rankings"][primary]
+    ids = {key: i for i, (_, key) in enumerate(rank, 1)}
+    sections = ["# Current processor results", "",
+                f"{len(rank):,} of {counts['machines']:,} C processors passed every workload. "
+                f"Of {counts['planned_cases']:,} input cases, {counts['executed_cases']:,} ran and "
+                f"{counts['compile_blocked_cases']:,} could not run because compilation failed. "
+                f"The {counts['boolean_machines']} Boolean-only machines lack a C backend and device interface.", "",
+                "[Generation parameters](../matrix.json) · [Reading guide and register roles](../README.md#reading-the-results) · "
+                "[Instruction definitions](instructions.md)", "", "## Workloads", "",
+                "| Program and inputs | Cases per machine | Passed | Compile failure | Execution failure |",
+                "|---|---:|---:|---:|---:|"]
+    for i, (name, data) in enumerate(workloads.items()):
+        c = coverage[name]
+        sections.append(f"| [{name}](#work-{i}) | {len(data['cases'])} | {c['passed']} | "
+                        f"{c['compile_rejected']} | {c['execution_rejected']} |")
+    sections.extend(["", "## Ranking", "",
+                     f"Ordered by total [modeled clock cycles](../README.md#reading-the-results) in the {primary} model. "
+                     "Equal totals tie. Each row links to its exact implementation and programs.", "",
+                     "| Place | Processor | RAM bytes | Operands | Device | " + " | ".join(profiles) + " |",
+                     "|---:|---|---:|---|---|" + "---:|" * len(profiles)])
+    scores = {p: {k:v for v,k in summary["rankings"][p]} for p in profiles}
+    prior = None
+    for position, (score,key) in enumerate(rank, 1):
+        cpu = eligible[key]["cpu"]
+        if prior != score:
+            place, prior = position, score
+        sections.append(f"| {place} | [{cpu['id']}](#cpu-{position}) | {cpu['ram_bytes']} | "
+                        f"{cpu['strategy']} | {cpu['io']} | " + " | ".join(f"{scores[p][key]:,}" for p in profiles) + " |")
+    sections.extend(["", "## Timing assumptions", "",
+                     "One tick per unspecified opcode. Device waits are charged per transfer. Bound-word transfers use "
+                     "the configured load and store latencies. All counts assume serial issue.", ""])
+    for name, model in manifest["clock_models"].items():
+        sections.append(f"- {name}: `{json.dumps(model, sort_keys=True)}`")
+    sections.extend(["", "## Rejection reasons", "", "Counts below refer to failed compilations or individual failed executions.", ""])
+    for reason, count in reasons.most_common():
+        sections.append(f"- {count:,} × `{' '.join(reason.splitlines())}`")
+    for i,(name,w) in enumerate(workloads.items()):
+        sections.extend(["", f'<a id="work-{i}"></a>', f"### {name}", ""])
+        if "generated_c" in w:
+            sections.extend(["```c",w["generated_c"].rstrip(),"```"])
+        else:
+            sections.append(f"[C source](../{w['source']})")
+        sections.extend(["", "Peripheral input pairs and required output, in execution order:", "",
+                         "```text", *(" ".join(map(str,c)) for c in w["cases"]), "```"])
+    listings = {}
+    for key,row in eligible.items():
+        cpu = row["cpu"]
+        sections.extend(["", f'<a id="cpu-{ids[key]}"></a>', f"### {cpu['id']} · {cpu['ram_bytes']} bytes · {cpu['strategy']}",
+                         "", f"{cpu['writable_registers']} writable [registers plus R0 and PC](../README.md#reading-the-results). "
+                         f"Device interface: {cpu['io']}. Hardwired control. Local opcodes in decimal:", "",
+                         ", ".join(f"{i} [{op}](instructions.md#op-{op.lower()})" for i,op in enumerate(cpu["isa"])), "",
+                         "| Program | Entry PC | Stored words | Executed instructions | " + " | ".join(profiles) + " |",
+                         "|---|---:|---:|---:|" + "---:|"*len(profiles)])
+        total_words = total_steps = 0
+        for trial in row["outcomes"]:
+            image = programs[trial["program"]]
+            decoded = tuple(cpu["isa"][word[0]] for word in image["code"])
+            listing = listings.setdefault((trial["program"],decoded),len(listings)+1)
+            cases = trial["cases"]
+            steps = sum(s["steps"] for s in cases)
+            total_words += len(decoded)
+            total_steps += steps
+            sections.append(f"| [{trial['workload']}](#listing-{listing}) | {image['entry']} | {len(decoded)} | {steps:,} | "
+                            + " | ".join(f"{sum(s['cycles'][p] for s in cases):,}" for p in profiles) + " |")
+        sections.append(f"| All programs | — | {total_words:,} | {total_steps:,} | "
+                        + " | ".join(f"{scores[p][key]:,}" for p in profiles) + " |")
+        first = row["outcomes"][0]
+        case = workloads[first["workload"]]["cases"][0]
+        sections.extend(["",f"Example: {first['workload']} reads {case[0]} and {case[1]}, writes {case[2]}, "
+                         f"and executes {first['cases'][0]['steps']} instructions."])
+    for (image_id,decoded), number in listings.items():
+        sections.extend(["",f'<a id="listing-{number}"></a>',f"### Compiled listing {number}","",
+                         "Address | encoded fields | decoded instruction and operands", "", "```text"])
+        for pc,(word,op) in enumerate(zip(programs[image_id]["code"],decoded)):
+            sections.append(f"{pc:4}  {str(word):24} {op} " + ", ".join(map(str,word[1:])))
+        sections.append("```")
+    destination.write_text("\n".join(sections) + "\n")

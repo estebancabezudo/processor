@@ -1,0 +1,7464 @@
+# Current processor results
+
+48 of 4,352 C processors passed every workload. Of 317,696 input cases, 151,776 ran and 165,920 could not run because compilation failed. The 168 Boolean-only machines lack a C backend and device interface.
+
+[Generation parameters](../matrix.json) · [Reading guide and register roles](../README.md#reading-the-results) · [Instruction definitions](instructions.md)
+
+## Workloads
+
+| Program and inputs | Cases per machine | Passed | Compile failure | Execution failure |
+|---|---:|---:|---:|---:|
+| [examples/power.c](#work-0) | 6 | 3120 | 1232 | 0 |
+| [examples/operators.c](#work-1) | 13 | 320 | 4032 | 0 |
+| [examples/numeric.c](#work-2) | 13 | 384 | 3968 | 0 |
+| [accumulator-register](#work-3) | 5 | 2048 | 2304 | 0 |
+| [accumulator-ram](#work-4) | 5 | 2560 | 1792 | 0 |
+| [stream-and-reuse](#work-5) | 6 | 768 | 2816 | 768 |
+| [eight-operands](#work-6) | 4 | 1408 | 2944 | 0 |
+| [boolean/intersection](#work-7) | 7 | 4096 | 256 | 0 |
+| [boolean/union](#work-8) | 7 | 4096 | 256 | 0 |
+| [boolean/difference_bits](#work-9) | 7 | 4096 | 256 | 0 |
+
+## Ranking
+
+Ordered by total [modeled clock cycles](../README.md#reading-the-results) in the sequential model. Equal totals tie. Each row links to its exact implementation and programs.
+
+| Place | Processor | RAM bytes | Operands | Device | single_cycle | sequential | slow_ram |
+|---:|---|---:|---|---|---:|---:|---:|
+| 1 | [32b-28r-25i-Virginia](#cpu-1) | 1024 | register | mmio | 48,406 | 66,439 | 71,373 |
+| 1 | [32b-30r-25i-Virginia](#cpu-2) | 1024 | register | mmio | 48,406 | 66,439 | 71,373 |
+| 1 | [32b-32r-25i-Virginia](#cpu-3) | 1024 | register | mmio | 48,406 | 66,439 | 71,373 |
+| 4 | [32b-28r-30i-Virginia-Clara](#cpu-4) | 1024 | retained | mmio | 48,434 | 66,467 | 71,401 |
+| 4 | [32b-30r-30i-Virginia-Clara](#cpu-5) | 1024 | retained | mmio | 48,434 | 66,467 | 71,401 |
+| 4 | [32b-32r-30i-Virginia-Clara](#cpu-6) | 1024 | retained | mmio | 48,434 | 66,467 | 71,401 |
+| 7 | [32b-28r-27i-Zoe](#cpu-7) | 1024 | register | ports | 48,844 | 66,658 | 71,154 |
+| 7 | [32b-30r-27i-Zoe](#cpu-8) | 1024 | register | ports | 48,844 | 66,658 | 71,154 |
+| 7 | [32b-32r-27i-Zoe](#cpu-9) | 1024 | register | ports | 48,844 | 66,658 | 71,154 |
+| 10 | [32b-28r-32i-Zoe-Clara](#cpu-10) | 1024 | retained | ports | 48,872 | 66,686 | 71,182 |
+| 10 | [32b-30r-32i-Zoe-Clara](#cpu-11) | 1024 | retained | ports | 48,872 | 66,686 | 71,182 |
+| 10 | [32b-32r-32i-Zoe-Clara](#cpu-12) | 1024 | retained | ports | 48,872 | 66,686 | 71,182 |
+| 13 | [32b-28r-26i-Virginia-Elena](#cpu-13) | 1024 | direct | mmio | 49,173 | 69,688 | 79,586 |
+| 13 | [32b-30r-26i-Virginia-Elena](#cpu-14) | 1024 | direct | mmio | 49,173 | 69,688 | 79,586 |
+| 13 | [32b-32r-26i-Virginia-Elena](#cpu-15) | 1024 | direct | mmio | 49,173 | 69,688 | 79,586 |
+| 16 | [32b-28r-28i-Zoe-Elena](#cpu-16) | 1024 | direct | ports | 49,611 | 69,907 | 79,367 |
+| 16 | [32b-30r-28i-Zoe-Elena](#cpu-17) | 1024 | direct | ports | 49,611 | 69,907 | 79,367 |
+| 16 | [32b-32r-28i-Zoe-Elena](#cpu-18) | 1024 | direct | ports | 49,611 | 69,907 | 79,367 |
+| 19 | [32b-28r-30i-Virginia-Lucia](#cpu-19) | 1024 | address | mmio | 49,675 | 70,190 | 80,088 |
+| 19 | [32b-30r-30i-Virginia-Lucia](#cpu-20) | 1024 | address | mmio | 49,675 | 70,190 | 80,088 |
+| 19 | [32b-32r-30i-Virginia-Lucia](#cpu-21) | 1024 | address | mmio | 49,675 | 70,190 | 80,088 |
+| 22 | [32b-28r-32i-Zoe-Lucia](#cpu-22) | 1024 | address | ports | 50,113 | 70,409 | 79,869 |
+| 22 | [32b-30r-32i-Zoe-Lucia](#cpu-23) | 1024 | address | ports | 50,113 | 70,409 | 79,869 |
+| 22 | [32b-32r-32i-Zoe-Lucia](#cpu-24) | 1024 | address | ports | 50,113 | 70,409 | 79,869 |
+| 25 | [32b-28r-24i-Valeria](#cpu-25) | 1024 | register | mmio | 66,510 | 71,027 | 75,961 |
+| 25 | [32b-30r-24i-Valeria](#cpu-26) | 1024 | register | mmio | 66,510 | 71,027 | 75,961 |
+| 25 | [32b-32r-24i-Valeria](#cpu-27) | 1024 | register | mmio | 66,510 | 71,027 | 75,961 |
+| 28 | [32b-28r-29i-Valeria-Clara](#cpu-28) | 1024 | retained | mmio | 66,538 | 71,055 | 75,989 |
+| 28 | [32b-30r-29i-Valeria-Clara](#cpu-29) | 1024 | retained | mmio | 66,538 | 71,055 | 75,989 |
+| 28 | [32b-32r-29i-Valeria-Clara](#cpu-30) | 1024 | retained | mmio | 66,538 | 71,055 | 75,989 |
+| 31 | [32b-28r-26i-Vera](#cpu-31) | 1024 | register | ports | 66,948 | 71,246 | 75,742 |
+| 31 | [32b-30r-26i-Vera](#cpu-32) | 1024 | register | ports | 66,948 | 71,246 | 75,742 |
+| 31 | [32b-32r-26i-Vera](#cpu-33) | 1024 | register | ports | 66,948 | 71,246 | 75,742 |
+| 34 | [32b-28r-31i-Vera-Clara](#cpu-34) | 1024 | retained | ports | 66,976 | 71,274 | 75,770 |
+| 34 | [32b-30r-31i-Vera-Clara](#cpu-35) | 1024 | retained | ports | 66,976 | 71,274 | 75,770 |
+| 34 | [32b-32r-31i-Vera-Clara](#cpu-36) | 1024 | retained | ports | 66,976 | 71,274 | 75,770 |
+| 37 | [32b-28r-25i-Valeria-Elena](#cpu-37) | 1024 | direct | mmio | 67,277 | 74,276 | 84,174 |
+| 37 | [32b-30r-25i-Valeria-Elena](#cpu-38) | 1024 | direct | mmio | 67,277 | 74,276 | 84,174 |
+| 37 | [32b-32r-25i-Valeria-Elena](#cpu-39) | 1024 | direct | mmio | 67,277 | 74,276 | 84,174 |
+| 40 | [32b-28r-27i-Vera-Elena](#cpu-40) | 1024 | direct | ports | 67,715 | 74,495 | 83,955 |
+| 40 | [32b-30r-27i-Vera-Elena](#cpu-41) | 1024 | direct | ports | 67,715 | 74,495 | 83,955 |
+| 40 | [32b-32r-27i-Vera-Elena](#cpu-42) | 1024 | direct | ports | 67,715 | 74,495 | 83,955 |
+| 43 | [32b-28r-29i-Valeria-Lucia](#cpu-43) | 1024 | address | mmio | 67,779 | 74,778 | 84,676 |
+| 43 | [32b-30r-29i-Valeria-Lucia](#cpu-44) | 1024 | address | mmio | 67,779 | 74,778 | 84,676 |
+| 43 | [32b-32r-29i-Valeria-Lucia](#cpu-45) | 1024 | address | mmio | 67,779 | 74,778 | 84,676 |
+| 46 | [32b-28r-31i-Vera-Lucia](#cpu-46) | 1024 | address | ports | 68,217 | 74,997 | 84,457 |
+| 46 | [32b-30r-31i-Vera-Lucia](#cpu-47) | 1024 | address | ports | 68,217 | 74,997 | 84,457 |
+| 46 | [32b-32r-31i-Vera-Lucia](#cpu-48) | 1024 | address | ports | 68,217 | 74,997 | 84,457 |
+
+## Timing assumptions
+
+One tick per unspecified opcode. Device waits are charged per transfer. Bound-word transfers use the configured load and store latencies. All counts assume serial issue.
+
+- single_cycle: `{}`
+- sequential: `{"ADDM": 4, "DIVU": 32, "LW": 2, "MUL": 32, "MULH": 32, "REMU": 32, "SW": 2, "io_wait": 2}`
+- slow_ram: `{"ADDM": 8, "DIVU": 32, "LW": 4, "MUL": 32, "MULH": 32, "REMU": 32, "SW": 4, "io_wait": 2}`
+
+## Rejection reasons
+
+Counts below refer to failed compilations or individual failed executions.
+
+- 7,376 × `No lowering for ADD with this ISA and register budget`
+- 4,608 × `Invalid bus access: SW at 0xffffff60`
+- 2,096 × `No lowering for MUL with this ISA and register budget`
+- 1,280 × `No lowering for DIVU with this ISA and register budget`
+- 1,008 × `ADDI requires R12, exceeding budget R8`
+- 1,008 × `ADDI requires R12, exceeding budget R11`
+- 576 × `XOR requires R12, exceeding budget R8`
+- 576 × `SW requires R22, exceeding budget R8`
+- 576 × `XOR requires R12, exceeding budget R11`
+- 576 × `SW requires R22, exceeding budget R11`
+- 512 × `XORI requires R17, exceeding budget R16`
+- 512 × `SW requires R22, exceeding budget R16`
+- 512 × `SW requires R22, exceeding budget R21`
+- 512 × `SW requires R25, exceeding budget R24`
+- 512 × `No lowering for XOR with this ISA and register budget`
+- 400 × `No lowering for SLLI with this ISA and register budget`
+- 384 × `No lowering for MULH with this ISA and register budget`
+- 384 × `No lowering for AND with this ISA and register budget`
+- 320 × `No lowering for REMU with this ISA and register budget`
+- 256 × `No lowering for OR with this ISA and register budget`
+- 192 × `SLLI requires R17, exceeding budget R16`
+- 144 × `LW requires R16, exceeding budget R8`
+- 144 × `LW requires R16, exceeding budget R11`
+
+<a id="work-0"></a>
+### examples/power.c
+
+[C source](../examples/power.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+3 5 243
+2 10 1024
+7 0 1
+0 5 0
+2 32 0
+4294967295 3 4294967295
+```
+
+<a id="work-1"></a>
+### examples/operators.c
+
+[C source](../examples/operators.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 24
+0 1 7
+1 0 22
+1 1 28
+3 5 112
+5 3 79
+31 32 45
+65535 65535 2147745794
+4294967295 0 2
+0 4294967295 4294901781
+4294967295 4294967295 2147549185
+2147483648 31 2078209208
+1234567 89 3973266903
+```
+
+<a id="work-2"></a>
+### examples/numeric.c
+
+[C source](../examples/numeric.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 4294934546
+0 1 4294934539
+1 0 4294934551
+1 1 4294934541
+3 5 4294934529
+5 3 4294934530
+31 32 4294934609
+65535 65535 32818
+4294967295 0 33297
+0 4294967295 4294869009
+4294967295 4294967295 32818
+2147483648 31 4294934513
+1234567 89 22150
+```
+
+<a id="work-3"></a>
+### accumulator-register
+
+[C source](../examples/accumulate.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 0
+7 1 7
+7 10 5664
+4294967295 32 3009636032
+2882400001 128 4189494016
+```
+
+<a id="work-4"></a>
+### accumulator-ram
+
+[C source](../examples/accumulate.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 0
+7 1 7
+7 10 5664
+4294967295 32 3009636032
+2882400001 128 4189494016
+```
+
+<a id="work-5"></a>
+### stream-and-reuse
+
+[C source](../examples/bound_words.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+1 0 438973528
+7 0 1316920600
+4294967295 0 438973512
+1 1 1167066102
+7 1 1133562978
+4294967295 1 1606038114
+```
+
+<a id="work-6"></a>
+### eight-operands
+
+[C source](../examples/bound_words.c)
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+7 1 672
+7 10 204324
+7 100 164501764
+4294967295 11 52656
+```
+
+<a id="work-7"></a>
+### boolean/intersection
+
+```c
+#include <stdint.h>
+static uint32_t compute(uint32_t a, uint32_t b) { return (a & b); }
+#ifdef EXPLICIT_PORT_IO
+extern uint32_t input_word(uint32_t);
+extern void output_word(uint32_t, uint32_t);
+void power_ports(void) { uint32_t a=input_word(0), b=input_word(1); output_word(2,compute(a,b)); }
+#else
+void power_device(volatile uint32_t *p) { uint32_t a=p[0], b=p[1]; p[2]=compute(a,b); }
+#endif
+```
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 0
+0 1 0
+1 0 0
+1 1 1
+85 170 0
+165 60 36
+255 127 127
+```
+
+<a id="work-8"></a>
+### boolean/union
+
+```c
+#include <stdint.h>
+static uint32_t compute(uint32_t a, uint32_t b) { return (a & ~b) | (~a & b) | (a & b); }
+#ifdef EXPLICIT_PORT_IO
+extern uint32_t input_word(uint32_t);
+extern void output_word(uint32_t, uint32_t);
+void power_ports(void) { uint32_t a=input_word(0), b=input_word(1); output_word(2,compute(a,b)); }
+#else
+void power_device(volatile uint32_t *p) { uint32_t a=p[0], b=p[1]; p[2]=compute(a,b); }
+#endif
+```
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 0
+0 1 1
+1 0 1
+1 1 1
+85 170 255
+165 60 189
+255 127 255
+```
+
+<a id="work-9"></a>
+### boolean/difference_bits
+
+```c
+#include <stdint.h>
+static uint32_t compute(uint32_t a, uint32_t b) { return (a & ~b) | (~a & b); }
+#ifdef EXPLICIT_PORT_IO
+extern uint32_t input_word(uint32_t);
+extern void output_word(uint32_t, uint32_t);
+void power_ports(void) { uint32_t a=input_word(0), b=input_word(1); output_word(2,compute(a,b)); }
+#else
+void power_device(volatile uint32_t *p) { uint32_t a=p[0], b=p[1]; p[2]=compute(a,b); }
+#endif
+```
+
+Peripheral input pairs and required output, in execution order:
+
+```text
+0 0 0
+0 1 1
+1 0 1
+1 1 0
+85 170 255
+165 60 153
+255 127 128
+```
+
+<a id="cpu-25"></a>
+### 32b-28r-24i-Valeria · 1024 bytes · register
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-6) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-7) | 0 | 79 | 2,544 | 2,544 | 2,724 | 3,036 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 986 | 66,510 | 66,510 | 71,027 | 75,961 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-37"></a>
+### 32b-28r-25i-Valeria-Elena · 1024 bytes · direct
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-11) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-12) | 0 | 59 | 20,631 | 21,231 | 23,115 | 26,811 |
+| [eight-operands](#listing-13) | 0 | 71 | 2,512 | 3,488 | 5,556 | 9,644 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 974 | 65,530 | 67,277 | 74,276 | 84,174 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-43"></a>
+### 32b-28r-29i-Valeria-Lucia · 1024 bytes · address
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-14) | 0 | 60 | 20,934 | 21,534 | 23,418 | 27,114 |
+| [eight-operands](#listing-15) | 0 | 78 | 2,540 | 3,516 | 5,584 | 9,672 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 984 | 66,203 | 67,779 | 74,778 | 84,676 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-28"></a>
+### 32b-28r-29i-Valeria-Clara · 1024 bytes · retained
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-16) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-17) | 0 | 86 | 2,572 | 2,572 | 2,752 | 3,064 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 993 | 66,538 | 66,538 | 71,055 | 75,989 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-31"></a>
+### 32b-28r-26i-Vera · 1024 bytes · register
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-23) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-24) | 0 | 85 | 2,568 | 2,568 | 2,736 | 3,024 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,046 | 66,948 | 66,948 | 71,246 | 75,742 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-40"></a>
+### 32b-28r-27i-Vera-Elena · 1024 bytes · direct
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-28) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-29) | 0 | 65 | 20,667 | 21,267 | 23,133 | 26,793 |
+| [eight-operands](#listing-30) | 0 | 77 | 2,536 | 3,512 | 5,568 | 9,632 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,034 | 65,968 | 67,715 | 74,495 | 83,955 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-46"></a>
+### 32b-28r-31i-Vera-Lucia · 1024 bytes · address
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-31) | 0 | 66 | 20,970 | 21,570 | 23,436 | 27,096 |
+| [eight-operands](#listing-32) | 0 | 84 | 2,564 | 3,540 | 5,596 | 9,660 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,044 | 66,641 | 68,217 | 74,997 | 84,457 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-34"></a>
+### 32b-28r-31i-Vera-Clara · 1024 bytes · retained
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-33) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-34) | 0 | 92 | 2,596 | 2,596 | 2,764 | 3,052 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,053 | 66,976 | 66,976 | 71,274 | 75,770 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-26"></a>
+### 32b-30r-24i-Valeria · 1024 bytes · register
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-6) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-7) | 0 | 79 | 2,544 | 2,544 | 2,724 | 3,036 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 986 | 66,510 | 66,510 | 71,027 | 75,961 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-38"></a>
+### 32b-30r-25i-Valeria-Elena · 1024 bytes · direct
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-11) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-12) | 0 | 59 | 20,631 | 21,231 | 23,115 | 26,811 |
+| [eight-operands](#listing-13) | 0 | 71 | 2,512 | 3,488 | 5,556 | 9,644 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 974 | 65,530 | 67,277 | 74,276 | 84,174 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-44"></a>
+### 32b-30r-29i-Valeria-Lucia · 1024 bytes · address
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-14) | 0 | 60 | 20,934 | 21,534 | 23,418 | 27,114 |
+| [eight-operands](#listing-15) | 0 | 78 | 2,540 | 3,516 | 5,584 | 9,672 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 984 | 66,203 | 67,779 | 74,778 | 84,676 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-29"></a>
+### 32b-30r-29i-Valeria-Clara · 1024 bytes · retained
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-16) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-17) | 0 | 86 | 2,572 | 2,572 | 2,752 | 3,064 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 993 | 66,538 | 66,538 | 71,055 | 75,989 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-32"></a>
+### 32b-30r-26i-Vera · 1024 bytes · register
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-23) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-24) | 0 | 85 | 2,568 | 2,568 | 2,736 | 3,024 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,046 | 66,948 | 66,948 | 71,246 | 75,742 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-41"></a>
+### 32b-30r-27i-Vera-Elena · 1024 bytes · direct
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-28) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-29) | 0 | 65 | 20,667 | 21,267 | 23,133 | 26,793 |
+| [eight-operands](#listing-30) | 0 | 77 | 2,536 | 3,512 | 5,568 | 9,632 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,034 | 65,968 | 67,715 | 74,495 | 83,955 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-47"></a>
+### 32b-30r-31i-Vera-Lucia · 1024 bytes · address
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-31) | 0 | 66 | 20,970 | 21,570 | 23,436 | 27,096 |
+| [eight-operands](#listing-32) | 0 | 84 | 2,564 | 3,540 | 5,596 | 9,660 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,044 | 66,641 | 68,217 | 74,997 | 84,457 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-35"></a>
+### 32b-30r-31i-Vera-Clara · 1024 bytes · retained
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-33) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-34) | 0 | 92 | 2,596 | 2,596 | 2,764 | 3,052 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,053 | 66,976 | 66,976 | 71,274 | 75,770 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-27"></a>
+### 32b-32r-24i-Valeria · 1024 bytes · register
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-6) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-7) | 0 | 79 | 2,544 | 2,544 | 2,724 | 3,036 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 986 | 66,510 | 66,510 | 71,027 | 75,961 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-39"></a>
+### 32b-32r-25i-Valeria-Elena · 1024 bytes · direct
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-11) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-12) | 0 | 59 | 20,631 | 21,231 | 23,115 | 26,811 |
+| [eight-operands](#listing-13) | 0 | 71 | 2,512 | 3,488 | 5,556 | 9,644 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 974 | 65,530 | 67,277 | 74,276 | 84,174 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-45"></a>
+### 32b-32r-29i-Valeria-Lucia · 1024 bytes · address
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-14) | 0 | 60 | 20,934 | 21,534 | 23,418 | 27,114 |
+| [eight-operands](#listing-15) | 0 | 78 | 2,540 | 3,516 | 5,584 | 9,672 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 984 | 66,203 | 67,779 | 74,778 | 84,676 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-30"></a>
+### 32b-32r-29i-Valeria-Clara · 1024 bytes · retained
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [MBIND](instructions.md#op-mbind), 25 [MGET](instructions.md#op-mget), 26 [MPUT](instructions.md#op-mput), 27 [MADD](instructions.md#op-madd), 28 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-1) | 34 | 46 | 1,374 | 1,374 | 1,452 | 1,536 |
+| [examples/operators.c](#listing-2) | 0 | 114 | 3,974 | 3,974 | 5,404 | 5,690 |
+| [examples/numeric.c](#listing-3) | 0 | 598 | 34,865 | 34,865 | 35,649 | 36,255 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-16) | 0 | 61 | 21,237 | 21,237 | 22,527 | 25,035 |
+| [eight-operands](#listing-17) | 0 | 86 | 2,572 | 2,572 | 2,752 | 3,064 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 993 | 66,538 | 66,538 | 71,055 | 75,989 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 178 instructions.
+
+<a id="cpu-33"></a>
+### 32b-32r-26i-Vera · 1024 bytes · register
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-23) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-24) | 0 | 85 | 2,568 | 2,568 | 2,736 | 3,024 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,046 | 66,948 | 66,948 | 71,246 | 75,742 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-42"></a>
+### 32b-32r-27i-Vera-Elena · 1024 bytes · direct
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-28) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-29) | 0 | 65 | 20,667 | 21,267 | 23,133 | 26,793 |
+| [eight-operands](#listing-30) | 0 | 77 | 2,536 | 3,512 | 5,568 | 9,632 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,034 | 65,968 | 67,715 | 74,495 | 83,955 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-48"></a>
+### 32b-32r-31i-Vera-Lucia · 1024 bytes · address
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-31) | 0 | 66 | 20,970 | 21,570 | 23,436 | 27,096 |
+| [eight-operands](#listing-32) | 0 | 84 | 2,564 | 3,540 | 5,596 | 9,660 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,044 | 66,641 | 68,217 | 74,997 | 84,457 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-36"></a>
+### 32b-32r-31i-Vera-Clara · 1024 bytes · retained
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MULH](instructions.md#op-mulh), 22 [DIVU](instructions.md#op-divu), 23 [REMU](instructions.md#op-remu), 24 [IN](instructions.md#op-in), 25 [OUT](instructions.md#op-out), 26 [MBIND](instructions.md#op-mbind), 27 [MGET](instructions.md#op-mget), 28 [MPUT](instructions.md#op-mput), 29 [MADD](instructions.md#op-madd), 30 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-18) | 34 | 52 | 1,410 | 1,410 | 1,470 | 1,518 |
+| [examples/operators.c](#listing-19) | 0 | 120 | 4,052 | 4,052 | 5,443 | 5,651 |
+| [examples/numeric.c](#listing-20) | 0 | 604 | 34,943 | 34,943 | 35,688 | 36,216 |
+| [accumulator-register](#listing-21) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-22) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-33) | 0 | 67 | 21,273 | 21,273 | 22,545 | 25,017 |
+| [eight-operands](#listing-34) | 0 | 92 | 2,596 | 2,596 | 2,764 | 3,052 |
+| [boolean/intersection](#listing-25) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-26) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-27) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 1,053 | 66,976 | 66,976 | 71,274 | 75,770 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 184 instructions.
+
+<a id="cpu-1"></a>
+### 32b-28r-25i-Virginia · 1024 bytes · register
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-38) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-39) | 0 | 70 | 1,892 | 1,892 | 3,064 | 3,376 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 905 | 48,406 | 48,406 | 66,439 | 71,373 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-13"></a>
+### 32b-28r-26i-Virginia-Elena · 1024 bytes · direct
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-40) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-41) | 0 | 50 | 8,304 | 8,904 | 20,181 | 23,877 |
+| [eight-operands](#listing-42) | 0 | 62 | 1,860 | 2,836 | 5,896 | 9,984 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 893 | 47,426 | 49,173 | 69,688 | 79,586 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-19"></a>
+### 32b-28r-30i-Virginia-Lucia · 1024 bytes · address
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-43) | 0 | 51 | 8,607 | 9,207 | 20,484 | 24,180 |
+| [eight-operands](#listing-44) | 0 | 69 | 1,888 | 2,864 | 5,924 | 10,012 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 903 | 48,099 | 49,675 | 70,190 | 80,088 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-4"></a>
+### 32b-28r-30i-Virginia-Clara · 1024 bytes · retained
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-45) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-46) | 0 | 77 | 1,920 | 1,920 | 3,092 | 3,404 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 912 | 48,434 | 48,434 | 66,467 | 71,401 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-7"></a>
+### 32b-28r-27i-Zoe · 1024 bytes · register
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-52) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-53) | 0 | 76 | 1,916 | 1,916 | 3,076 | 3,364 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 965 | 48,844 | 48,844 | 66,658 | 71,154 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-16"></a>
+### 32b-28r-28i-Zoe-Elena · 1024 bytes · direct
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-57) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-58) | 0 | 56 | 8,340 | 8,940 | 20,199 | 23,859 |
+| [eight-operands](#listing-59) | 0 | 68 | 1,884 | 2,860 | 5,908 | 9,972 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 953 | 47,864 | 49,611 | 69,907 | 79,367 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-22"></a>
+### 32b-28r-32i-Zoe-Lucia · 1024 bytes · address
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-60) | 0 | 57 | 8,643 | 9,243 | 20,502 | 24,162 |
+| [eight-operands](#listing-61) | 0 | 75 | 1,912 | 2,888 | 5,936 | 10,000 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 963 | 48,537 | 50,113 | 70,409 | 79,869 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-10"></a>
+### 32b-28r-32i-Zoe-Clara · 1024 bytes · retained
+
+28 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-62) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-63) | 0 | 83 | 1,944 | 1,944 | 3,104 | 3,392 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 972 | 48,872 | 48,872 | 66,686 | 71,182 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-2"></a>
+### 32b-30r-25i-Virginia · 1024 bytes · register
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-38) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-39) | 0 | 70 | 1,892 | 1,892 | 3,064 | 3,376 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 905 | 48,406 | 48,406 | 66,439 | 71,373 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-14"></a>
+### 32b-30r-26i-Virginia-Elena · 1024 bytes · direct
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-40) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-41) | 0 | 50 | 8,304 | 8,904 | 20,181 | 23,877 |
+| [eight-operands](#listing-42) | 0 | 62 | 1,860 | 2,836 | 5,896 | 9,984 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 893 | 47,426 | 49,173 | 69,688 | 79,586 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-20"></a>
+### 32b-30r-30i-Virginia-Lucia · 1024 bytes · address
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-43) | 0 | 51 | 8,607 | 9,207 | 20,484 | 24,180 |
+| [eight-operands](#listing-44) | 0 | 69 | 1,888 | 2,864 | 5,924 | 10,012 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 903 | 48,099 | 49,675 | 70,190 | 80,088 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-5"></a>
+### 32b-30r-30i-Virginia-Clara · 1024 bytes · retained
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-45) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-46) | 0 | 77 | 1,920 | 1,920 | 3,092 | 3,404 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 912 | 48,434 | 48,434 | 66,467 | 71,401 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-8"></a>
+### 32b-30r-27i-Zoe · 1024 bytes · register
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-52) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-53) | 0 | 76 | 1,916 | 1,916 | 3,076 | 3,364 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 965 | 48,844 | 48,844 | 66,658 | 71,154 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-17"></a>
+### 32b-30r-28i-Zoe-Elena · 1024 bytes · direct
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-57) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-58) | 0 | 56 | 8,340 | 8,940 | 20,199 | 23,859 |
+| [eight-operands](#listing-59) | 0 | 68 | 1,884 | 2,860 | 5,908 | 9,972 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 953 | 47,864 | 49,611 | 69,907 | 79,367 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-23"></a>
+### 32b-30r-32i-Zoe-Lucia · 1024 bytes · address
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-60) | 0 | 57 | 8,643 | 9,243 | 20,502 | 24,162 |
+| [eight-operands](#listing-61) | 0 | 75 | 1,912 | 2,888 | 5,936 | 10,000 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 963 | 48,537 | 50,113 | 70,409 | 79,869 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-11"></a>
+### 32b-30r-32i-Zoe-Clara · 1024 bytes · retained
+
+30 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-62) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-63) | 0 | 83 | 1,944 | 1,944 | 3,104 | 3,392 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 972 | 48,872 | 48,872 | 66,686 | 71,182 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-3"></a>
+### 32b-32r-25i-Virginia · 1024 bytes · register
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-38) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-39) | 0 | 70 | 1,892 | 1,892 | 3,064 | 3,376 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 905 | 48,406 | 48,406 | 66,439 | 71,373 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-15"></a>
+### 32b-32r-26i-Virginia-Elena · 1024 bytes · direct
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-40) | 0 | 23 | 945 | 1,116 | 1,533 | 2,307 |
+| [stream-and-reuse](#listing-41) | 0 | 50 | 8,304 | 8,904 | 20,181 | 23,877 |
+| [eight-operands](#listing-42) | 0 | 62 | 1,860 | 2,836 | 5,896 | 9,984 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 893 | 47,426 | 49,173 | 69,688 | 79,586 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-21"></a>
+### 32b-32r-30i-Virginia-Lucia · 1024 bytes · address
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-43) | 0 | 51 | 8,607 | 9,207 | 20,484 | 24,180 |
+| [eight-operands](#listing-44) | 0 | 69 | 1,888 | 2,864 | 5,924 | 10,012 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 903 | 48,099 | 49,675 | 70,190 | 80,088 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-6"></a>
+### 32b-32r-30i-Virginia-Clara · 1024 bytes · retained
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: mmio. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [MBIND](instructions.md#op-mbind), 26 [MGET](instructions.md#op-mget), 27 [MPUT](instructions.md#op-mput), 28 [MADD](instructions.md#op-madd), 29 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-35) | 16 | 28 | 244 | 244 | 1,438 | 1,522 |
+| [examples/operators.c](#listing-36) | 0 | 87 | 1,089 | 1,089 | 3,728 | 4,014 |
+| [examples/numeric.c](#listing-37) | 0 | 580 | 33,755 | 33,755 | 35,345 | 35,951 |
+| [accumulator-register](#listing-4) | 0 | 21 | 935 | 935 | 1,000 | 1,070 |
+| [accumulator-ram](#listing-5) | 0 | 25 | 1,287 | 1,287 | 1,704 | 2,478 |
+| [stream-and-reuse](#listing-45) | 0 | 52 | 8,910 | 8,910 | 19,593 | 22,101 |
+| [eight-operands](#listing-46) | 0 | 77 | 1,920 | 1,920 | 3,092 | 3,404 |
+| [boolean/intersection](#listing-8) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/union](#listing-9) | 0 | 14 | 98 | 98 | 189 | 287 |
+| [boolean/difference_bits](#listing-10) | 0 | 14 | 98 | 98 | 189 | 287 |
+| All programs | — | 912 | 48,434 | 48,434 | 66,467 | 71,401 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 40 instructions.
+
+<a id="cpu-9"></a>
+### 32b-32r-27i-Zoe · 1024 bytes · register
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-52) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-53) | 0 | 76 | 1,916 | 1,916 | 3,076 | 3,364 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 965 | 48,844 | 48,844 | 66,658 | 71,154 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-18"></a>
+### 32b-32r-28i-Zoe-Elena · 1024 bytes · direct
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [ADDM](instructions.md#op-addm)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-57) | 0 | 29 | 975 | 1,146 | 1,548 | 2,292 |
+| [stream-and-reuse](#listing-58) | 0 | 56 | 8,340 | 8,940 | 20,199 | 23,859 |
+| [eight-operands](#listing-59) | 0 | 68 | 1,884 | 2,860 | 5,908 | 9,972 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 953 | 47,864 | 49,611 | 69,907 | 79,367 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-24"></a>
+### 32b-32r-32i-Zoe-Lucia · 1024 bytes · address
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-60) | 0 | 57 | 8,643 | 9,243 | 20,502 | 24,162 |
+| [eight-operands](#listing-61) | 0 | 75 | 1,912 | 2,888 | 5,936 | 10,000 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 963 | 48,537 | 50,113 | 70,409 | 79,869 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="cpu-12"></a>
+### 32b-32r-32i-Zoe-Clara · 1024 bytes · retained
+
+32 writable [registers plus R0 and PC](../README.md#reading-the-results). Device interface: ports. Hardwired control. Local opcodes in decimal:
+
+0 [ADDI](instructions.md#op-addi), 1 [ANDI](instructions.md#op-andi), 2 [SRLI](instructions.md#op-srli), 3 [BR](instructions.md#op-br), 4 [LINK](instructions.md#op-link), 5 [JREG](instructions.md#op-jreg), 6 [LW](instructions.md#op-lw), 7 [SW](instructions.md#op-sw), 8 [SUB](instructions.md#op-sub), 9 [AND](instructions.md#op-and), 10 [OR](instructions.md#op-or), 11 [XOR](instructions.md#op-xor), 12 [XORI](instructions.md#op-xori), 13 [ORI](instructions.md#op-ori), 14 [SLL](instructions.md#op-sll), 15 [SRL](instructions.md#op-srl), 16 [SLLI](instructions.md#op-slli), 17 [SLTU](instructions.md#op-sltu), 18 [SEQZ](instructions.md#op-seqz), 19 [SNEZ](instructions.md#op-snez), 20 [ADD](instructions.md#op-add), 21 [MUL](instructions.md#op-mul), 22 [MULH](instructions.md#op-mulh), 23 [DIVU](instructions.md#op-divu), 24 [REMU](instructions.md#op-remu), 25 [IN](instructions.md#op-in), 26 [OUT](instructions.md#op-out), 27 [MBIND](instructions.md#op-mbind), 28 [MGET](instructions.md#op-mget), 29 [MPUT](instructions.md#op-mput), 30 [MADD](instructions.md#op-madd), 31 [MFLUSH](instructions.md#op-mflush)
+
+| Program | Entry PC | Stored words | Executed instructions | single_cycle | sequential | slow_ram |
+|---|---:|---:|---:|---:|---:|---:|
+| [examples/power.c](#listing-47) | 16 | 34 | 280 | 280 | 1,456 | 1,504 |
+| [examples/operators.c](#listing-48) | 0 | 93 | 1,167 | 1,167 | 3,767 | 3,975 |
+| [examples/numeric.c](#listing-49) | 0 | 586 | 33,833 | 33,833 | 35,384 | 35,912 |
+| [accumulator-register](#listing-50) | 0 | 27 | 965 | 965 | 1,015 | 1,055 |
+| [accumulator-ram](#listing-51) | 0 | 31 | 1,317 | 1,317 | 1,719 | 2,463 |
+| [stream-and-reuse](#listing-62) | 0 | 58 | 8,946 | 8,946 | 19,611 | 22,083 |
+| [eight-operands](#listing-63) | 0 | 83 | 1,944 | 1,944 | 3,104 | 3,392 |
+| [boolean/intersection](#listing-54) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/union](#listing-55) | 0 | 20 | 140 | 140 | 210 | 266 |
+| [boolean/difference_bits](#listing-56) | 0 | 20 | 140 | 140 | 210 | 266 |
+| All programs | — | 972 | 48,872 | 48,872 | 66,686 | 71,182 |
+
+Example: examples/power.c reads 3 and 5, writes 243, and executes 46 instructions.
+
+<a id="listing-1"></a>
+### Compiled listing 1
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [3, 5, 0, 32]            BR 5, 0, 32
+   1  [0, 6, 4, 0]             ADDI 6, 4, 0
+   2  [0, 4, 0, 1]             ADDI 4, 0, 1
+   3  [4, 0, 26]               LINK 0, 26
+   4  [0, 9, 7, 0]             ADDI 9, 7, 0
+   5  [0, 10, 4, 0]            ADDI 10, 4, 0
+   6  [0, 4, 0, 0]             ADDI 4, 0, 0
+   7  [3, 10, 0, 14]           BR 10, 0, 14
+   8  [1, 11, 10, 1]           ANDI 11, 10, 1
+   9  [3, 11, 0, 11]           BR 11, 0, 11
+  10  [20, 4, 4, 9]            ADD 4, 4, 9
+  11  [20, 9, 9, 9]            ADD 9, 9, 9
+  12  [2, 10, 10, 1]           SRLI 10, 10, 1
+  13  [4, 0, 7]                LINK 0, 7
+  14  [2, 5, 5, 1]             SRLI 5, 5, 1
+  15  [0, 9, 6, 0]             ADDI 9, 6, 0
+  16  [0, 10, 6, 0]            ADDI 10, 6, 0
+  17  [0, 6, 0, 0]             ADDI 6, 0, 0
+  18  [3, 10, 0, 25]           BR 10, 0, 25
+  19  [1, 11, 10, 1]           ANDI 11, 10, 1
+  20  [3, 11, 0, 22]           BR 11, 0, 22
+  21  [20, 6, 6, 9]            ADD 6, 6, 9
+  22  [20, 9, 9, 9]            ADD 9, 9, 9
+  23  [2, 10, 10, 1]           SRLI 10, 10, 1
+  24  [4, 0, 18]               LINK 0, 18
+  25  [3, 5, 0, 31]            BR 5, 0, 31
+  26  [1, 8, 5, 1]             ANDI 8, 5, 1
+  27  [0, 7, 6, 0]             ADDI 7, 6, 0
+  28  [3, 8, 1, 4]             BR 8, 1, 4
+  29  [0, 7, 0, 1]             ADDI 7, 0, 1
+  30  [4, 0, 4]                LINK 0, 4
+  31  [5, 1]                   JREG 1
+  32  [0, 4, 0, 1]             ADDI 4, 0, 1
+  33  [5, 1]                   JREG 1
+  34  [0, 2, 2, -16]           ADDI 2, 2, -16
+  35  [7, 1, 2, 12]            SW 1, 2, 12
+  36  [7, 3, 2, 8]             SW 3, 2, 8
+  37  [0, 3, 4, 0]             ADDI 3, 4, 0
+  38  [6, 4, 4, 0]             LW 4, 4, 0
+  39  [6, 5, 3, 4]             LW 5, 3, 4
+  40  [4, 1, 0]                LINK 1, 0
+  41  [7, 4, 3, 8]             SW 4, 3, 8
+  42  [6, 1, 2, 12]            LW 1, 2, 12
+  43  [6, 3, 2, 8]             LW 3, 2, 8
+  44  [0, 2, 2, 16]            ADDI 2, 2, 16
+  45  [5, 1]                   JREG 1
+```
+
+<a id="listing-2"></a>
+### Compiled listing 2
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -16]           ADDI 2, 2, -16
+  13  [11, 12, 4, 5]           XOR 12, 4, 5
+  14  [19, 13, 12, 0]          SNEZ 13, 12, 0
+  15  [17, 14, 4, 5]           SLTU 14, 4, 5
+  16  [12, 15, 14, 1]          XORI 15, 14, 1
+  17  [17, 16, 5, 4]           SLTU 16, 5, 4
+  18  [12, 17, 16, 1]          XORI 17, 16, 1
+  19  [7, 4, 2, 12]            SW 4, 2, 12
+  20  [7, 5, 2, 8]             SW 5, 2, 8
+  21  [6, 8, 2, 12]            LW 8, 2, 12
+  22  [6, 6, 2, 8]             LW 6, 2, 8
+  23  [13, 7, 5, 1]            ORI 7, 5, 1
+  24  [22, 18, 4, 7]           DIVU 18, 4, 7
+  25  [0, 9, 18, 0]            ADDI 9, 18, 0
+  26  [0, 10, 7, 0]            ADDI 10, 7, 0
+  27  [0, 19, 0, 0]            ADDI 19, 0, 0
+  28  [3, 10, 0, 35]           BR 10, 0, 35
+  29  [1, 11, 10, 1]           ANDI 11, 10, 1
+  30  [3, 11, 0, 32]           BR 11, 0, 32
+  31  [20, 19, 19, 9]          ADD 19, 19, 9
+  32  [20, 9, 9, 9]            ADD 9, 9, 9
+  33  [2, 10, 10, 1]           SRLI 10, 10, 1
+  34  [4, 0, 28]               LINK 0, 28
+  35  [8, 19, 4, 19]           SUB 19, 4, 19
+  36  [20, 20, 5, 4]           ADD 20, 5, 4
+  37  [8, 21, 4, 5]            SUB 21, 4, 5
+  38  [0, 9, 20, 0]            ADDI 9, 20, 0
+  39  [0, 10, 21, 0]           ADDI 10, 21, 0
+  40  [0, 20, 0, 0]            ADDI 20, 0, 0
+  41  [3, 10, 0, 48]           BR 10, 0, 48
+  42  [1, 11, 10, 1]           ANDI 11, 10, 1
+  43  [3, 11, 0, 45]           BR 11, 0, 45
+  44  [20, 20, 20, 9]          ADD 20, 20, 9
+  45  [20, 9, 9, 9]            ADD 9, 9, 9
+  46  [2, 10, 10, 1]           SRLI 10, 10, 1
+  47  [4, 0, 41]               LINK 0, 41
+  48  [11, 18, 18, 20]         XOR 18, 18, 20
+  49  [11, 18, 18, 19]         XOR 18, 18, 19
+  50  [14, 19, 4, 5]           SLL 19, 4, 5
+  51  [15, 20, 4, 5]           SRL 20, 4, 5
+  52  [10, 19, 19, 20]         OR 19, 19, 20
+  53  [12, 20, 4, -1]          XORI 20, 4, -1
+  54  [9, 20, 20, 5]           AND 20, 20, 5
+  55  [8, 21, 0, 5]            SUB 21, 0, 5
+  56  [10, 21, 21, 4]          OR 21, 21, 4
+  57  [11, 20, 20, 21]         XOR 20, 20, 21
+  58  [20, 19, 19, 20]         ADD 19, 19, 20
+  59  [20, 18, 19, 18]         ADD 18, 19, 18
+  60  [16, 16, 16, 1]          SLLI 16, 16, 1
+  61  [10, 14, 16, 14]         OR 14, 16, 14
+  62  [16, 17, 17, 2]          SLLI 17, 17, 2
+  63  [10, 14, 14, 17]         OR 14, 14, 17
+  64  [16, 15, 15, 3]          SLLI 15, 15, 3
+  65  [10, 14, 14, 15]         OR 14, 14, 15
+  66  [11, 14, 18, 14]         XOR 14, 18, 14
+  67  [18, 12, 12, 0]          SEQZ 12, 12, 0
+  68  [16, 13, 13, 1]          SLLI 13, 13, 1
+  69  [10, 12, 13, 12]         OR 12, 13, 12
+  70  [20, 12, 14, 12]         ADD 12, 14, 12
+  71  [3, 4, 0, 74]            BR 4, 0, 74
+  72  [0, 8, 8, 1]             ADDI 8, 8, 1
+  73  [3, 8, 1, 77]            BR 8, 1, 77
+  74  [3, 5, 1, 78]            BR 5, 1, 78
+  75  [0, 6, 6, -1]            ADDI 6, 6, -1
+  76  [3, 6, 0, 78]            BR 6, 0, 78
+  77  [11, 12, 8, 12]          XOR 12, 8, 12
+  78  [1, 13, 5, 31]           ANDI 13, 5, 31
+  79  [0, 14, 5, 0]            ADDI 14, 5, 0
+  80  [3, 4, 0, 82]            BR 4, 0, 82
+  81  [0, 14, 6, 0]            ADDI 14, 6, 0
+  82  [20, 12, 12, 14]         ADD 12, 12, 14
+  83  [8, 14, 5, 4]            SUB 14, 5, 4
+  84  [20, 8, 14, 8]           ADD 8, 14, 8
+  85  [0, 9, 8, 0]             ADDI 9, 8, 0
+  86  [0, 10, 7, 0]            ADDI 10, 7, 0
+  87  [0, 8, 0, 0]             ADDI 8, 0, 0
+  88  [3, 10, 0, 95]           BR 10, 0, 95
+  89  [1, 11, 10, 1]           ANDI 11, 10, 1
+  90  [3, 11, 0, 92]           BR 11, 0, 92
+  91  [20, 8, 8, 9]            ADD 8, 8, 9
+  92  [20, 9, 9, 9]            ADD 9, 9, 9
+  93  [2, 10, 10, 1]           SRLI 10, 10, 1
+  94  [4, 0, 88]               LINK 0, 88
+  95  [22, 7, 8, 7]            DIVU 7, 8, 7
+  96  [13, 8, 4, 1]            ORI 8, 4, 1
+  97  [23, 7, 7, 8]            REMU 7, 7, 8
+  98  [0, 8, 0, -1]            ADDI 8, 0, -1
+  99  [15, 8, 8, 13]           SRL 8, 8, 13
+ 100  [9, 4, 8, 4]             AND 4, 8, 4
+ 101  [9, 4, 4, 7]             AND 4, 4, 7
+ 102  [10, 4, 4, 5]            OR 4, 4, 5
+ 103  [11, 4, 4, 6]            XOR 4, 4, 6
+ 104  [0, 7, 4, 1]             ADDI 7, 4, 1
+ 105  [11, 6, 7, 6]            XOR 6, 7, 6
+ 106  [20, 6, 12, 6]           ADD 6, 12, 6
+ 107  [16, 5, 5, 16]           SLLI 5, 5, 16
+ 108  [2, 5, 5, 16]            SRLI 5, 5, 16
+ 109  [11, 5, 6, 5]            XOR 5, 6, 5
+ 110  [20, 4, 4, 5]            ADD 4, 4, 5
+ 111  [0, 4, 4, 13]            ADDI 4, 4, 13
+ 112  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 113  [5, 1]                   JREG 1
+```
+
+<a id="listing-3"></a>
+### Compiled listing 3
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 1, 2, 28]            SW 1, 2, 28
+  14  [7, 3, 2, 24]            SW 3, 2, 24
+  15  [7, 22, 2, 20]           SW 22, 2, 20
+  16  [7, 23, 2, 16]           SW 23, 2, 16
+  17  [7, 24, 2, 12]           SW 24, 2, 12
+  18  [7, 25, 2, 8]            SW 25, 2, 8
+  19  [0, 22, 5, 0]            ADDI 22, 5, 0
+  20  [0, 23, 4, 0]            ADDI 23, 4, 0
+  21  [0, 4, 0, 65536]         ADDI 4, 0, 65536
+  22  [0, 4, 4, -1]            ADDI 4, 4, -1
+  23  [9, 5, 23, 4]            AND 5, 23, 4
+  24  [0, 6, 0, 4294934528]    ADDI 6, 0, 4294934528
+  25  [20, 5, 5, 6]            ADD 5, 5, 6
+  26  [9, 4, 22, 4]            AND 4, 22, 4
+  27  [0, 24, 4, 1]            ADDI 24, 4, 1
+  28  [21, 4, 5, 24]           MULH 4, 5, 24
+  29  [0, 9, 5, 0]             ADDI 9, 5, 0
+  30  [0, 10, 24, 0]           ADDI 10, 24, 0
+  31  [0, 5, 0, 0]             ADDI 5, 0, 0
+  32  [3, 10, 0, 39]           BR 10, 0, 39
+  33  [1, 11, 10, 1]           ANDI 11, 10, 1
+  34  [3, 11, 0, 36]           BR 11, 0, 36
+  35  [20, 5, 5, 9]            ADD 5, 5, 9
+  36  [20, 9, 9, 9]            ADD 9, 9, 9
+  37  [2, 10, 10, 1]           SRLI 10, 10, 1
+  38  [4, 0, 32]               LINK 0, 32
+  39  [0, 3, 5, 17]            ADDI 3, 5, 17
+  40  [17, 5, 3, 5]            SLTU 5, 3, 5
+  41  [20, 5, 4, 5]            ADD 5, 4, 5
+  42  [0, 4, 3, 0]             ADDI 4, 3, 0
+  43  [0, 6, 24, 0]            ADDI 6, 24, 0
+  44  [0, 7, 0, 0]             ADDI 7, 0, 0
+  45  [4, 1, 85]               LINK 1, 85
+  46  [0, 25, 4, 0]            ADDI 25, 4, 0
+  47  [0, 9, 4, 0]             ADDI 9, 4, 0
+  48  [0, 10, 24, 0]           ADDI 10, 24, 0
+  49  [0, 24, 0, 0]            ADDI 24, 0, 0
+  50  [3, 10, 0, 57]           BR 10, 0, 57
+  51  [1, 11, 10, 1]           ANDI 11, 10, 1
+  52  [3, 11, 0, 54]           BR 11, 0, 54
+  53  [20, 24, 24, 9]          ADD 24, 24, 9
+  54  [20, 9, 9, 9]            ADD 9, 9, 9
+  55  [2, 10, 10, 1]           SRLI 10, 10, 1
+  56  [4, 0, 50]               LINK 0, 50
+  57  [1, 4, 23, 255]          ANDI 4, 23, 255
+  58  [4, 1, 147]              LINK 1, 147
+  59  [0, 23, 4, 0]            ADDI 23, 4, 0
+  60  [1, 4, 22, 15]           ANDI 4, 22, 15
+  61  [0, 4, 4, 1]             ADDI 4, 4, 1
+  62  [4, 1, 147]              LINK 1, 147
+  63  [0, 5, 4, 0]             ADDI 5, 4, 0
+  64  [0, 4, 23, 0]            ADDI 4, 23, 0
+  65  [4, 1, 174]              LINK 1, 174
+  66  [4, 1, 309]              LINK 1, 309
+  67  [0, 7, 0, 1073217536]    ADDI 7, 0, 1073217536
+  68  [0, 6, 0, 0]             ADDI 6, 0, 0
+  69  [4, 1, 348]              LINK 1, 348
+  70  [0, 6, 4, 0]             ADDI 6, 4, 0
+  71  [0, 7, 5, 0]             ADDI 7, 5, 0
+  72  [4, 1, 348]              LINK 1, 348
+  73  [20, 3, 3, 25]           ADD 3, 3, 25
+  74  [8, 3, 3, 24]            SUB 3, 3, 24
+  75  [4, 1, 561]              LINK 1, 561
+  76  [11, 4, 3, 4]            XOR 4, 3, 4
+  77  [6, 1, 2, 28]            LW 1, 2, 28
+  78  [6, 3, 2, 24]            LW 3, 2, 24
+  79  [6, 22, 2, 20]           LW 22, 2, 20
+  80  [6, 23, 2, 16]           LW 23, 2, 16
+  81  [6, 24, 2, 12]           LW 24, 2, 12
+  82  [6, 25, 2, 8]            LW 25, 2, 8
+  83  [0, 2, 2, 32]            ADDI 2, 2, 32
+  84  [5, 1]                   JREG 1
+  85  [2, 9, 5, 31]            SRLI 9, 5, 31
+  86  [3, 9, 1, 95]            BR 9, 1, 95
+  87  [0, 13, 5, 0]            ADDI 13, 5, 0
+  88  [2, 9, 7, 31]            SRLI 9, 7, 31
+  89  [3, 9, 0, 101]           BR 9, 0, 101
+  90  [19, 8, 6, 0]            SNEZ 8, 6, 0
+  91  [8, 6, 0, 6]             SUB 6, 0, 6
+  92  [8, 12, 0, 7]            SUB 12, 0, 7
+  93  [8, 14, 12, 8]           SUB 14, 12, 8
+  94  [4, 0, 102]              LINK 0, 102
+  95  [19, 8, 4, 0]            SNEZ 8, 4, 0
+  96  [8, 4, 0, 4]             SUB 4, 0, 4
+  97  [8, 12, 0, 5]            SUB 12, 0, 5
+  98  [8, 13, 12, 8]           SUB 13, 12, 8
+  99  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 100  [3, 9, 1, 90]            BR 9, 1, 90
+ 101  [0, 14, 7, 0]            ADDI 14, 7, 0
+ 102  [0, 17, 0, 0]            ADDI 17, 0, 0
+ 103  [0, 16, 0, 0]            ADDI 16, 0, 0
+ 104  [0, 8, 0, 0]             ADDI 8, 0, 0
+ 105  [0, 12, 0, 0]            ADDI 12, 0, 0
+ 106  [0, 15, 0, 64]           ADDI 15, 0, 64
+ 107  [16, 18, 17, 1]          SLLI 18, 17, 1
+ 108  [2, 19, 13, 31]          SRLI 19, 13, 31
+ 109  [2, 17, 17, 31]          SRLI 17, 17, 31
+ 110  [16, 16, 16, 1]          SLLI 16, 16, 1
+ 111  [10, 16, 16, 17]         OR 16, 16, 17
+ 112  [10, 17, 18, 19]         OR 17, 18, 19
+ 113  [11, 9, 16, 14]          XOR 9, 16, 14
+ 114  [3, 9, 0, 117]           BR 9, 0, 117
+ 115  [17, 18, 16, 14]         SLTU 18, 16, 14
+ 116  [4, 0, 118]              LINK 0, 118
+ 117  [17, 18, 17, 6]          SLTU 18, 17, 6
+ 118  [2, 19, 4, 31]           SRLI 19, 4, 31
+ 119  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 120  [10, 13, 13, 19]         OR 13, 13, 19
+ 121  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 122  [2, 19, 8, 31]           SRLI 19, 8, 31
+ 123  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 124  [10, 12, 12, 19]         OR 12, 12, 19
+ 125  [16, 8, 8, 1]            SLLI 8, 8, 1
+ 126  [12, 18, 18, 1]          XORI 18, 18, 1
+ 127  [10, 8, 8, 18]           OR 8, 8, 18
+ 128  [8, 18, 0, 18]           SUB 18, 0, 18
+ 129  [9, 19, 18, 14]          AND 19, 18, 14
+ 130  [9, 18, 18, 6]           AND 18, 18, 6
+ 131  [17, 20, 17, 18]         SLTU 20, 17, 18
+ 132  [8, 16, 16, 19]          SUB 16, 16, 19
+ 133  [8, 16, 16, 20]          SUB 16, 16, 20
+ 134  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 135  [8, 17, 17, 18]          SUB 17, 17, 18
+ 136  [3, 15, 1, 107]          BR 15, 1, 107
+ 137  [11, 5, 7, 5]            XOR 5, 7, 5
+ 138  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 139  [3, 9, 0, 144]           BR 9, 0, 144
+ 140  [19, 4, 8, 0]            SNEZ 4, 8, 0
+ 141  [8, 12, 0, 12]           SUB 12, 0, 12
+ 142  [8, 12, 12, 4]           SUB 12, 12, 4
+ 143  [8, 8, 0, 8]             SUB 8, 0, 8
+ 144  [0, 4, 8, 0]             ADDI 4, 8, 0
+ 145  [0, 5, 12, 0]            ADDI 5, 12, 0
+ 146  [5, 1]                   JREG 1
+ 147  [3, 4, 0, 173]           BR 4, 0, 173
+ 148  [0, 5, 0, 260046848]     ADDI 5, 0, 260046848
+ 149  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 150  [3, 9, 1, 156]           BR 9, 1, 156
+ 151  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 152  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 153  [20, 5, 5, 6]            ADD 5, 5, 6
+ 154  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 155  [3, 9, 0, 152]           BR 9, 0, 152
+ 156  [1, 6, 4, 31]            ANDI 6, 4, 31
+ 157  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 158  [16, 7, 4, 24]           SLLI 7, 4, 24
+ 159  [2, 7, 7, 29]            SRLI 7, 7, 29
+ 160  [10, 7, 7, 6]            OR 7, 7, 6
+ 161  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 162  [0, 8, 0, 4]             ADDI 8, 0, 4
+ 163  [2, 4, 4, 8]             SRLI 4, 4, 8
+ 164  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 165  [3, 9, 1, 169]           BR 9, 1, 169
+ 166  [0, 7, 7, -4]            ADDI 7, 7, -4
+ 167  [18, 6, 7, 0]            SEQZ 6, 7, 0
+ 168  [9, 6, 4, 6]             AND 6, 4, 6
+ 169  [20, 4, 5, 4]            ADD 4, 5, 4
+ 170  [0, 5, 0, 1056964608]    ADDI 5, 0, 1056964608
+ 171  [20, 5, 6, 5]            ADD 5, 6, 5
+ 172  [20, 4, 4, 5]            ADD 4, 4, 5
+ 173  [5, 1]                   JREG 1
+ 174  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 175  [0, 12, 0, 2147483648]   ADDI 12, 0, 2147483648
+ 176  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 177  [9, 7, 4, 13]            AND 7, 4, 13
+ 178  [0, 14, 0, 2139095040]   ADDI 14, 0, 2139095040
+ 179  [0, 4, 0, 2143289344]    ADDI 4, 0, 2143289344
+ 180  [17, 9, 14, 7]           SLTU 9, 14, 7
+ 181  [3, 9, 1, 193]           BR 9, 1, 193
+ 182  [9, 8, 5, 13]            AND 8, 5, 13
+ 183  [17, 9, 14, 8]           SLTU 9, 14, 8
+ 184  [3, 9, 1, 193]           BR 9, 1, 193
+ 185  [10, 14, 5, 6]           OR 14, 5, 6
+ 186  [9, 13, 14, 13]          AND 13, 14, 13
+ 187  [3, 13, 0, 193]          BR 13, 0, 193
+ 188  [0, 13, 0, 2139095040]   ADDI 13, 0, 2139095040
+ 189  [11, 9, 7, 13]           XOR 9, 7, 13
+ 190  [3, 9, 1, 194]           BR 9, 1, 194
+ 191  [11, 9, 8, 13]           XOR 9, 8, 13
+ 192  [3, 9, 1, 194]           BR 9, 1, 194
+ 193  [5, 1]                   JREG 1
+ 194  [11, 4, 5, 6]            XOR 4, 5, 6
+ 195  [9, 4, 4, 12]            AND 4, 4, 12
+ 196  [11, 9, 7, 13]           XOR 9, 7, 13
+ 197  [3, 9, 0, 255]           BR 9, 0, 255
+ 198  [3, 8, 0, 255]           BR 8, 0, 255
+ 199  [3, 7, 0, 193]           BR 7, 0, 193
+ 200  [0, 12, 0, 2139095040]   ADDI 12, 0, 2139095040
+ 201  [11, 9, 8, 12]           XOR 9, 8, 12
+ 202  [3, 9, 0, 193]           BR 9, 0, 193
+ 203  [0, 12, 0, 8388608]      ADDI 12, 0, 8388608
+ 204  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 205  [2, 7, 7, 23]            SRLI 7, 7, 23
+ 206  [9, 6, 6, 13]            AND 6, 6, 13
+ 207  [3, 7, 0, 210]           BR 7, 0, 210
+ 208  [10, 12, 6, 12]          OR 12, 6, 12
+ 209  [4, 0, 217]              LINK 0, 217
+ 210  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 211  [16, 12, 6, 1]           SLLI 12, 6, 1
+ 212  [16, 14, 6, 9]           SLLI 14, 6, 9
+ 213  [0, 7, 7, -1]            ADDI 7, 7, -1
+ 214  [0, 6, 12, 0]            ADDI 6, 12, 0
+ 215  [2, 9, 14, 31]           SRLI 9, 14, 31
+ 216  [3, 9, 0, 211]           BR 9, 0, 211
+ 217  [2, 6, 8, 23]            SRLI 6, 8, 23
+ 218  [9, 8, 5, 13]            AND 8, 5, 13
+ 219  [3, 6, 0, 223]           BR 6, 0, 223
+ 220  [0, 5, 0, 8388608]       ADDI 5, 0, 8388608
+ 221  [10, 5, 8, 5]            OR 5, 8, 5
+ 222  [4, 0, 230]              LINK 0, 230
+ 223  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 224  [16, 5, 8, 1]            SLLI 5, 8, 1
+ 225  [16, 13, 8, 9]           SLLI 13, 8, 9
+ 226  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 227  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 228  [2, 9, 13, 31]           SRLI 9, 13, 31
+ 229  [3, 9, 0, 224]           BR 9, 0, 224
+ 230  [0, 13, 0, 0]            ADDI 13, 0, 0
+ 231  [17, 8, 12, 5]           SLTU 8, 12, 5
+ 232  [14, 12, 12, 8]          SLL 12, 12, 8
+ 233  [12, 8, 8, 127]          XORI 8, 8, 127
+ 234  [0, 14, 0, 27]           ADDI 14, 0, 27
+ 235  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 236  [17, 15, 12, 5]          SLTU 15, 12, 5
+ 237  [12, 16, 15, 1]          XORI 16, 15, 1
+ 238  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 239  [9, 15, 15, 5]           AND 15, 15, 5
+ 240  [8, 12, 12, 15]          SUB 12, 12, 15
+ 241  [10, 13, 13, 16]         OR 13, 13, 16
+ 242  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 243  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 244  [3, 14, 1, 235]          BR 14, 1, 235
+ 245  [8, 6, 7, 6]             SUB 6, 7, 6
+ 246  [20, 6, 6, 8]            ADD 6, 6, 8
+ 247  [19, 5, 12, 0]           SNEZ 5, 12, 0
+ 248  [10, 5, 13, 5]           OR 5, 13, 5
+ 249  [3, 6, 0, 258]           BR 6, 0, 258
+ 250  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 251  [3, 9, 1, 258]           BR 9, 1, 258
+ 252  [0, 7, 0, 255]           ADDI 7, 0, 255
+ 253  [17, 9, 6, 7]            SLTU 9, 6, 7
+ 254  [3, 9, 1, 293]           BR 9, 1, 293
+ 255  [0, 5, 0, 2139095040]    ADDI 5, 0, 2139095040
+ 256  [10, 4, 4, 5]            OR 4, 4, 5
+ 257  [5, 1]                   JREG 1
+ 258  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 259  [8, 7, 7, 6]             SUB 7, 7, 6
+ 260  [0, 8, 0, 64]            ADDI 8, 0, 64
+ 261  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 262  [3, 9, 1, 265]           BR 9, 1, 265
+ 263  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 264  [4, 0, 292]              LINK 0, 292
+ 265  [15, 8, 5, 7]            SRL 8, 5, 7
+ 266  [0, 7, 7, -32]           ADDI 7, 7, -32
+ 267  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 268  [8, 9, 0, 9]             SUB 9, 0, 9
+ 269  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 270  [2, 7, 7, 31]            SRLI 7, 7, 31
+ 271  [10, 7, 7, 9]            OR 7, 7, 9
+ 272  [9, 7, 7, 8]             AND 7, 7, 8
+ 273  [0, 8, 6, 31]            ADDI 8, 6, 31
+ 274  [0, 12, 6, 63]           ADDI 12, 6, 63
+ 275  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 276  [3, 9, 1, 279]           BR 9, 1, 279
+ 277  [14, 6, 5, 8]            SLL 6, 5, 8
+ 278  [4, 0, 282]              LINK 0, 282
+ 279  [8, 6, 0, 6]             SUB 6, 0, 6
+ 280  [2, 13, 5, 1]            SRLI 13, 5, 1
+ 281  [15, 6, 13, 6]           SRL 6, 13, 6
+ 282  [14, 5, 5, 12]           SLL 5, 5, 12
+ 283  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 284  [8, 9, 0, 9]             SUB 9, 0, 9
+ 285  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 286  [2, 8, 8, 31]            SRLI 8, 8, 31
+ 287  [10, 8, 8, 9]            OR 8, 8, 9
+ 288  [9, 5, 8, 5]             AND 5, 8, 5
+ 289  [10, 5, 5, 6]            OR 5, 5, 6
+ 290  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 291  [10, 5, 7, 5]            OR 5, 7, 5
+ 292  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 293  [16, 6, 6, 23]           SLLI 6, 6, 23
+ 294  [1, 7, 5, 7]             ANDI 7, 5, 7
+ 295  [0, 9, 0, 5]             ADDI 9, 0, 5
+ 296  [17, 7, 7, 9]            SLTU 7, 7, 9
+ 297  [12, 7, 7, 1]            XORI 7, 7, 1
+ 298  [1, 8, 5, 15]            ANDI 8, 5, 15
+ 299  [0, 8, 8, -12]           ADDI 8, 8, -12
+ 300  [18, 8, 8, 0]            SEQZ 8, 8, 0
+ 301  [10, 7, 7, 8]            OR 7, 7, 8
+ 302  [2, 5, 5, 3]             SRLI 5, 5, 3
+ 303  [20, 5, 5, 6]            ADD 5, 5, 6
+ 304  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 305  [20, 5, 5, 6]            ADD 5, 5, 6
+ 306  [20, 5, 5, 7]            ADD 5, 5, 7
+ 307  [10, 4, 5, 4]            OR 4, 5, 4
+ 308  [5, 1]                   JREG 1
+ 309  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 310  [0, 8, 0, 8388608]       ADDI 8, 0, 8388608
+ 311  [0, 8, 8, -2]            ADDI 8, 8, -2
+ 312  [0, 5, 0, 2147483648]    ADDI 5, 0, 2147483648
+ 313  [9, 5, 4, 5]             AND 5, 4, 5
+ 314  [16, 12, 4, 1]           SLLI 12, 4, 1
+ 315  [2, 4, 12, 24]           SRLI 4, 12, 24
+ 316  [0, 7, 8, 1]             ADDI 7, 8, 1
+ 317  [0, 13, 0, 255]          ADDI 13, 0, 255
+ 318  [9, 7, 6, 7]             AND 7, 6, 7
+ 319  [11, 9, 4, 13]           XOR 9, 4, 13
+ 320  [3, 9, 1, 330]           BR 9, 1, 330
+ 321  [16, 4, 6, 29]           SLLI 4, 6, 29
+ 322  [2, 6, 6, 3]             SRLI 6, 6, 3
+ 323  [19, 7, 7, 0]            SNEZ 7, 7, 0
+ 324  [16, 7, 7, 19]           SLLI 7, 7, 19
+ 325  [10, 5, 6, 5]            OR 5, 6, 5
+ 326  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 327  [10, 5, 5, 6]            OR 5, 5, 6
+ 328  [10, 5, 5, 7]            OR 5, 5, 7
+ 329  [5, 1]                   JREG 1
+ 330  [3, 12, 0, 346]          BR 12, 0, 346
+ 331  [3, 4, 1, 339]           BR 4, 1, 339
+ 332  [0, 4, 0, 1]             ADDI 4, 0, 1
+ 333  [16, 6, 7, 9]            SLLI 6, 7, 9
+ 334  [16, 7, 7, 1]            SLLI 7, 7, 1
+ 335  [0, 4, 4, -1]            ADDI 4, 4, -1
+ 336  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 337  [3, 9, 0, 333]           BR 9, 0, 333
+ 338  [9, 7, 7, 8]             AND 7, 7, 8
+ 339  [0, 4, 4, 896]           ADDI 4, 4, 896
+ 340  [16, 6, 4, 20]           SLLI 6, 4, 20
+ 341  [16, 4, 7, 29]           SLLI 4, 7, 29
+ 342  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 343  [10, 6, 6, 7]            OR 6, 6, 7
+ 344  [10, 5, 6, 5]            OR 5, 6, 5
+ 345  [5, 1]                   JREG 1
+ 346  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 347  [5, 1]                   JREG 1
+ 348  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 349  [0, 14, 0, 2147483648]   ADDI 14, 0, 2147483648
+ 350  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 351  [9, 5, 5, 14]            AND 5, 5, 14
+ 352  [9, 13, 7, 14]           AND 13, 7, 14
+ 353  [0, 12, 4, 0]            ADDI 12, 4, 0
+ 354  [11, 9, 5, 13]           XOR 9, 5, 13
+ 355  [3, 9, 0, 358]           BR 9, 0, 358
+ 356  [17, 13, 5, 13]          SLTU 13, 5, 13
+ 357  [4, 0, 359]              LINK 0, 359
+ 358  [17, 13, 12, 6]          SLTU 13, 12, 6
+ 359  [0, 16, 12, 0]           ADDI 16, 12, 0
+ 360  [0, 15, 8, 0]            ADDI 15, 8, 0
+ 361  [0, 4, 6, 0]             ADDI 4, 6, 0
+ 362  [0, 5, 7, 0]             ADDI 5, 7, 0
+ 363  [3, 13, 1, 368]          BR 13, 1, 368
+ 364  [0, 16, 6, 0]            ADDI 16, 6, 0
+ 365  [0, 15, 7, 0]            ADDI 15, 7, 0
+ 366  [0, 4, 12, 0]            ADDI 4, 12, 0
+ 367  [0, 5, 8, 0]             ADDI 5, 8, 0
+ 368  [9, 18, 5, 14]           AND 18, 5, 14
+ 369  [2, 13, 18, 20]          SRLI 13, 18, 20
+ 370  [0, 19, 0, 2047]         ADDI 19, 0, 2047
+ 371  [9, 17, 15, 14]          AND 17, 15, 14
+ 372  [17, 9, 13, 19]          SLTU 9, 13, 19
+ 373  [3, 9, 1, 392]           BR 9, 1, 392
+ 374  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 375  [11, 12, 18, 6]          XOR 12, 18, 6
+ 376  [10, 12, 4, 12]          OR 12, 4, 12
+ 377  [3, 12, 1, 429]          BR 12, 1, 429
+ 378  [11, 6, 17, 6]           XOR 6, 17, 6
+ 379  [10, 6, 16, 6]           OR 6, 16, 6
+ 380  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 381  [11, 7, 7, 8]            XOR 7, 7, 8
+ 382  [12, 10, 7, 2147483648]  XORI 10, 7, 2147483648
+ 383  [0, 9, 0, 2147483648]    ADDI 9, 0, 2147483648
+ 384  [17, 7, 10, 9]           SLTU 7, 10, 9
+ 385  [12, 7, 7, 1]            XORI 7, 7, 1
+ 386  [10, 6, 7, 6]            OR 6, 7, 6
+ 387  [3, 6, 1, 389]           BR 6, 1, 389
+ 388  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 389  [8, 6, 0, 6]             SUB 6, 0, 6
+ 390  [9, 4, 6, 4]             AND 4, 6, 4
+ 391  [5, 1]                   JREG 1
+ 392  [10, 19, 16, 17]         OR 19, 16, 17
+ 393  [3, 19, 0, 432]          BR 19, 0, 432
+ 394  [0, 6, 0, -1]            ADDI 6, 0, -1
+ 395  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 396  [18, 12, 6, 0]           SEQZ 12, 6, 0
+ 397  [20, 12, 12, 14]         ADD 12, 12, 14
+ 398  [19, 14, 13, 0]          SNEZ 14, 13, 0
+ 399  [2, 20, 17, 20]          SRLI 20, 17, 20
+ 400  [19, 6, 20, 0]           SNEZ 6, 20, 0
+ 401  [0, 17, 0, 1048576]      ADDI 17, 0, 1048576
+ 402  [0, 17, 17, -1]          ADDI 17, 17, -1
+ 403  [9, 18, 5, 17]           AND 18, 5, 17
+ 404  [9, 15, 15, 17]          AND 15, 15, 17
+ 405  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 406  [10, 19, 6, 15]          OR 19, 6, 15
+ 407  [18, 6, 13, 0]           SEQZ 6, 13, 0
+ 408  [20, 6, 13, 6]           ADD 6, 13, 6
+ 409  [18, 15, 20, 0]          SEQZ 15, 20, 0
+ 410  [20, 20, 20, 15]         ADD 20, 20, 15
+ 411  [16, 18, 18, 3]          SLLI 18, 18, 3
+ 412  [16, 14, 14, 23]         SLLI 14, 14, 23
+ 413  [10, 14, 14, 18]         OR 14, 14, 18
+ 414  [2, 15, 4, 29]           SRLI 15, 4, 29
+ 415  [16, 17, 19, 3]          SLLI 17, 19, 3
+ 416  [2, 18, 16, 29]          SRLI 18, 16, 29
+ 417  [10, 18, 17, 18]         OR 18, 17, 18
+ 418  [16, 17, 16, 3]          SLLI 17, 16, 3
+ 419  [11, 9, 6, 20]           XOR 9, 6, 20
+ 420  [3, 9, 0, 488]           BR 9, 0, 488
+ 421  [8, 20, 6, 20]           SUB 20, 6, 20
+ 422  [0, 21, 0, 64]           ADDI 21, 0, 64
+ 423  [17, 9, 20, 21]          SLTU 9, 20, 21
+ 424  [3, 9, 1, 437]           BR 9, 1, 437
+ 425  [0, 18, 0, 0]            ADDI 18, 0, 0
+ 426  [10, 16, 16, 19]         OR 16, 16, 19
+ 427  [19, 17, 16, 0]          SNEZ 17, 16, 0
+ 428  [4, 0, 488]              LINK 0, 488
+ 429  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 430  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 431  [5, 1]                   JREG 1
+ 432  [10, 13, 4, 18]          OR 13, 4, 18
+ 433  [3, 13, 1, 557]          BR 13, 1, 557
+ 434  [9, 4, 6, 12]            AND 4, 6, 12
+ 435  [9, 5, 7, 8]             AND 5, 7, 8
+ 436  [5, 1]                   JREG 1
+ 437  [0, 2, 2, -16]           ADDI 2, 2, -16
+ 438  [7, 3, 2, 12]            SW 3, 2, 12
+ 439  [7, 22, 2, 8]            SW 22, 2, 8
+ 440  [7, 23, 2, 4]            SW 23, 2, 4
+ 441  [7, 24, 2, 0]            SW 24, 2, 0
+ 442  [0, 21, 20, -32]         ADDI 21, 20, -32
+ 443  [15, 16, 18, 20]         SRL 16, 18, 20
+ 444  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 445  [3, 9, 1, 448]           BR 9, 1, 448
+ 446  [0, 19, 16, 0]           ADDI 19, 16, 0
+ 447  [4, 0, 453]              LINK 0, 453
+ 448  [15, 19, 17, 20]         SRL 19, 17, 20
+ 449  [12, 3, 20, -1]          XORI 3, 20, -1
+ 450  [16, 22, 18, 1]          SLLI 22, 18, 1
+ 451  [14, 3, 22, 3]           SLL 3, 22, 3
+ 452  [10, 19, 19, 3]          OR 19, 19, 3
+ 453  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 454  [8, 9, 0, 9]             SUB 9, 0, 9
+ 455  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 456  [2, 21, 21, 31]          SRLI 21, 21, 31
+ 457  [10, 21, 21, 9]          OR 21, 21, 9
+ 458  [8, 23, 0, 20]           SUB 23, 0, 20
+ 459  [0, 3, 0, 32]            ADDI 3, 0, 32
+ 460  [8, 3, 3, 20]            SUB 3, 3, 20
+ 461  [14, 22, 17, 23]         SLL 22, 17, 23
+ 462  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 463  [3, 9, 1, 466]           BR 9, 1, 466
+ 464  [0, 17, 22, 0]           ADDI 17, 22, 0
+ 465  [4, 0, 473]              LINK 0, 473
+ 466  [0, 24, 0, 64]           ADDI 24, 0, 64
+ 467  [8, 20, 24, 20]          SUB 20, 24, 20
+ 468  [14, 18, 18, 23]         SLL 18, 18, 23
+ 469  [12, 20, 20, -1]         XORI 20, 20, -1
+ 470  [2, 17, 17, 1]           SRLI 17, 17, 1
+ 471  [15, 17, 17, 20]         SRL 17, 17, 20
+ 472  [10, 17, 18, 17]         OR 17, 18, 17
+ 473  [9, 18, 21, 16]          AND 18, 21, 16
+ 474  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 475  [8, 9, 0, 9]             SUB 9, 0, 9
+ 476  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 477  [2, 3, 3, 31]            SRLI 3, 3, 31
+ 478  [10, 3, 3, 9]            OR 3, 3, 9
+ 479  [9, 3, 3, 22]            AND 3, 3, 22
+ 480  [10, 16, 3, 17]          OR 16, 3, 17
+ 481  [19, 16, 16, 0]          SNEZ 16, 16, 0
+ 482  [10, 17, 19, 16]         OR 17, 19, 16
+ 483  [6, 3, 2, 12]            LW 3, 2, 12
+ 484  [6, 22, 2, 8]            LW 22, 2, 8
+ 485  [6, 23, 2, 4]            LW 23, 2, 4
+ 486  [6, 24, 2, 0]            LW 24, 2, 0
+ 487  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 488  [9, 5, 5, 12]            AND 5, 5, 12
+ 489  [10, 12, 14, 15]         OR 12, 14, 15
+ 490  [11, 7, 7, 8]            XOR 7, 7, 8
+ 491  [16, 4, 4, 3]            SLLI 4, 4, 3
+ 492  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 493  [3, 9, 1, 515]           BR 9, 1, 515
+ 494  [20, 4, 17, 4]           ADD 4, 17, 4
+ 495  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 496  [20, 12, 18, 12]         ADD 12, 18, 12
+ 497  [20, 7, 12, 7]           ADD 7, 12, 7
+ 498  [2, 8, 7, 24]            SRLI 8, 7, 24
+ 499  [3, 8, 0, 538]           BR 8, 0, 538
+ 500  [2, 4, 4, 1]             SRLI 4, 4, 1
+ 501  [16, 12, 7, 31]          SLLI 12, 7, 31
+ 502  [2, 8, 7, 1]             SRLI 8, 7, 1
+ 503  [1, 7, 17, 1]            ANDI 7, 17, 1
+ 504  [10, 4, 4, 7]            OR 4, 4, 7
+ 505  [10, 4, 4, 12]           OR 4, 4, 12
+ 506  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 507  [0, 12, 0, 2047]         ADDI 12, 0, 2047
+ 508  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 509  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 510  [3, 9, 1, 538]           BR 9, 1, 538
+ 511  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 512  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 513  [10, 5, 5, 6]            OR 5, 5, 6
+ 514  [5, 1]                   JREG 1
+ 515  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 516  [8, 8, 12, 18]           SUB 8, 12, 18
+ 517  [8, 7, 8, 7]             SUB 7, 8, 7
+ 518  [8, 4, 4, 17]            SUB 4, 4, 17
+ 519  [10, 8, 4, 7]            OR 8, 4, 7
+ 520  [3, 8, 0, 558]           BR 8, 0, 558
+ 521  [0, 8, 0, 2]             ADDI 8, 0, 2
+ 522  [17, 9, 13, 8]           SLTU 9, 13, 8
+ 523  [3, 9, 1, 538]           BR 9, 1, 538
+ 524  [2, 8, 7, 23]            SRLI 8, 7, 23
+ 525  [3, 8, 1, 538]           BR 8, 1, 538
+ 526  [0, 12, 0, 2]            ADDI 12, 0, 2
+ 527  [2, 8, 4, 31]            SRLI 8, 4, 31
+ 528  [16, 13, 7, 1]           SLLI 13, 7, 1
+ 529  [10, 8, 13, 8]           OR 8, 13, 8
+ 530  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 531  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 532  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 533  [3, 9, 1, 507]           BR 9, 1, 507
+ 534  [2, 13, 7, 22]           SRLI 13, 7, 22
+ 535  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 536  [3, 13, 0, 527]          BR 13, 0, 527
+ 537  [4, 0, 507]              LINK 0, 507
+ 538  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 539  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 540  [1, 12, 4, 7]            ANDI 12, 4, 7
+ 541  [0, 8, 0, 1]             ADDI 8, 0, 1
+ 542  [0, 13, 0, 4]            ADDI 13, 0, 4
+ 543  [2, 4, 4, 3]             SRLI 4, 4, 3
+ 544  [17, 9, 13, 12]          SLTU 9, 13, 12
+ 545  [3, 9, 1, 549]           BR 9, 1, 549
+ 546  [0, 12, 12, -4]          ADDI 12, 12, -4
+ 547  [18, 8, 12, 0]           SEQZ 8, 12, 0
+ 548  [9, 8, 4, 8]             AND 8, 4, 8
+ 549  [16, 12, 7, 29]          SLLI 12, 7, 29
+ 550  [10, 12, 4, 12]          OR 12, 4, 12
+ 551  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 552  [20, 6, 6, 7]            ADD 6, 6, 7
+ 553  [20, 4, 12, 8]           ADD 4, 12, 8
+ 554  [17, 7, 4, 12]           SLTU 7, 4, 12
+ 555  [20, 6, 6, 7]            ADD 6, 6, 7
+ 556  [10, 5, 6, 5]            OR 5, 6, 5
+ 557  [5, 1]                   JREG 1
+ 558  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 559  [0, 5, 0, 0]             ADDI 5, 0, 0
+ 560  [5, 1]                   JREG 1
+ 561  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 562  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 563  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 564  [3, 9, 1, 589]           BR 9, 1, 589
+ 565  [16, 7, 5, 1]            SLLI 7, 5, 1
+ 566  [2, 7, 7, 21]            SRLI 7, 7, 21
+ 567  [0, 8, 0, 1023]          ADDI 8, 0, 1023
+ 568  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 569  [3, 9, 1, 589]           BR 9, 1, 589
+ 570  [0, 8, 0, 1054]          ADDI 8, 0, 1054
+ 571  [0, 4, 0, -1]            ADDI 4, 0, -1
+ 572  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 573  [3, 9, 1, 589]           BR 9, 1, 589
+ 574  [0, 4, 0, 1048576]       ADDI 4, 0, 1048576
+ 575  [0, 8, 4, -1]            ADDI 8, 4, -1
+ 576  [9, 5, 5, 8]             AND 5, 5, 8
+ 577  [19, 4, 6, 0]            SNEZ 4, 6, 0
+ 578  [20, 5, 5, 4]            ADD 5, 5, 4
+ 579  [0, 4, 6, -1]            ADDI 4, 6, -1
+ 580  [0, 4, 4, 1]             ADDI 4, 4, 1
+ 581  [18, 6, 4, 0]            SEQZ 6, 4, 0
+ 582  [20, 8, 6, 8]            ADD 8, 6, 8
+ 583  [0, 6, 0, 1043]          ADDI 6, 0, 1043
+ 584  [8, 6, 6, 7]             SUB 6, 6, 7
+ 585  [20, 5, 5, 8]            ADD 5, 5, 8
+ 586  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 587  [3, 9, 1, 590]           BR 9, 1, 590
+ 588  [15, 4, 5, 6]            SRL 4, 5, 6
+ 589  [5, 1]                   JREG 1
+ 590  [0, 6, 0, 1075]          ADDI 6, 0, 1075
+ 591  [8, 6, 6, 7]             SUB 6, 6, 7
+ 592  [12, 7, 6, -1]           XORI 7, 6, -1
+ 593  [16, 5, 5, 1]            SLLI 5, 5, 1
+ 594  [14, 5, 5, 7]            SLL 5, 5, 7
+ 595  [15, 4, 4, 6]            SRL 4, 4, 6
+ 596  [10, 4, 4, 5]            OR 4, 4, 5
+ 597  [5, 1]                   JREG 1
+```
+
+<a id="listing-4"></a>
+### Compiled listing 4
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 0]             ADDI 6, 0, 0
+  13  [3, 5, 0, 19]            BR 5, 0, 19
+  14  [0, 5, 5, -1]            ADDI 5, 5, -1
+  15  [20, 6, 6, 4]            ADD 6, 6, 4
+  16  [16, 7, 4, 1]            SLLI 7, 4, 1
+  17  [11, 4, 7, 4]            XOR 4, 7, 4
+  18  [3, 5, 1, 14]            BR 5, 1, 14
+  19  [0, 4, 6, 0]             ADDI 4, 6, 0
+  20  [5, 1]                   JREG 1
+```
+
+<a id="listing-5"></a>
+### Compiled listing 5
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -16]           ADDI 2, 2, -16
+  13  [7, 0, 2, 12]            SW 0, 2, 12
+  14  [3, 5, 0, 22]            BR 5, 0, 22
+  15  [6, 6, 2, 12]            LW 6, 2, 12
+  16  [0, 5, 5, -1]            ADDI 5, 5, -1
+  17  [20, 6, 6, 4]            ADD 6, 6, 4
+  18  [7, 6, 2, 12]            SW 6, 2, 12
+  19  [16, 6, 4, 1]            SLLI 6, 4, 1
+  20  [11, 4, 6, 4]            XOR 4, 6, 4
+  21  [3, 5, 1, 15]            BR 5, 1, 15
+  22  [6, 4, 2, 12]            LW 4, 2, 12
+  23  [0, 2, 2, 16]            ADDI 2, 2, 16
+  24  [5, 1]                   JREG 1
+```
+
+<a id="listing-6"></a>
+### Compiled listing 6
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 24]               LINK 0, 24
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [7, 14, 13, 0]           SW 14, 13, 0
+  22  [11, 9, 7, 6]            XOR 9, 7, 6
+  23  [3, 9, 0, 38]            BR 9, 0, 38
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [6, 14, 13, 0]           LW 14, 13, 0
+  28  [0, 15, 0, 0]            ADDI 15, 0, 0
+  29  [0, 16, 15, 0]           ADDI 16, 15, 0
+  30  [20, 14, 14, 4]          ADD 14, 14, 4
+  31  [16, 15, 4, 1]           SLLI 15, 4, 1
+  32  [11, 4, 15, 4]           XOR 4, 15, 4
+  33  [3, 5, 1, 20]            BR 5, 1, 20
+  34  [0, 15, 16, 1]           ADDI 15, 16, 1
+  35  [17, 9, 16, 12]          SLTU 9, 16, 12
+  36  [3, 9, 1, 29]            BR 9, 1, 29
+  37  [4, 0, 20]               LINK 0, 20
+  38  [0, 4, 0, 0]             ADDI 4, 0, 0
+  39  [16, 6, 6, 2]            SLLI 6, 6, 2
+  40  [0, 5, 2, 0]             ADDI 5, 2, 0
+  41  [20, 6, 5, 6]            ADD 6, 5, 6
+  42  [0, 7, 0, 1]             ADDI 7, 0, 1
+  43  [6, 8, 5, 0]             LW 8, 5, 0
+  44  [0, 9, 8, 0]             ADDI 9, 8, 0
+  45  [0, 10, 7, 0]            ADDI 10, 7, 0
+  46  [0, 8, 0, 0]             ADDI 8, 0, 0
+  47  [3, 10, 0, 54]           BR 10, 0, 54
+  48  [1, 11, 10, 1]           ANDI 11, 10, 1
+  49  [3, 11, 0, 51]           BR 11, 0, 51
+  50  [20, 8, 8, 9]            ADD 8, 8, 9
+  51  [20, 9, 9, 9]            ADD 9, 9, 9
+  52  [2, 10, 10, 1]           SRLI 10, 10, 1
+  53  [4, 0, 47]               LINK 0, 47
+  54  [20, 4, 8, 4]            ADD 4, 8, 4
+  55  [0, 5, 5, 4]             ADDI 5, 5, 4
+  56  [0, 7, 7, 1]             ADDI 7, 7, 1
+  57  [11, 9, 5, 6]            XOR 9, 5, 6
+  58  [3, 9, 1, 43]            BR 9, 1, 43
+  59  [0, 2, 2, 400]           ADDI 2, 2, 400
+  60  [5, 1]                   JREG 1
+```
+
+<a id="listing-7"></a>
+### Compiled listing 7
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [7, 6, 2, 4]             SW 6, 2, 4
+  16  [0, 6, 4, 2]             ADDI 6, 4, 2
+  17  [7, 6, 2, 8]             SW 6, 2, 8
+  18  [0, 6, 4, 3]             ADDI 6, 4, 3
+  19  [7, 6, 2, 12]            SW 6, 2, 12
+  20  [0, 6, 4, 4]             ADDI 6, 4, 4
+  21  [7, 6, 2, 16]            SW 6, 2, 16
+  22  [0, 6, 4, 5]             ADDI 6, 4, 5
+  23  [7, 6, 2, 20]            SW 6, 2, 20
+  24  [0, 6, 4, 6]             ADDI 6, 4, 6
+  25  [7, 6, 2, 24]            SW 6, 2, 24
+  26  [0, 6, 4, 7]             ADDI 6, 4, 7
+  27  [7, 6, 2, 28]            SW 6, 2, 28
+  28  [6, 16, 2, 0]            LW 16, 2, 0
+  29  [6, 15, 2, 4]            LW 15, 2, 4
+  30  [6, 14, 2, 8]            LW 14, 2, 8
+  31  [6, 13, 2, 12]           LW 13, 2, 12
+  32  [6, 12, 2, 16]           LW 12, 2, 16
+  33  [6, 8, 2, 20]            LW 8, 2, 20
+  34  [6, 7, 2, 24]            LW 7, 2, 24
+  35  [6, 6, 2, 28]            LW 6, 2, 28
+  36  [3, 5, 0, 49]            BR 5, 0, 49
+  37  [20, 16, 16, 4]          ADD 16, 16, 4
+  38  [20, 15, 15, 4]          ADD 15, 15, 4
+  39  [20, 14, 14, 4]          ADD 14, 14, 4
+  40  [20, 13, 13, 4]          ADD 13, 13, 4
+  41  [20, 12, 12, 4]          ADD 12, 12, 4
+  42  [20, 8, 8, 4]            ADD 8, 8, 4
+  43  [20, 7, 7, 4]            ADD 7, 7, 4
+  44  [20, 6, 6, 4]            ADD 6, 6, 4
+  45  [16, 17, 4, 1]           SLLI 17, 4, 1
+  46  [0, 5, 5, -1]            ADDI 5, 5, -1
+  47  [11, 4, 17, 4]           XOR 4, 17, 4
+  48  [3, 5, 1, 37]            BR 5, 1, 37
+  49  [0, 4, 0, 0]             ADDI 4, 0, 0
+  50  [7, 16, 2, 0]            SW 16, 2, 0
+  51  [7, 15, 2, 4]            SW 15, 2, 4
+  52  [7, 14, 2, 8]            SW 14, 2, 8
+  53  [7, 13, 2, 12]           SW 13, 2, 12
+  54  [7, 12, 2, 16]           SW 12, 2, 16
+  55  [7, 8, 2, 20]            SW 8, 2, 20
+  56  [7, 7, 2, 24]            SW 7, 2, 24
+  57  [7, 6, 2, 28]            SW 6, 2, 28
+  58  [0, 5, 0, 1]             ADDI 5, 0, 1
+  59  [0, 6, 2, 0]             ADDI 6, 2, 0
+  60  [0, 7, 0, 9]             ADDI 7, 0, 9
+  61  [6, 8, 6, 0]             LW 8, 6, 0
+  62  [0, 9, 8, 0]             ADDI 9, 8, 0
+  63  [0, 10, 5, 0]            ADDI 10, 5, 0
+  64  [0, 8, 0, 0]             ADDI 8, 0, 0
+  65  [3, 10, 0, 72]           BR 10, 0, 72
+  66  [1, 11, 10, 1]           ANDI 11, 10, 1
+  67  [3, 11, 0, 69]           BR 11, 0, 69
+  68  [20, 8, 8, 9]            ADD 8, 8, 9
+  69  [20, 9, 9, 9]            ADD 9, 9, 9
+  70  [2, 10, 10, 1]           SRLI 10, 10, 1
+  71  [4, 0, 65]               LINK 0, 65
+  72  [20, 4, 8, 4]            ADD 4, 8, 4
+  73  [0, 5, 5, 1]             ADDI 5, 5, 1
+  74  [0, 6, 6, 4]             ADDI 6, 6, 4
+  75  [11, 9, 5, 7]            XOR 9, 5, 7
+  76  [3, 9, 1, 61]            BR 9, 1, 61
+  77  [0, 2, 2, 32]            ADDI 2, 2, 32
+  78  [5, 1]                   JREG 1
+```
+
+<a id="listing-8"></a>
+### Compiled listing 8
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [9, 4, 5, 4]             AND 4, 5, 4
+  13  [5, 1]                   JREG 1
+```
+
+<a id="listing-9"></a>
+### Compiled listing 9
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [10, 4, 5, 4]            OR 4, 5, 4
+  13  [5, 1]                   JREG 1
+```
+
+<a id="listing-10"></a>
+### Compiled listing 10
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [11, 4, 5, 4]            XOR 4, 5, 4
+  13  [5, 1]                   JREG 1
+```
+
+<a id="listing-11"></a>
+### Compiled listing 11
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -16]           ADDI 2, 2, -16
+  13  [7, 0, 2, 12]            SW 0, 2, 12
+  14  [3, 5, 0, 20]            BR 5, 0, 20
+  15  [0, 5, 5, -1]            ADDI 5, 5, -1
+  16  [24, 4, 2, 12]           ADDM 4, 2, 12
+  17  [16, 6, 4, 1]            SLLI 6, 4, 1
+  18  [11, 4, 6, 4]            XOR 4, 6, 4
+  19  [3, 5, 1, 15]            BR 5, 1, 15
+  20  [6, 4, 2, 12]            LW 4, 2, 12
+  21  [0, 2, 2, 16]            ADDI 2, 2, 16
+  22  [5, 1]                   JREG 1
+```
+
+<a id="listing-12"></a>
+### Compiled listing 12
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 23]               LINK 0, 23
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [11, 9, 7, 6]            XOR 9, 7, 6
+  22  [3, 9, 0, 36]            BR 9, 0, 36
+  23  [0, 14, 0, 0]            ADDI 14, 0, 0
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [24, 4, 13, 0]           ADDM 4, 13, 0
+  28  [0, 15, 14, 0]           ADDI 15, 14, 0
+  29  [16, 14, 4, 1]           SLLI 14, 4, 1
+  30  [11, 4, 14, 4]           XOR 4, 14, 4
+  31  [3, 5, 1, 20]            BR 5, 1, 20
+  32  [0, 14, 15, 1]           ADDI 14, 15, 1
+  33  [17, 9, 15, 12]          SLTU 9, 15, 12
+  34  [3, 9, 1, 27]            BR 9, 1, 27
+  35  [4, 0, 20]               LINK 0, 20
+  36  [0, 4, 0, 0]             ADDI 4, 0, 0
+  37  [16, 6, 6, 2]            SLLI 6, 6, 2
+  38  [0, 5, 2, 0]             ADDI 5, 2, 0
+  39  [20, 6, 5, 6]            ADD 6, 5, 6
+  40  [0, 7, 0, 1]             ADDI 7, 0, 1
+  41  [6, 8, 5, 0]             LW 8, 5, 0
+  42  [0, 9, 8, 0]             ADDI 9, 8, 0
+  43  [0, 10, 7, 0]            ADDI 10, 7, 0
+  44  [0, 8, 0, 0]             ADDI 8, 0, 0
+  45  [3, 10, 0, 52]           BR 10, 0, 52
+  46  [1, 11, 10, 1]           ANDI 11, 10, 1
+  47  [3, 11, 0, 49]           BR 11, 0, 49
+  48  [20, 8, 8, 9]            ADD 8, 8, 9
+  49  [20, 9, 9, 9]            ADD 9, 9, 9
+  50  [2, 10, 10, 1]           SRLI 10, 10, 1
+  51  [4, 0, 45]               LINK 0, 45
+  52  [20, 4, 8, 4]            ADD 4, 8, 4
+  53  [0, 5, 5, 4]             ADDI 5, 5, 4
+  54  [0, 7, 7, 1]             ADDI 7, 7, 1
+  55  [11, 9, 5, 6]            XOR 9, 5, 6
+  56  [3, 9, 1, 41]            BR 9, 1, 41
+  57  [0, 2, 2, 400]           ADDI 2, 2, 400
+  58  [5, 1]                   JREG 1
+```
+
+<a id="listing-13"></a>
+### Compiled listing 13
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [7, 6, 2, 4]             SW 6, 2, 4
+  16  [0, 6, 4, 2]             ADDI 6, 4, 2
+  17  [7, 6, 2, 8]             SW 6, 2, 8
+  18  [0, 6, 4, 3]             ADDI 6, 4, 3
+  19  [7, 6, 2, 12]            SW 6, 2, 12
+  20  [0, 6, 4, 4]             ADDI 6, 4, 4
+  21  [7, 6, 2, 16]            SW 6, 2, 16
+  22  [0, 6, 4, 5]             ADDI 6, 4, 5
+  23  [7, 6, 2, 20]            SW 6, 2, 20
+  24  [0, 6, 4, 6]             ADDI 6, 4, 6
+  25  [7, 6, 2, 24]            SW 6, 2, 24
+  26  [0, 6, 4, 7]             ADDI 6, 4, 7
+  27  [7, 6, 2, 28]            SW 6, 2, 28
+  28  [3, 5, 0, 49]            BR 5, 0, 49
+  29  [0, 6, 2, 4]             ADDI 6, 2, 4
+  30  [0, 7, 2, 8]             ADDI 7, 2, 8
+  31  [0, 8, 2, 12]            ADDI 8, 2, 12
+  32  [0, 12, 2, 16]           ADDI 12, 2, 16
+  33  [0, 13, 2, 20]           ADDI 13, 2, 20
+  34  [0, 14, 2, 24]           ADDI 14, 2, 24
+  35  [0, 15, 2, 28]           ADDI 15, 2, 28
+  36  [0, 16, 2, 0]            ADDI 16, 2, 0
+  37  [24, 4, 16, 0]           ADDM 4, 16, 0
+  38  [24, 4, 6, 0]            ADDM 4, 6, 0
+  39  [24, 4, 7, 0]            ADDM 4, 7, 0
+  40  [24, 4, 8, 0]            ADDM 4, 8, 0
+  41  [24, 4, 12, 0]           ADDM 4, 12, 0
+  42  [24, 4, 13, 0]           ADDM 4, 13, 0
+  43  [24, 4, 14, 0]           ADDM 4, 14, 0
+  44  [24, 4, 15, 0]           ADDM 4, 15, 0
+  45  [16, 17, 4, 1]           SLLI 17, 4, 1
+  46  [0, 5, 5, -1]            ADDI 5, 5, -1
+  47  [11, 4, 17, 4]           XOR 4, 17, 4
+  48  [3, 5, 1, 37]            BR 5, 1, 37
+  49  [0, 4, 0, 0]             ADDI 4, 0, 0
+  50  [0, 5, 0, 1]             ADDI 5, 0, 1
+  51  [0, 6, 2, 0]             ADDI 6, 2, 0
+  52  [0, 7, 0, 9]             ADDI 7, 0, 9
+  53  [6, 8, 6, 0]             LW 8, 6, 0
+  54  [0, 9, 8, 0]             ADDI 9, 8, 0
+  55  [0, 10, 5, 0]            ADDI 10, 5, 0
+  56  [0, 8, 0, 0]             ADDI 8, 0, 0
+  57  [3, 10, 0, 64]           BR 10, 0, 64
+  58  [1, 11, 10, 1]           ANDI 11, 10, 1
+  59  [3, 11, 0, 61]           BR 11, 0, 61
+  60  [20, 8, 8, 9]            ADD 8, 8, 9
+  61  [20, 9, 9, 9]            ADD 9, 9, 9
+  62  [2, 10, 10, 1]           SRLI 10, 10, 1
+  63  [4, 0, 57]               LINK 0, 57
+  64  [20, 4, 8, 4]            ADD 4, 8, 4
+  65  [0, 5, 5, 1]             ADDI 5, 5, 1
+  66  [0, 6, 6, 4]             ADDI 6, 6, 4
+  67  [11, 9, 5, 7]            XOR 9, 5, 7
+  68  [3, 9, 1, 53]            BR 9, 1, 53
+  69  [0, 2, 2, 32]            ADDI 2, 2, 32
+  70  [5, 1]                   JREG 1
+```
+
+<a id="listing-14"></a>
+### Compiled listing 14
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 23]               LINK 0, 23
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [11, 9, 7, 6]            XOR 9, 7, 6
+  22  [3, 9, 0, 37]            BR 9, 0, 37
+  23  [16, 13, 7, 2]           SLLI 13, 7, 2
+  24  [20, 13, 8, 13]          ADD 13, 8, 13
+  25  [7, 7, 13, 0]            SW 7, 13, 0
+  26  [24, 0, 13]              MBIND 0, 13
+  27  [0, 13, 0, 0]            ADDI 13, 0, 0
+  28  [27, 0, 4]               MADD 0, 4
+  29  [0, 14, 13, 0]           ADDI 14, 13, 0
+  30  [16, 13, 4, 1]           SLLI 13, 4, 1
+  31  [11, 4, 13, 4]           XOR 4, 13, 4
+  32  [3, 5, 1, 20]            BR 5, 1, 20
+  33  [0, 13, 14, 1]           ADDI 13, 14, 1
+  34  [17, 9, 14, 12]          SLTU 9, 14, 12
+  35  [3, 9, 1, 28]            BR 9, 1, 28
+  36  [4, 0, 20]               LINK 0, 20
+  37  [0, 4, 0, 0]             ADDI 4, 0, 0
+  38  [16, 6, 6, 2]            SLLI 6, 6, 2
+  39  [0, 5, 2, 0]             ADDI 5, 2, 0
+  40  [20, 6, 5, 6]            ADD 6, 5, 6
+  41  [0, 7, 0, 1]             ADDI 7, 0, 1
+  42  [6, 8, 5, 0]             LW 8, 5, 0
+  43  [0, 9, 8, 0]             ADDI 9, 8, 0
+  44  [0, 10, 7, 0]            ADDI 10, 7, 0
+  45  [0, 8, 0, 0]             ADDI 8, 0, 0
+  46  [3, 10, 0, 53]           BR 10, 0, 53
+  47  [1, 11, 10, 1]           ANDI 11, 10, 1
+  48  [3, 11, 0, 50]           BR 11, 0, 50
+  49  [20, 8, 8, 9]            ADD 8, 8, 9
+  50  [20, 9, 9, 9]            ADD 9, 9, 9
+  51  [2, 10, 10, 1]           SRLI 10, 10, 1
+  52  [4, 0, 46]               LINK 0, 46
+  53  [20, 4, 8, 4]            ADD 4, 8, 4
+  54  [0, 5, 5, 4]             ADDI 5, 5, 4
+  55  [0, 7, 7, 1]             ADDI 7, 7, 1
+  56  [11, 9, 5, 6]            XOR 9, 5, 6
+  57  [3, 9, 1, 42]            BR 9, 1, 42
+  58  [0, 2, 2, 400]           ADDI 2, 2, 400
+  59  [5, 1]                   JREG 1
+```
+
+<a id="listing-15"></a>
+### Compiled listing 15
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [0, 7, 2, 4]             ADDI 7, 2, 4
+  16  [7, 6, 2, 4]             SW 6, 2, 4
+  17  [0, 6, 4, 2]             ADDI 6, 4, 2
+  18  [0, 8, 2, 8]             ADDI 8, 2, 8
+  19  [7, 6, 2, 8]             SW 6, 2, 8
+  20  [0, 6, 4, 3]             ADDI 6, 4, 3
+  21  [0, 12, 2, 12]           ADDI 12, 2, 12
+  22  [7, 6, 2, 12]            SW 6, 2, 12
+  23  [0, 6, 4, 4]             ADDI 6, 4, 4
+  24  [0, 13, 2, 16]           ADDI 13, 2, 16
+  25  [7, 6, 2, 16]            SW 6, 2, 16
+  26  [0, 6, 4, 5]             ADDI 6, 4, 5
+  27  [0, 14, 2, 20]           ADDI 14, 2, 20
+  28  [7, 6, 2, 20]            SW 6, 2, 20
+  29  [0, 6, 4, 6]             ADDI 6, 4, 6
+  30  [0, 15, 2, 24]           ADDI 15, 2, 24
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [0, 16, 2, 28]           ADDI 16, 2, 28
+  34  [7, 6, 2, 28]            SW 6, 2, 28
+  35  [0, 6, 2, 0]             ADDI 6, 2, 0
+  36  [24, 0, 6]               MBIND 0, 6
+  37  [24, 1, 7]               MBIND 1, 7
+  38  [24, 2, 8]               MBIND 2, 8
+  39  [24, 3, 12]              MBIND 3, 12
+  40  [24, 4, 13]              MBIND 4, 13
+  41  [24, 5, 14]              MBIND 5, 14
+  42  [24, 6, 15]              MBIND 6, 15
+  43  [24, 7, 16]              MBIND 7, 16
+  44  [3, 5, 0, 57]            BR 5, 0, 57
+  45  [27, 0, 4]               MADD 0, 4
+  46  [27, 1, 4]               MADD 1, 4
+  47  [27, 2, 4]               MADD 2, 4
+  48  [27, 3, 4]               MADD 3, 4
+  49  [27, 4, 4]               MADD 4, 4
+  50  [27, 5, 4]               MADD 5, 4
+  51  [27, 6, 4]               MADD 6, 4
+  52  [27, 7, 4]               MADD 7, 4
+  53  [16, 7, 4, 1]            SLLI 7, 4, 1
+  54  [0, 5, 5, -1]            ADDI 5, 5, -1
+  55  [11, 4, 7, 4]            XOR 4, 7, 4
+  56  [3, 5, 1, 45]            BR 5, 1, 45
+  57  [0, 4, 0, 0]             ADDI 4, 0, 0
+  58  [0, 5, 0, 1]             ADDI 5, 0, 1
+  59  [0, 7, 0, 9]             ADDI 7, 0, 9
+  60  [6, 8, 6, 0]             LW 8, 6, 0
+  61  [0, 9, 8, 0]             ADDI 9, 8, 0
+  62  [0, 10, 5, 0]            ADDI 10, 5, 0
+  63  [0, 8, 0, 0]             ADDI 8, 0, 0
+  64  [3, 10, 0, 71]           BR 10, 0, 71
+  65  [1, 11, 10, 1]           ANDI 11, 10, 1
+  66  [3, 11, 0, 68]           BR 11, 0, 68
+  67  [20, 8, 8, 9]            ADD 8, 8, 9
+  68  [20, 9, 9, 9]            ADD 9, 9, 9
+  69  [2, 10, 10, 1]           SRLI 10, 10, 1
+  70  [4, 0, 64]               LINK 0, 64
+  71  [20, 4, 8, 4]            ADD 4, 8, 4
+  72  [0, 5, 5, 1]             ADDI 5, 5, 1
+  73  [0, 6, 6, 4]             ADDI 6, 6, 4
+  74  [11, 9, 5, 7]            XOR 9, 5, 7
+  75  [3, 9, 1, 60]            BR 9, 1, 60
+  76  [0, 2, 2, 32]            ADDI 2, 2, 32
+  77  [5, 1]                   JREG 1
+```
+
+<a id="listing-16"></a>
+### Compiled listing 16
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 24]               LINK 0, 24
+  20  [28, 0]                  MFLUSH 0
+  21  [0, 7, 7, 1]             ADDI 7, 7, 1
+  22  [11, 9, 7, 6]            XOR 9, 7, 6
+  23  [3, 9, 0, 38]            BR 9, 0, 38
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [24, 0, 13]              MBIND 0, 13
+  28  [0, 13, 0, 0]            ADDI 13, 0, 0
+  29  [27, 0, 4]               MADD 0, 4
+  30  [0, 14, 13, 0]           ADDI 14, 13, 0
+  31  [16, 13, 4, 1]           SLLI 13, 4, 1
+  32  [11, 4, 13, 4]           XOR 4, 13, 4
+  33  [3, 5, 1, 20]            BR 5, 1, 20
+  34  [0, 13, 14, 1]           ADDI 13, 14, 1
+  35  [17, 9, 14, 12]          SLTU 9, 14, 12
+  36  [3, 9, 1, 29]            BR 9, 1, 29
+  37  [4, 0, 20]               LINK 0, 20
+  38  [0, 4, 0, 0]             ADDI 4, 0, 0
+  39  [16, 6, 6, 2]            SLLI 6, 6, 2
+  40  [0, 5, 2, 0]             ADDI 5, 2, 0
+  41  [20, 6, 5, 6]            ADD 6, 5, 6
+  42  [0, 7, 0, 1]             ADDI 7, 0, 1
+  43  [6, 8, 5, 0]             LW 8, 5, 0
+  44  [0, 9, 8, 0]             ADDI 9, 8, 0
+  45  [0, 10, 7, 0]            ADDI 10, 7, 0
+  46  [0, 8, 0, 0]             ADDI 8, 0, 0
+  47  [3, 10, 0, 54]           BR 10, 0, 54
+  48  [1, 11, 10, 1]           ANDI 11, 10, 1
+  49  [3, 11, 0, 51]           BR 11, 0, 51
+  50  [20, 8, 8, 9]            ADD 8, 8, 9
+  51  [20, 9, 9, 9]            ADD 9, 9, 9
+  52  [2, 10, 10, 1]           SRLI 10, 10, 1
+  53  [4, 0, 47]               LINK 0, 47
+  54  [20, 4, 8, 4]            ADD 4, 8, 4
+  55  [0, 5, 5, 4]             ADDI 5, 5, 4
+  56  [0, 7, 7, 1]             ADDI 7, 7, 1
+  57  [11, 9, 5, 6]            XOR 9, 5, 6
+  58  [3, 9, 1, 43]            BR 9, 1, 43
+  59  [0, 2, 2, 400]           ADDI 2, 2, 400
+  60  [5, 1]                   JREG 1
+```
+
+<a id="listing-17"></a>
+### Compiled listing 17
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [0, 7, 2, 4]             ADDI 7, 2, 4
+  16  [7, 6, 2, 4]             SW 6, 2, 4
+  17  [0, 6, 4, 2]             ADDI 6, 4, 2
+  18  [0, 8, 2, 8]             ADDI 8, 2, 8
+  19  [7, 6, 2, 8]             SW 6, 2, 8
+  20  [0, 6, 4, 3]             ADDI 6, 4, 3
+  21  [0, 12, 2, 12]           ADDI 12, 2, 12
+  22  [7, 6, 2, 12]            SW 6, 2, 12
+  23  [0, 6, 4, 4]             ADDI 6, 4, 4
+  24  [0, 13, 2, 16]           ADDI 13, 2, 16
+  25  [7, 6, 2, 16]            SW 6, 2, 16
+  26  [0, 6, 4, 5]             ADDI 6, 4, 5
+  27  [0, 14, 2, 20]           ADDI 14, 2, 20
+  28  [7, 6, 2, 20]            SW 6, 2, 20
+  29  [0, 6, 4, 6]             ADDI 6, 4, 6
+  30  [0, 15, 2, 24]           ADDI 15, 2, 24
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [0, 16, 2, 28]           ADDI 16, 2, 28
+  34  [7, 6, 2, 28]            SW 6, 2, 28
+  35  [0, 6, 2, 0]             ADDI 6, 2, 0
+  36  [24, 0, 6]               MBIND 0, 6
+  37  [24, 1, 7]               MBIND 1, 7
+  38  [24, 2, 8]               MBIND 2, 8
+  39  [24, 3, 12]              MBIND 3, 12
+  40  [24, 4, 13]              MBIND 4, 13
+  41  [24, 5, 14]              MBIND 5, 14
+  42  [24, 6, 15]              MBIND 6, 15
+  43  [24, 7, 16]              MBIND 7, 16
+  44  [3, 5, 0, 57]            BR 5, 0, 57
+  45  [27, 0, 4]               MADD 0, 4
+  46  [27, 1, 4]               MADD 1, 4
+  47  [27, 2, 4]               MADD 2, 4
+  48  [27, 3, 4]               MADD 3, 4
+  49  [27, 4, 4]               MADD 4, 4
+  50  [27, 5, 4]               MADD 5, 4
+  51  [27, 6, 4]               MADD 6, 4
+  52  [27, 7, 4]               MADD 7, 4
+  53  [16, 7, 4, 1]            SLLI 7, 4, 1
+  54  [0, 5, 5, -1]            ADDI 5, 5, -1
+  55  [11, 4, 7, 4]            XOR 4, 7, 4
+  56  [3, 5, 1, 45]            BR 5, 1, 45
+  57  [28, 0]                  MFLUSH 0
+  58  [28, 1]                  MFLUSH 1
+  59  [28, 2]                  MFLUSH 2
+  60  [28, 3]                  MFLUSH 3
+  61  [28, 4]                  MFLUSH 4
+  62  [28, 5]                  MFLUSH 5
+  63  [28, 6]                  MFLUSH 6
+  64  [28, 7]                  MFLUSH 7
+  65  [0, 4, 0, 0]             ADDI 4, 0, 0
+  66  [0, 5, 0, 1]             ADDI 5, 0, 1
+  67  [0, 7, 0, 9]             ADDI 7, 0, 9
+  68  [6, 8, 6, 0]             LW 8, 6, 0
+  69  [0, 9, 8, 0]             ADDI 9, 8, 0
+  70  [0, 10, 5, 0]            ADDI 10, 5, 0
+  71  [0, 8, 0, 0]             ADDI 8, 0, 0
+  72  [3, 10, 0, 79]           BR 10, 0, 79
+  73  [1, 11, 10, 1]           ANDI 11, 10, 1
+  74  [3, 11, 0, 76]           BR 11, 0, 76
+  75  [20, 8, 8, 9]            ADD 8, 8, 9
+  76  [20, 9, 9, 9]            ADD 9, 9, 9
+  77  [2, 10, 10, 1]           SRLI 10, 10, 1
+  78  [4, 0, 72]               LINK 0, 72
+  79  [20, 4, 8, 4]            ADD 4, 8, 4
+  80  [0, 5, 5, 1]             ADDI 5, 5, 1
+  81  [0, 6, 6, 4]             ADDI 6, 6, 4
+  82  [11, 9, 5, 7]            XOR 9, 5, 7
+  83  [3, 9, 1, 68]            BR 9, 1, 68
+  84  [0, 2, 2, 32]            ADDI 2, 2, 32
+  85  [5, 1]                   JREG 1
+```
+
+<a id="listing-18"></a>
+### Compiled listing 18
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [3, 5, 0, 32]            BR 5, 0, 32
+   1  [0, 6, 4, 0]             ADDI 6, 4, 0
+   2  [0, 4, 0, 1]             ADDI 4, 0, 1
+   3  [4, 0, 26]               LINK 0, 26
+   4  [0, 9, 7, 0]             ADDI 9, 7, 0
+   5  [0, 10, 4, 0]            ADDI 10, 4, 0
+   6  [0, 4, 0, 0]             ADDI 4, 0, 0
+   7  [3, 10, 0, 14]           BR 10, 0, 14
+   8  [1, 11, 10, 1]           ANDI 11, 10, 1
+   9  [3, 11, 0, 11]           BR 11, 0, 11
+  10  [20, 4, 4, 9]            ADD 4, 4, 9
+  11  [20, 9, 9, 9]            ADD 9, 9, 9
+  12  [2, 10, 10, 1]           SRLI 10, 10, 1
+  13  [4, 0, 7]                LINK 0, 7
+  14  [2, 5, 5, 1]             SRLI 5, 5, 1
+  15  [0, 9, 6, 0]             ADDI 9, 6, 0
+  16  [0, 10, 6, 0]            ADDI 10, 6, 0
+  17  [0, 6, 0, 0]             ADDI 6, 0, 0
+  18  [3, 10, 0, 25]           BR 10, 0, 25
+  19  [1, 11, 10, 1]           ANDI 11, 10, 1
+  20  [3, 11, 0, 22]           BR 11, 0, 22
+  21  [20, 6, 6, 9]            ADD 6, 6, 9
+  22  [20, 9, 9, 9]            ADD 9, 9, 9
+  23  [2, 10, 10, 1]           SRLI 10, 10, 1
+  24  [4, 0, 18]               LINK 0, 18
+  25  [3, 5, 0, 31]            BR 5, 0, 31
+  26  [1, 8, 5, 1]             ANDI 8, 5, 1
+  27  [0, 7, 6, 0]             ADDI 7, 6, 0
+  28  [3, 8, 1, 4]             BR 8, 1, 4
+  29  [0, 7, 0, 1]             ADDI 7, 0, 1
+  30  [4, 0, 4]                LINK 0, 4
+  31  [5, 1]                   JREG 1
+  32  [0, 4, 0, 1]             ADDI 4, 0, 1
+  33  [5, 1]                   JREG 1
+  34  [0, 2, 2, -16]           ADDI 2, 2, -16
+  35  [7, 1, 2, 12]            SW 1, 2, 12
+  36  [7, 3, 2, 8]             SW 3, 2, 8
+  37  [0, 4, 0, 0]             ADDI 4, 0, 0
+  38  [24, 4, 4]               IN 4, 4
+  39  [0, 3, 4, 0]             ADDI 3, 4, 0
+  40  [0, 4, 0, 1]             ADDI 4, 0, 1
+  41  [24, 4, 4]               IN 4, 4
+  42  [0, 5, 4, 0]             ADDI 5, 4, 0
+  43  [0, 4, 3, 0]             ADDI 4, 3, 0
+  44  [4, 1, 0]                LINK 1, 0
+  45  [0, 5, 4, 0]             ADDI 5, 4, 0
+  46  [0, 4, 0, 2]             ADDI 4, 0, 2
+  47  [25, 5, 4]               OUT 5, 4
+  48  [6, 1, 2, 12]            LW 1, 2, 12
+  49  [6, 3, 2, 8]             LW 3, 2, 8
+  50  [0, 2, 2, 16]            ADDI 2, 2, 16
+  51  [5, 1]                   JREG 1
+```
+
+<a id="listing-19"></a>
+### Compiled listing 19
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [11, 12, 4, 5]           XOR 12, 4, 5
+  20  [19, 13, 12, 0]          SNEZ 13, 12, 0
+  21  [17, 14, 4, 5]           SLTU 14, 4, 5
+  22  [12, 15, 14, 1]          XORI 15, 14, 1
+  23  [17, 16, 5, 4]           SLTU 16, 5, 4
+  24  [12, 17, 16, 1]          XORI 17, 16, 1
+  25  [7, 4, 2, 12]            SW 4, 2, 12
+  26  [7, 5, 2, 8]             SW 5, 2, 8
+  27  [6, 8, 2, 12]            LW 8, 2, 12
+  28  [6, 6, 2, 8]             LW 6, 2, 8
+  29  [13, 7, 5, 1]            ORI 7, 5, 1
+  30  [22, 18, 4, 7]           DIVU 18, 4, 7
+  31  [0, 9, 18, 0]            ADDI 9, 18, 0
+  32  [0, 10, 7, 0]            ADDI 10, 7, 0
+  33  [0, 19, 0, 0]            ADDI 19, 0, 0
+  34  [3, 10, 0, 41]           BR 10, 0, 41
+  35  [1, 11, 10, 1]           ANDI 11, 10, 1
+  36  [3, 11, 0, 38]           BR 11, 0, 38
+  37  [20, 19, 19, 9]          ADD 19, 19, 9
+  38  [20, 9, 9, 9]            ADD 9, 9, 9
+  39  [2, 10, 10, 1]           SRLI 10, 10, 1
+  40  [4, 0, 34]               LINK 0, 34
+  41  [8, 19, 4, 19]           SUB 19, 4, 19
+  42  [20, 20, 5, 4]           ADD 20, 5, 4
+  43  [8, 21, 4, 5]            SUB 21, 4, 5
+  44  [0, 9, 20, 0]            ADDI 9, 20, 0
+  45  [0, 10, 21, 0]           ADDI 10, 21, 0
+  46  [0, 20, 0, 0]            ADDI 20, 0, 0
+  47  [3, 10, 0, 54]           BR 10, 0, 54
+  48  [1, 11, 10, 1]           ANDI 11, 10, 1
+  49  [3, 11, 0, 51]           BR 11, 0, 51
+  50  [20, 20, 20, 9]          ADD 20, 20, 9
+  51  [20, 9, 9, 9]            ADD 9, 9, 9
+  52  [2, 10, 10, 1]           SRLI 10, 10, 1
+  53  [4, 0, 47]               LINK 0, 47
+  54  [11, 18, 18, 20]         XOR 18, 18, 20
+  55  [11, 18, 18, 19]         XOR 18, 18, 19
+  56  [14, 19, 4, 5]           SLL 19, 4, 5
+  57  [15, 20, 4, 5]           SRL 20, 4, 5
+  58  [10, 19, 19, 20]         OR 19, 19, 20
+  59  [12, 20, 4, -1]          XORI 20, 4, -1
+  60  [9, 20, 20, 5]           AND 20, 20, 5
+  61  [8, 21, 0, 5]            SUB 21, 0, 5
+  62  [10, 21, 21, 4]          OR 21, 21, 4
+  63  [11, 20, 20, 21]         XOR 20, 20, 21
+  64  [20, 19, 19, 20]         ADD 19, 19, 20
+  65  [20, 18, 19, 18]         ADD 18, 19, 18
+  66  [16, 16, 16, 1]          SLLI 16, 16, 1
+  67  [10, 14, 16, 14]         OR 14, 16, 14
+  68  [16, 17, 17, 2]          SLLI 17, 17, 2
+  69  [10, 14, 14, 17]         OR 14, 14, 17
+  70  [16, 15, 15, 3]          SLLI 15, 15, 3
+  71  [10, 14, 14, 15]         OR 14, 14, 15
+  72  [11, 14, 18, 14]         XOR 14, 18, 14
+  73  [18, 12, 12, 0]          SEQZ 12, 12, 0
+  74  [16, 13, 13, 1]          SLLI 13, 13, 1
+  75  [10, 12, 13, 12]         OR 12, 13, 12
+  76  [20, 12, 14, 12]         ADD 12, 14, 12
+  77  [3, 4, 0, 80]            BR 4, 0, 80
+  78  [0, 8, 8, 1]             ADDI 8, 8, 1
+  79  [3, 8, 1, 83]            BR 8, 1, 83
+  80  [3, 5, 1, 84]            BR 5, 1, 84
+  81  [0, 6, 6, -1]            ADDI 6, 6, -1
+  82  [3, 6, 0, 84]            BR 6, 0, 84
+  83  [11, 12, 8, 12]          XOR 12, 8, 12
+  84  [1, 13, 5, 31]           ANDI 13, 5, 31
+  85  [0, 14, 5, 0]            ADDI 14, 5, 0
+  86  [3, 4, 0, 88]            BR 4, 0, 88
+  87  [0, 14, 6, 0]            ADDI 14, 6, 0
+  88  [20, 12, 12, 14]         ADD 12, 12, 14
+  89  [8, 14, 5, 4]            SUB 14, 5, 4
+  90  [20, 8, 14, 8]           ADD 8, 14, 8
+  91  [0, 9, 8, 0]             ADDI 9, 8, 0
+  92  [0, 10, 7, 0]            ADDI 10, 7, 0
+  93  [0, 8, 0, 0]             ADDI 8, 0, 0
+  94  [3, 10, 0, 101]          BR 10, 0, 101
+  95  [1, 11, 10, 1]           ANDI 11, 10, 1
+  96  [3, 11, 0, 98]           BR 11, 0, 98
+  97  [20, 8, 8, 9]            ADD 8, 8, 9
+  98  [20, 9, 9, 9]            ADD 9, 9, 9
+  99  [2, 10, 10, 1]           SRLI 10, 10, 1
+ 100  [4, 0, 94]               LINK 0, 94
+ 101  [22, 7, 8, 7]            DIVU 7, 8, 7
+ 102  [13, 8, 4, 1]            ORI 8, 4, 1
+ 103  [23, 7, 7, 8]            REMU 7, 7, 8
+ 104  [0, 8, 0, -1]            ADDI 8, 0, -1
+ 105  [15, 8, 8, 13]           SRL 8, 8, 13
+ 106  [9, 4, 8, 4]             AND 4, 8, 4
+ 107  [9, 4, 4, 7]             AND 4, 4, 7
+ 108  [10, 4, 4, 5]            OR 4, 4, 5
+ 109  [11, 4, 4, 6]            XOR 4, 4, 6
+ 110  [0, 7, 4, 1]             ADDI 7, 4, 1
+ 111  [11, 6, 7, 6]            XOR 6, 7, 6
+ 112  [20, 6, 12, 6]           ADD 6, 12, 6
+ 113  [16, 5, 5, 16]           SLLI 5, 5, 16
+ 114  [2, 5, 5, 16]            SRLI 5, 5, 16
+ 115  [11, 5, 6, 5]            XOR 5, 6, 5
+ 116  [20, 4, 4, 5]            ADD 4, 4, 5
+ 117  [0, 4, 4, 13]            ADDI 4, 4, 13
+ 118  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 119  [5, 1]                   JREG 1
+```
+
+<a id="listing-20"></a>
+### Compiled listing 20
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 1, 2, 28]            SW 1, 2, 28
+  20  [7, 3, 2, 24]            SW 3, 2, 24
+  21  [7, 22, 2, 20]           SW 22, 2, 20
+  22  [7, 23, 2, 16]           SW 23, 2, 16
+  23  [7, 24, 2, 12]           SW 24, 2, 12
+  24  [7, 25, 2, 8]            SW 25, 2, 8
+  25  [0, 22, 5, 0]            ADDI 22, 5, 0
+  26  [0, 23, 4, 0]            ADDI 23, 4, 0
+  27  [0, 4, 0, 65536]         ADDI 4, 0, 65536
+  28  [0, 4, 4, -1]            ADDI 4, 4, -1
+  29  [9, 5, 23, 4]            AND 5, 23, 4
+  30  [0, 6, 0, 4294934528]    ADDI 6, 0, 4294934528
+  31  [20, 5, 5, 6]            ADD 5, 5, 6
+  32  [9, 4, 22, 4]            AND 4, 22, 4
+  33  [0, 24, 4, 1]            ADDI 24, 4, 1
+  34  [21, 4, 5, 24]           MULH 4, 5, 24
+  35  [0, 9, 5, 0]             ADDI 9, 5, 0
+  36  [0, 10, 24, 0]           ADDI 10, 24, 0
+  37  [0, 5, 0, 0]             ADDI 5, 0, 0
+  38  [3, 10, 0, 45]           BR 10, 0, 45
+  39  [1, 11, 10, 1]           ANDI 11, 10, 1
+  40  [3, 11, 0, 42]           BR 11, 0, 42
+  41  [20, 5, 5, 9]            ADD 5, 5, 9
+  42  [20, 9, 9, 9]            ADD 9, 9, 9
+  43  [2, 10, 10, 1]           SRLI 10, 10, 1
+  44  [4, 0, 38]               LINK 0, 38
+  45  [0, 3, 5, 17]            ADDI 3, 5, 17
+  46  [17, 5, 3, 5]            SLTU 5, 3, 5
+  47  [20, 5, 4, 5]            ADD 5, 4, 5
+  48  [0, 4, 3, 0]             ADDI 4, 3, 0
+  49  [0, 6, 24, 0]            ADDI 6, 24, 0
+  50  [0, 7, 0, 0]             ADDI 7, 0, 0
+  51  [4, 1, 91]               LINK 1, 91
+  52  [0, 25, 4, 0]            ADDI 25, 4, 0
+  53  [0, 9, 4, 0]             ADDI 9, 4, 0
+  54  [0, 10, 24, 0]           ADDI 10, 24, 0
+  55  [0, 24, 0, 0]            ADDI 24, 0, 0
+  56  [3, 10, 0, 63]           BR 10, 0, 63
+  57  [1, 11, 10, 1]           ANDI 11, 10, 1
+  58  [3, 11, 0, 60]           BR 11, 0, 60
+  59  [20, 24, 24, 9]          ADD 24, 24, 9
+  60  [20, 9, 9, 9]            ADD 9, 9, 9
+  61  [2, 10, 10, 1]           SRLI 10, 10, 1
+  62  [4, 0, 56]               LINK 0, 56
+  63  [1, 4, 23, 255]          ANDI 4, 23, 255
+  64  [4, 1, 153]              LINK 1, 153
+  65  [0, 23, 4, 0]            ADDI 23, 4, 0
+  66  [1, 4, 22, 15]           ANDI 4, 22, 15
+  67  [0, 4, 4, 1]             ADDI 4, 4, 1
+  68  [4, 1, 153]              LINK 1, 153
+  69  [0, 5, 4, 0]             ADDI 5, 4, 0
+  70  [0, 4, 23, 0]            ADDI 4, 23, 0
+  71  [4, 1, 180]              LINK 1, 180
+  72  [4, 1, 315]              LINK 1, 315
+  73  [0, 7, 0, 1073217536]    ADDI 7, 0, 1073217536
+  74  [0, 6, 0, 0]             ADDI 6, 0, 0
+  75  [4, 1, 354]              LINK 1, 354
+  76  [0, 6, 4, 0]             ADDI 6, 4, 0
+  77  [0, 7, 5, 0]             ADDI 7, 5, 0
+  78  [4, 1, 354]              LINK 1, 354
+  79  [20, 3, 3, 25]           ADD 3, 3, 25
+  80  [8, 3, 3, 24]            SUB 3, 3, 24
+  81  [4, 1, 567]              LINK 1, 567
+  82  [11, 4, 3, 4]            XOR 4, 3, 4
+  83  [6, 1, 2, 28]            LW 1, 2, 28
+  84  [6, 3, 2, 24]            LW 3, 2, 24
+  85  [6, 22, 2, 20]           LW 22, 2, 20
+  86  [6, 23, 2, 16]           LW 23, 2, 16
+  87  [6, 24, 2, 12]           LW 24, 2, 12
+  88  [6, 25, 2, 8]            LW 25, 2, 8
+  89  [0, 2, 2, 32]            ADDI 2, 2, 32
+  90  [5, 1]                   JREG 1
+  91  [2, 9, 5, 31]            SRLI 9, 5, 31
+  92  [3, 9, 1, 101]           BR 9, 1, 101
+  93  [0, 13, 5, 0]            ADDI 13, 5, 0
+  94  [2, 9, 7, 31]            SRLI 9, 7, 31
+  95  [3, 9, 0, 107]           BR 9, 0, 107
+  96  [19, 8, 6, 0]            SNEZ 8, 6, 0
+  97  [8, 6, 0, 6]             SUB 6, 0, 6
+  98  [8, 12, 0, 7]            SUB 12, 0, 7
+  99  [8, 14, 12, 8]           SUB 14, 12, 8
+ 100  [4, 0, 108]              LINK 0, 108
+ 101  [19, 8, 4, 0]            SNEZ 8, 4, 0
+ 102  [8, 4, 0, 4]             SUB 4, 0, 4
+ 103  [8, 12, 0, 5]            SUB 12, 0, 5
+ 104  [8, 13, 12, 8]           SUB 13, 12, 8
+ 105  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 106  [3, 9, 1, 96]            BR 9, 1, 96
+ 107  [0, 14, 7, 0]            ADDI 14, 7, 0
+ 108  [0, 17, 0, 0]            ADDI 17, 0, 0
+ 109  [0, 16, 0, 0]            ADDI 16, 0, 0
+ 110  [0, 8, 0, 0]             ADDI 8, 0, 0
+ 111  [0, 12, 0, 0]            ADDI 12, 0, 0
+ 112  [0, 15, 0, 64]           ADDI 15, 0, 64
+ 113  [16, 18, 17, 1]          SLLI 18, 17, 1
+ 114  [2, 19, 13, 31]          SRLI 19, 13, 31
+ 115  [2, 17, 17, 31]          SRLI 17, 17, 31
+ 116  [16, 16, 16, 1]          SLLI 16, 16, 1
+ 117  [10, 16, 16, 17]         OR 16, 16, 17
+ 118  [10, 17, 18, 19]         OR 17, 18, 19
+ 119  [11, 9, 16, 14]          XOR 9, 16, 14
+ 120  [3, 9, 0, 123]           BR 9, 0, 123
+ 121  [17, 18, 16, 14]         SLTU 18, 16, 14
+ 122  [4, 0, 124]              LINK 0, 124
+ 123  [17, 18, 17, 6]          SLTU 18, 17, 6
+ 124  [2, 19, 4, 31]           SRLI 19, 4, 31
+ 125  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 126  [10, 13, 13, 19]         OR 13, 13, 19
+ 127  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 128  [2, 19, 8, 31]           SRLI 19, 8, 31
+ 129  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 130  [10, 12, 12, 19]         OR 12, 12, 19
+ 131  [16, 8, 8, 1]            SLLI 8, 8, 1
+ 132  [12, 18, 18, 1]          XORI 18, 18, 1
+ 133  [10, 8, 8, 18]           OR 8, 8, 18
+ 134  [8, 18, 0, 18]           SUB 18, 0, 18
+ 135  [9, 19, 18, 14]          AND 19, 18, 14
+ 136  [9, 18, 18, 6]           AND 18, 18, 6
+ 137  [17, 20, 17, 18]         SLTU 20, 17, 18
+ 138  [8, 16, 16, 19]          SUB 16, 16, 19
+ 139  [8, 16, 16, 20]          SUB 16, 16, 20
+ 140  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 141  [8, 17, 17, 18]          SUB 17, 17, 18
+ 142  [3, 15, 1, 113]          BR 15, 1, 113
+ 143  [11, 5, 7, 5]            XOR 5, 7, 5
+ 144  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 145  [3, 9, 0, 150]           BR 9, 0, 150
+ 146  [19, 4, 8, 0]            SNEZ 4, 8, 0
+ 147  [8, 12, 0, 12]           SUB 12, 0, 12
+ 148  [8, 12, 12, 4]           SUB 12, 12, 4
+ 149  [8, 8, 0, 8]             SUB 8, 0, 8
+ 150  [0, 4, 8, 0]             ADDI 4, 8, 0
+ 151  [0, 5, 12, 0]            ADDI 5, 12, 0
+ 152  [5, 1]                   JREG 1
+ 153  [3, 4, 0, 179]           BR 4, 0, 179
+ 154  [0, 5, 0, 260046848]     ADDI 5, 0, 260046848
+ 155  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 156  [3, 9, 1, 162]           BR 9, 1, 162
+ 157  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 158  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 159  [20, 5, 5, 6]            ADD 5, 5, 6
+ 160  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 161  [3, 9, 0, 158]           BR 9, 0, 158
+ 162  [1, 6, 4, 31]            ANDI 6, 4, 31
+ 163  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 164  [16, 7, 4, 24]           SLLI 7, 4, 24
+ 165  [2, 7, 7, 29]            SRLI 7, 7, 29
+ 166  [10, 7, 7, 6]            OR 7, 7, 6
+ 167  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 168  [0, 8, 0, 4]             ADDI 8, 0, 4
+ 169  [2, 4, 4, 8]             SRLI 4, 4, 8
+ 170  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 171  [3, 9, 1, 175]           BR 9, 1, 175
+ 172  [0, 7, 7, -4]            ADDI 7, 7, -4
+ 173  [18, 6, 7, 0]            SEQZ 6, 7, 0
+ 174  [9, 6, 4, 6]             AND 6, 4, 6
+ 175  [20, 4, 5, 4]            ADD 4, 5, 4
+ 176  [0, 5, 0, 1056964608]    ADDI 5, 0, 1056964608
+ 177  [20, 5, 6, 5]            ADD 5, 6, 5
+ 178  [20, 4, 4, 5]            ADD 4, 4, 5
+ 179  [5, 1]                   JREG 1
+ 180  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 181  [0, 12, 0, 2147483648]   ADDI 12, 0, 2147483648
+ 182  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 183  [9, 7, 4, 13]            AND 7, 4, 13
+ 184  [0, 14, 0, 2139095040]   ADDI 14, 0, 2139095040
+ 185  [0, 4, 0, 2143289344]    ADDI 4, 0, 2143289344
+ 186  [17, 9, 14, 7]           SLTU 9, 14, 7
+ 187  [3, 9, 1, 199]           BR 9, 1, 199
+ 188  [9, 8, 5, 13]            AND 8, 5, 13
+ 189  [17, 9, 14, 8]           SLTU 9, 14, 8
+ 190  [3, 9, 1, 199]           BR 9, 1, 199
+ 191  [10, 14, 5, 6]           OR 14, 5, 6
+ 192  [9, 13, 14, 13]          AND 13, 14, 13
+ 193  [3, 13, 0, 199]          BR 13, 0, 199
+ 194  [0, 13, 0, 2139095040]   ADDI 13, 0, 2139095040
+ 195  [11, 9, 7, 13]           XOR 9, 7, 13
+ 196  [3, 9, 1, 200]           BR 9, 1, 200
+ 197  [11, 9, 8, 13]           XOR 9, 8, 13
+ 198  [3, 9, 1, 200]           BR 9, 1, 200
+ 199  [5, 1]                   JREG 1
+ 200  [11, 4, 5, 6]            XOR 4, 5, 6
+ 201  [9, 4, 4, 12]            AND 4, 4, 12
+ 202  [11, 9, 7, 13]           XOR 9, 7, 13
+ 203  [3, 9, 0, 261]           BR 9, 0, 261
+ 204  [3, 8, 0, 261]           BR 8, 0, 261
+ 205  [3, 7, 0, 199]           BR 7, 0, 199
+ 206  [0, 12, 0, 2139095040]   ADDI 12, 0, 2139095040
+ 207  [11, 9, 8, 12]           XOR 9, 8, 12
+ 208  [3, 9, 0, 199]           BR 9, 0, 199
+ 209  [0, 12, 0, 8388608]      ADDI 12, 0, 8388608
+ 210  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 211  [2, 7, 7, 23]            SRLI 7, 7, 23
+ 212  [9, 6, 6, 13]            AND 6, 6, 13
+ 213  [3, 7, 0, 216]           BR 7, 0, 216
+ 214  [10, 12, 6, 12]          OR 12, 6, 12
+ 215  [4, 0, 223]              LINK 0, 223
+ 216  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 217  [16, 12, 6, 1]           SLLI 12, 6, 1
+ 218  [16, 14, 6, 9]           SLLI 14, 6, 9
+ 219  [0, 7, 7, -1]            ADDI 7, 7, -1
+ 220  [0, 6, 12, 0]            ADDI 6, 12, 0
+ 221  [2, 9, 14, 31]           SRLI 9, 14, 31
+ 222  [3, 9, 0, 217]           BR 9, 0, 217
+ 223  [2, 6, 8, 23]            SRLI 6, 8, 23
+ 224  [9, 8, 5, 13]            AND 8, 5, 13
+ 225  [3, 6, 0, 229]           BR 6, 0, 229
+ 226  [0, 5, 0, 8388608]       ADDI 5, 0, 8388608
+ 227  [10, 5, 8, 5]            OR 5, 8, 5
+ 228  [4, 0, 236]              LINK 0, 236
+ 229  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 230  [16, 5, 8, 1]            SLLI 5, 8, 1
+ 231  [16, 13, 8, 9]           SLLI 13, 8, 9
+ 232  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 233  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 234  [2, 9, 13, 31]           SRLI 9, 13, 31
+ 235  [3, 9, 0, 230]           BR 9, 0, 230
+ 236  [0, 13, 0, 0]            ADDI 13, 0, 0
+ 237  [17, 8, 12, 5]           SLTU 8, 12, 5
+ 238  [14, 12, 12, 8]          SLL 12, 12, 8
+ 239  [12, 8, 8, 127]          XORI 8, 8, 127
+ 240  [0, 14, 0, 27]           ADDI 14, 0, 27
+ 241  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 242  [17, 15, 12, 5]          SLTU 15, 12, 5
+ 243  [12, 16, 15, 1]          XORI 16, 15, 1
+ 244  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 245  [9, 15, 15, 5]           AND 15, 15, 5
+ 246  [8, 12, 12, 15]          SUB 12, 12, 15
+ 247  [10, 13, 13, 16]         OR 13, 13, 16
+ 248  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 249  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 250  [3, 14, 1, 241]          BR 14, 1, 241
+ 251  [8, 6, 7, 6]             SUB 6, 7, 6
+ 252  [20, 6, 6, 8]            ADD 6, 6, 8
+ 253  [19, 5, 12, 0]           SNEZ 5, 12, 0
+ 254  [10, 5, 13, 5]           OR 5, 13, 5
+ 255  [3, 6, 0, 264]           BR 6, 0, 264
+ 256  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 257  [3, 9, 1, 264]           BR 9, 1, 264
+ 258  [0, 7, 0, 255]           ADDI 7, 0, 255
+ 259  [17, 9, 6, 7]            SLTU 9, 6, 7
+ 260  [3, 9, 1, 299]           BR 9, 1, 299
+ 261  [0, 5, 0, 2139095040]    ADDI 5, 0, 2139095040
+ 262  [10, 4, 4, 5]            OR 4, 4, 5
+ 263  [5, 1]                   JREG 1
+ 264  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 265  [8, 7, 7, 6]             SUB 7, 7, 6
+ 266  [0, 8, 0, 64]            ADDI 8, 0, 64
+ 267  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 268  [3, 9, 1, 271]           BR 9, 1, 271
+ 269  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 270  [4, 0, 298]              LINK 0, 298
+ 271  [15, 8, 5, 7]            SRL 8, 5, 7
+ 272  [0, 7, 7, -32]           ADDI 7, 7, -32
+ 273  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 274  [8, 9, 0, 9]             SUB 9, 0, 9
+ 275  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 276  [2, 7, 7, 31]            SRLI 7, 7, 31
+ 277  [10, 7, 7, 9]            OR 7, 7, 9
+ 278  [9, 7, 7, 8]             AND 7, 7, 8
+ 279  [0, 8, 6, 31]            ADDI 8, 6, 31
+ 280  [0, 12, 6, 63]           ADDI 12, 6, 63
+ 281  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 282  [3, 9, 1, 285]           BR 9, 1, 285
+ 283  [14, 6, 5, 8]            SLL 6, 5, 8
+ 284  [4, 0, 288]              LINK 0, 288
+ 285  [8, 6, 0, 6]             SUB 6, 0, 6
+ 286  [2, 13, 5, 1]            SRLI 13, 5, 1
+ 287  [15, 6, 13, 6]           SRL 6, 13, 6
+ 288  [14, 5, 5, 12]           SLL 5, 5, 12
+ 289  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 290  [8, 9, 0, 9]             SUB 9, 0, 9
+ 291  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 292  [2, 8, 8, 31]            SRLI 8, 8, 31
+ 293  [10, 8, 8, 9]            OR 8, 8, 9
+ 294  [9, 5, 8, 5]             AND 5, 8, 5
+ 295  [10, 5, 5, 6]            OR 5, 5, 6
+ 296  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 297  [10, 5, 7, 5]            OR 5, 7, 5
+ 298  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 299  [16, 6, 6, 23]           SLLI 6, 6, 23
+ 300  [1, 7, 5, 7]             ANDI 7, 5, 7
+ 301  [0, 9, 0, 5]             ADDI 9, 0, 5
+ 302  [17, 7, 7, 9]            SLTU 7, 7, 9
+ 303  [12, 7, 7, 1]            XORI 7, 7, 1
+ 304  [1, 8, 5, 15]            ANDI 8, 5, 15
+ 305  [0, 8, 8, -12]           ADDI 8, 8, -12
+ 306  [18, 8, 8, 0]            SEQZ 8, 8, 0
+ 307  [10, 7, 7, 8]            OR 7, 7, 8
+ 308  [2, 5, 5, 3]             SRLI 5, 5, 3
+ 309  [20, 5, 5, 6]            ADD 5, 5, 6
+ 310  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 311  [20, 5, 5, 6]            ADD 5, 5, 6
+ 312  [20, 5, 5, 7]            ADD 5, 5, 7
+ 313  [10, 4, 5, 4]            OR 4, 5, 4
+ 314  [5, 1]                   JREG 1
+ 315  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 316  [0, 8, 0, 8388608]       ADDI 8, 0, 8388608
+ 317  [0, 8, 8, -2]            ADDI 8, 8, -2
+ 318  [0, 5, 0, 2147483648]    ADDI 5, 0, 2147483648
+ 319  [9, 5, 4, 5]             AND 5, 4, 5
+ 320  [16, 12, 4, 1]           SLLI 12, 4, 1
+ 321  [2, 4, 12, 24]           SRLI 4, 12, 24
+ 322  [0, 7, 8, 1]             ADDI 7, 8, 1
+ 323  [0, 13, 0, 255]          ADDI 13, 0, 255
+ 324  [9, 7, 6, 7]             AND 7, 6, 7
+ 325  [11, 9, 4, 13]           XOR 9, 4, 13
+ 326  [3, 9, 1, 336]           BR 9, 1, 336
+ 327  [16, 4, 6, 29]           SLLI 4, 6, 29
+ 328  [2, 6, 6, 3]             SRLI 6, 6, 3
+ 329  [19, 7, 7, 0]            SNEZ 7, 7, 0
+ 330  [16, 7, 7, 19]           SLLI 7, 7, 19
+ 331  [10, 5, 6, 5]            OR 5, 6, 5
+ 332  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 333  [10, 5, 5, 6]            OR 5, 5, 6
+ 334  [10, 5, 5, 7]            OR 5, 5, 7
+ 335  [5, 1]                   JREG 1
+ 336  [3, 12, 0, 352]          BR 12, 0, 352
+ 337  [3, 4, 1, 345]           BR 4, 1, 345
+ 338  [0, 4, 0, 1]             ADDI 4, 0, 1
+ 339  [16, 6, 7, 9]            SLLI 6, 7, 9
+ 340  [16, 7, 7, 1]            SLLI 7, 7, 1
+ 341  [0, 4, 4, -1]            ADDI 4, 4, -1
+ 342  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 343  [3, 9, 0, 339]           BR 9, 0, 339
+ 344  [9, 7, 7, 8]             AND 7, 7, 8
+ 345  [0, 4, 4, 896]           ADDI 4, 4, 896
+ 346  [16, 6, 4, 20]           SLLI 6, 4, 20
+ 347  [16, 4, 7, 29]           SLLI 4, 7, 29
+ 348  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 349  [10, 6, 6, 7]            OR 6, 6, 7
+ 350  [10, 5, 6, 5]            OR 5, 6, 5
+ 351  [5, 1]                   JREG 1
+ 352  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 353  [5, 1]                   JREG 1
+ 354  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 355  [0, 14, 0, 2147483648]   ADDI 14, 0, 2147483648
+ 356  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 357  [9, 5, 5, 14]            AND 5, 5, 14
+ 358  [9, 13, 7, 14]           AND 13, 7, 14
+ 359  [0, 12, 4, 0]            ADDI 12, 4, 0
+ 360  [11, 9, 5, 13]           XOR 9, 5, 13
+ 361  [3, 9, 0, 364]           BR 9, 0, 364
+ 362  [17, 13, 5, 13]          SLTU 13, 5, 13
+ 363  [4, 0, 365]              LINK 0, 365
+ 364  [17, 13, 12, 6]          SLTU 13, 12, 6
+ 365  [0, 16, 12, 0]           ADDI 16, 12, 0
+ 366  [0, 15, 8, 0]            ADDI 15, 8, 0
+ 367  [0, 4, 6, 0]             ADDI 4, 6, 0
+ 368  [0, 5, 7, 0]             ADDI 5, 7, 0
+ 369  [3, 13, 1, 374]          BR 13, 1, 374
+ 370  [0, 16, 6, 0]            ADDI 16, 6, 0
+ 371  [0, 15, 7, 0]            ADDI 15, 7, 0
+ 372  [0, 4, 12, 0]            ADDI 4, 12, 0
+ 373  [0, 5, 8, 0]             ADDI 5, 8, 0
+ 374  [9, 18, 5, 14]           AND 18, 5, 14
+ 375  [2, 13, 18, 20]          SRLI 13, 18, 20
+ 376  [0, 19, 0, 2047]         ADDI 19, 0, 2047
+ 377  [9, 17, 15, 14]          AND 17, 15, 14
+ 378  [17, 9, 13, 19]          SLTU 9, 13, 19
+ 379  [3, 9, 1, 398]           BR 9, 1, 398
+ 380  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 381  [11, 12, 18, 6]          XOR 12, 18, 6
+ 382  [10, 12, 4, 12]          OR 12, 4, 12
+ 383  [3, 12, 1, 435]          BR 12, 1, 435
+ 384  [11, 6, 17, 6]           XOR 6, 17, 6
+ 385  [10, 6, 16, 6]           OR 6, 16, 6
+ 386  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 387  [11, 7, 7, 8]            XOR 7, 7, 8
+ 388  [12, 10, 7, 2147483648]  XORI 10, 7, 2147483648
+ 389  [0, 9, 0, 2147483648]    ADDI 9, 0, 2147483648
+ 390  [17, 7, 10, 9]           SLTU 7, 10, 9
+ 391  [12, 7, 7, 1]            XORI 7, 7, 1
+ 392  [10, 6, 7, 6]            OR 6, 7, 6
+ 393  [3, 6, 1, 395]           BR 6, 1, 395
+ 394  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 395  [8, 6, 0, 6]             SUB 6, 0, 6
+ 396  [9, 4, 6, 4]             AND 4, 6, 4
+ 397  [5, 1]                   JREG 1
+ 398  [10, 19, 16, 17]         OR 19, 16, 17
+ 399  [3, 19, 0, 438]          BR 19, 0, 438
+ 400  [0, 6, 0, -1]            ADDI 6, 0, -1
+ 401  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 402  [18, 12, 6, 0]           SEQZ 12, 6, 0
+ 403  [20, 12, 12, 14]         ADD 12, 12, 14
+ 404  [19, 14, 13, 0]          SNEZ 14, 13, 0
+ 405  [2, 20, 17, 20]          SRLI 20, 17, 20
+ 406  [19, 6, 20, 0]           SNEZ 6, 20, 0
+ 407  [0, 17, 0, 1048576]      ADDI 17, 0, 1048576
+ 408  [0, 17, 17, -1]          ADDI 17, 17, -1
+ 409  [9, 18, 5, 17]           AND 18, 5, 17
+ 410  [9, 15, 15, 17]          AND 15, 15, 17
+ 411  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 412  [10, 19, 6, 15]          OR 19, 6, 15
+ 413  [18, 6, 13, 0]           SEQZ 6, 13, 0
+ 414  [20, 6, 13, 6]           ADD 6, 13, 6
+ 415  [18, 15, 20, 0]          SEQZ 15, 20, 0
+ 416  [20, 20, 20, 15]         ADD 20, 20, 15
+ 417  [16, 18, 18, 3]          SLLI 18, 18, 3
+ 418  [16, 14, 14, 23]         SLLI 14, 14, 23
+ 419  [10, 14, 14, 18]         OR 14, 14, 18
+ 420  [2, 15, 4, 29]           SRLI 15, 4, 29
+ 421  [16, 17, 19, 3]          SLLI 17, 19, 3
+ 422  [2, 18, 16, 29]          SRLI 18, 16, 29
+ 423  [10, 18, 17, 18]         OR 18, 17, 18
+ 424  [16, 17, 16, 3]          SLLI 17, 16, 3
+ 425  [11, 9, 6, 20]           XOR 9, 6, 20
+ 426  [3, 9, 0, 494]           BR 9, 0, 494
+ 427  [8, 20, 6, 20]           SUB 20, 6, 20
+ 428  [0, 21, 0, 64]           ADDI 21, 0, 64
+ 429  [17, 9, 20, 21]          SLTU 9, 20, 21
+ 430  [3, 9, 1, 443]           BR 9, 1, 443
+ 431  [0, 18, 0, 0]            ADDI 18, 0, 0
+ 432  [10, 16, 16, 19]         OR 16, 16, 19
+ 433  [19, 17, 16, 0]          SNEZ 17, 16, 0
+ 434  [4, 0, 494]              LINK 0, 494
+ 435  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 436  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 437  [5, 1]                   JREG 1
+ 438  [10, 13, 4, 18]          OR 13, 4, 18
+ 439  [3, 13, 1, 563]          BR 13, 1, 563
+ 440  [9, 4, 6, 12]            AND 4, 6, 12
+ 441  [9, 5, 7, 8]             AND 5, 7, 8
+ 442  [5, 1]                   JREG 1
+ 443  [0, 2, 2, -16]           ADDI 2, 2, -16
+ 444  [7, 3, 2, 12]            SW 3, 2, 12
+ 445  [7, 22, 2, 8]            SW 22, 2, 8
+ 446  [7, 23, 2, 4]            SW 23, 2, 4
+ 447  [7, 24, 2, 0]            SW 24, 2, 0
+ 448  [0, 21, 20, -32]         ADDI 21, 20, -32
+ 449  [15, 16, 18, 20]         SRL 16, 18, 20
+ 450  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 451  [3, 9, 1, 454]           BR 9, 1, 454
+ 452  [0, 19, 16, 0]           ADDI 19, 16, 0
+ 453  [4, 0, 459]              LINK 0, 459
+ 454  [15, 19, 17, 20]         SRL 19, 17, 20
+ 455  [12, 3, 20, -1]          XORI 3, 20, -1
+ 456  [16, 22, 18, 1]          SLLI 22, 18, 1
+ 457  [14, 3, 22, 3]           SLL 3, 22, 3
+ 458  [10, 19, 19, 3]          OR 19, 19, 3
+ 459  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 460  [8, 9, 0, 9]             SUB 9, 0, 9
+ 461  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 462  [2, 21, 21, 31]          SRLI 21, 21, 31
+ 463  [10, 21, 21, 9]          OR 21, 21, 9
+ 464  [8, 23, 0, 20]           SUB 23, 0, 20
+ 465  [0, 3, 0, 32]            ADDI 3, 0, 32
+ 466  [8, 3, 3, 20]            SUB 3, 3, 20
+ 467  [14, 22, 17, 23]         SLL 22, 17, 23
+ 468  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 469  [3, 9, 1, 472]           BR 9, 1, 472
+ 470  [0, 17, 22, 0]           ADDI 17, 22, 0
+ 471  [4, 0, 479]              LINK 0, 479
+ 472  [0, 24, 0, 64]           ADDI 24, 0, 64
+ 473  [8, 20, 24, 20]          SUB 20, 24, 20
+ 474  [14, 18, 18, 23]         SLL 18, 18, 23
+ 475  [12, 20, 20, -1]         XORI 20, 20, -1
+ 476  [2, 17, 17, 1]           SRLI 17, 17, 1
+ 477  [15, 17, 17, 20]         SRL 17, 17, 20
+ 478  [10, 17, 18, 17]         OR 17, 18, 17
+ 479  [9, 18, 21, 16]          AND 18, 21, 16
+ 480  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 481  [8, 9, 0, 9]             SUB 9, 0, 9
+ 482  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 483  [2, 3, 3, 31]            SRLI 3, 3, 31
+ 484  [10, 3, 3, 9]            OR 3, 3, 9
+ 485  [9, 3, 3, 22]            AND 3, 3, 22
+ 486  [10, 16, 3, 17]          OR 16, 3, 17
+ 487  [19, 16, 16, 0]          SNEZ 16, 16, 0
+ 488  [10, 17, 19, 16]         OR 17, 19, 16
+ 489  [6, 3, 2, 12]            LW 3, 2, 12
+ 490  [6, 22, 2, 8]            LW 22, 2, 8
+ 491  [6, 23, 2, 4]            LW 23, 2, 4
+ 492  [6, 24, 2, 0]            LW 24, 2, 0
+ 493  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 494  [9, 5, 5, 12]            AND 5, 5, 12
+ 495  [10, 12, 14, 15]         OR 12, 14, 15
+ 496  [11, 7, 7, 8]            XOR 7, 7, 8
+ 497  [16, 4, 4, 3]            SLLI 4, 4, 3
+ 498  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 499  [3, 9, 1, 521]           BR 9, 1, 521
+ 500  [20, 4, 17, 4]           ADD 4, 17, 4
+ 501  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 502  [20, 12, 18, 12]         ADD 12, 18, 12
+ 503  [20, 7, 12, 7]           ADD 7, 12, 7
+ 504  [2, 8, 7, 24]            SRLI 8, 7, 24
+ 505  [3, 8, 0, 544]           BR 8, 0, 544
+ 506  [2, 4, 4, 1]             SRLI 4, 4, 1
+ 507  [16, 12, 7, 31]          SLLI 12, 7, 31
+ 508  [2, 8, 7, 1]             SRLI 8, 7, 1
+ 509  [1, 7, 17, 1]            ANDI 7, 17, 1
+ 510  [10, 4, 4, 7]            OR 4, 4, 7
+ 511  [10, 4, 4, 12]           OR 4, 4, 12
+ 512  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 513  [0, 12, 0, 2047]         ADDI 12, 0, 2047
+ 514  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 515  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 516  [3, 9, 1, 544]           BR 9, 1, 544
+ 517  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 518  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 519  [10, 5, 5, 6]            OR 5, 5, 6
+ 520  [5, 1]                   JREG 1
+ 521  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 522  [8, 8, 12, 18]           SUB 8, 12, 18
+ 523  [8, 7, 8, 7]             SUB 7, 8, 7
+ 524  [8, 4, 4, 17]            SUB 4, 4, 17
+ 525  [10, 8, 4, 7]            OR 8, 4, 7
+ 526  [3, 8, 0, 564]           BR 8, 0, 564
+ 527  [0, 8, 0, 2]             ADDI 8, 0, 2
+ 528  [17, 9, 13, 8]           SLTU 9, 13, 8
+ 529  [3, 9, 1, 544]           BR 9, 1, 544
+ 530  [2, 8, 7, 23]            SRLI 8, 7, 23
+ 531  [3, 8, 1, 544]           BR 8, 1, 544
+ 532  [0, 12, 0, 2]            ADDI 12, 0, 2
+ 533  [2, 8, 4, 31]            SRLI 8, 4, 31
+ 534  [16, 13, 7, 1]           SLLI 13, 7, 1
+ 535  [10, 8, 13, 8]           OR 8, 13, 8
+ 536  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 537  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 538  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 539  [3, 9, 1, 513]           BR 9, 1, 513
+ 540  [2, 13, 7, 22]           SRLI 13, 7, 22
+ 541  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 542  [3, 13, 0, 533]          BR 13, 0, 533
+ 543  [4, 0, 513]              LINK 0, 513
+ 544  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 545  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 546  [1, 12, 4, 7]            ANDI 12, 4, 7
+ 547  [0, 8, 0, 1]             ADDI 8, 0, 1
+ 548  [0, 13, 0, 4]            ADDI 13, 0, 4
+ 549  [2, 4, 4, 3]             SRLI 4, 4, 3
+ 550  [17, 9, 13, 12]          SLTU 9, 13, 12
+ 551  [3, 9, 1, 555]           BR 9, 1, 555
+ 552  [0, 12, 12, -4]          ADDI 12, 12, -4
+ 553  [18, 8, 12, 0]           SEQZ 8, 12, 0
+ 554  [9, 8, 4, 8]             AND 8, 4, 8
+ 555  [16, 12, 7, 29]          SLLI 12, 7, 29
+ 556  [10, 12, 4, 12]          OR 12, 4, 12
+ 557  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 558  [20, 6, 6, 7]            ADD 6, 6, 7
+ 559  [20, 4, 12, 8]           ADD 4, 12, 8
+ 560  [17, 7, 4, 12]           SLTU 7, 4, 12
+ 561  [20, 6, 6, 7]            ADD 6, 6, 7
+ 562  [10, 5, 6, 5]            OR 5, 6, 5
+ 563  [5, 1]                   JREG 1
+ 564  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 565  [0, 5, 0, 0]             ADDI 5, 0, 0
+ 566  [5, 1]                   JREG 1
+ 567  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 568  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 569  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 570  [3, 9, 1, 595]           BR 9, 1, 595
+ 571  [16, 7, 5, 1]            SLLI 7, 5, 1
+ 572  [2, 7, 7, 21]            SRLI 7, 7, 21
+ 573  [0, 8, 0, 1023]          ADDI 8, 0, 1023
+ 574  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 575  [3, 9, 1, 595]           BR 9, 1, 595
+ 576  [0, 8, 0, 1054]          ADDI 8, 0, 1054
+ 577  [0, 4, 0, -1]            ADDI 4, 0, -1
+ 578  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 579  [3, 9, 1, 595]           BR 9, 1, 595
+ 580  [0, 4, 0, 1048576]       ADDI 4, 0, 1048576
+ 581  [0, 8, 4, -1]            ADDI 8, 4, -1
+ 582  [9, 5, 5, 8]             AND 5, 5, 8
+ 583  [19, 4, 6, 0]            SNEZ 4, 6, 0
+ 584  [20, 5, 5, 4]            ADD 5, 5, 4
+ 585  [0, 4, 6, -1]            ADDI 4, 6, -1
+ 586  [0, 4, 4, 1]             ADDI 4, 4, 1
+ 587  [18, 6, 4, 0]            SEQZ 6, 4, 0
+ 588  [20, 8, 6, 8]            ADD 8, 6, 8
+ 589  [0, 6, 0, 1043]          ADDI 6, 0, 1043
+ 590  [8, 6, 6, 7]             SUB 6, 6, 7
+ 591  [20, 5, 5, 8]            ADD 5, 5, 8
+ 592  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 593  [3, 9, 1, 596]           BR 9, 1, 596
+ 594  [15, 4, 5, 6]            SRL 4, 5, 6
+ 595  [5, 1]                   JREG 1
+ 596  [0, 6, 0, 1075]          ADDI 6, 0, 1075
+ 597  [8, 6, 6, 7]             SUB 6, 6, 7
+ 598  [12, 7, 6, -1]           XORI 7, 6, -1
+ 599  [16, 5, 5, 1]            SLLI 5, 5, 1
+ 600  [14, 5, 5, 7]            SLL 5, 5, 7
+ 601  [15, 4, 4, 6]            SRL 4, 4, 6
+ 602  [10, 4, 4, 5]            OR 4, 4, 5
+ 603  [5, 1]                   JREG 1
+```
+
+<a id="listing-21"></a>
+### Compiled listing 21
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 0]             ADDI 6, 0, 0
+  19  [3, 5, 0, 25]            BR 5, 0, 25
+  20  [0, 5, 5, -1]            ADDI 5, 5, -1
+  21  [20, 6, 6, 4]            ADD 6, 6, 4
+  22  [16, 7, 4, 1]            SLLI 7, 4, 1
+  23  [11, 4, 7, 4]            XOR 4, 7, 4
+  24  [3, 5, 1, 20]            BR 5, 1, 20
+  25  [0, 4, 6, 0]             ADDI 4, 6, 0
+  26  [5, 1]                   JREG 1
+```
+
+<a id="listing-22"></a>
+### Compiled listing 22
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [7, 0, 2, 12]            SW 0, 2, 12
+  20  [3, 5, 0, 28]            BR 5, 0, 28
+  21  [6, 6, 2, 12]            LW 6, 2, 12
+  22  [0, 5, 5, -1]            ADDI 5, 5, -1
+  23  [20, 6, 6, 4]            ADD 6, 6, 4
+  24  [7, 6, 2, 12]            SW 6, 2, 12
+  25  [16, 6, 4, 1]            SLLI 6, 4, 1
+  26  [11, 4, 6, 4]            XOR 4, 6, 4
+  27  [3, 5, 1, 21]            BR 5, 1, 21
+  28  [6, 4, 2, 12]            LW 4, 2, 12
+  29  [0, 2, 2, 16]            ADDI 2, 2, 16
+  30  [5, 1]                   JREG 1
+```
+
+<a id="listing-23"></a>
+### Compiled listing 23
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 30]               LINK 0, 30
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [7, 14, 13, 0]           SW 14, 13, 0
+  28  [11, 9, 7, 6]            XOR 9, 7, 6
+  29  [3, 9, 0, 44]            BR 9, 0, 44
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [6, 14, 13, 0]           LW 14, 13, 0
+  34  [0, 15, 0, 0]            ADDI 15, 0, 0
+  35  [0, 16, 15, 0]           ADDI 16, 15, 0
+  36  [20, 14, 14, 4]          ADD 14, 14, 4
+  37  [16, 15, 4, 1]           SLLI 15, 4, 1
+  38  [11, 4, 15, 4]           XOR 4, 15, 4
+  39  [3, 5, 1, 26]            BR 5, 1, 26
+  40  [0, 15, 16, 1]           ADDI 15, 16, 1
+  41  [17, 9, 16, 12]          SLTU 9, 16, 12
+  42  [3, 9, 1, 35]            BR 9, 1, 35
+  43  [4, 0, 26]               LINK 0, 26
+  44  [0, 4, 0, 0]             ADDI 4, 0, 0
+  45  [16, 6, 6, 2]            SLLI 6, 6, 2
+  46  [0, 5, 2, 0]             ADDI 5, 2, 0
+  47  [20, 6, 5, 6]            ADD 6, 5, 6
+  48  [0, 7, 0, 1]             ADDI 7, 0, 1
+  49  [6, 8, 5, 0]             LW 8, 5, 0
+  50  [0, 9, 8, 0]             ADDI 9, 8, 0
+  51  [0, 10, 7, 0]            ADDI 10, 7, 0
+  52  [0, 8, 0, 0]             ADDI 8, 0, 0
+  53  [3, 10, 0, 60]           BR 10, 0, 60
+  54  [1, 11, 10, 1]           ANDI 11, 10, 1
+  55  [3, 11, 0, 57]           BR 11, 0, 57
+  56  [20, 8, 8, 9]            ADD 8, 8, 9
+  57  [20, 9, 9, 9]            ADD 9, 9, 9
+  58  [2, 10, 10, 1]           SRLI 10, 10, 1
+  59  [4, 0, 53]               LINK 0, 53
+  60  [20, 4, 8, 4]            ADD 4, 8, 4
+  61  [0, 5, 5, 4]             ADDI 5, 5, 4
+  62  [0, 7, 7, 1]             ADDI 7, 7, 1
+  63  [11, 9, 5, 6]            XOR 9, 5, 6
+  64  [3, 9, 1, 49]            BR 9, 1, 49
+  65  [0, 2, 2, 400]           ADDI 2, 2, 400
+  66  [5, 1]                   JREG 1
+```
+
+<a id="listing-24"></a>
+### Compiled listing 24
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [7, 6, 2, 4]             SW 6, 2, 4
+  22  [0, 6, 4, 2]             ADDI 6, 4, 2
+  23  [7, 6, 2, 8]             SW 6, 2, 8
+  24  [0, 6, 4, 3]             ADDI 6, 4, 3
+  25  [7, 6, 2, 12]            SW 6, 2, 12
+  26  [0, 6, 4, 4]             ADDI 6, 4, 4
+  27  [7, 6, 2, 16]            SW 6, 2, 16
+  28  [0, 6, 4, 5]             ADDI 6, 4, 5
+  29  [7, 6, 2, 20]            SW 6, 2, 20
+  30  [0, 6, 4, 6]             ADDI 6, 4, 6
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [7, 6, 2, 28]            SW 6, 2, 28
+  34  [6, 16, 2, 0]            LW 16, 2, 0
+  35  [6, 15, 2, 4]            LW 15, 2, 4
+  36  [6, 14, 2, 8]            LW 14, 2, 8
+  37  [6, 13, 2, 12]           LW 13, 2, 12
+  38  [6, 12, 2, 16]           LW 12, 2, 16
+  39  [6, 8, 2, 20]            LW 8, 2, 20
+  40  [6, 7, 2, 24]            LW 7, 2, 24
+  41  [6, 6, 2, 28]            LW 6, 2, 28
+  42  [3, 5, 0, 55]            BR 5, 0, 55
+  43  [20, 16, 16, 4]          ADD 16, 16, 4
+  44  [20, 15, 15, 4]          ADD 15, 15, 4
+  45  [20, 14, 14, 4]          ADD 14, 14, 4
+  46  [20, 13, 13, 4]          ADD 13, 13, 4
+  47  [20, 12, 12, 4]          ADD 12, 12, 4
+  48  [20, 8, 8, 4]            ADD 8, 8, 4
+  49  [20, 7, 7, 4]            ADD 7, 7, 4
+  50  [20, 6, 6, 4]            ADD 6, 6, 4
+  51  [16, 17, 4, 1]           SLLI 17, 4, 1
+  52  [0, 5, 5, -1]            ADDI 5, 5, -1
+  53  [11, 4, 17, 4]           XOR 4, 17, 4
+  54  [3, 5, 1, 43]            BR 5, 1, 43
+  55  [0, 4, 0, 0]             ADDI 4, 0, 0
+  56  [7, 16, 2, 0]            SW 16, 2, 0
+  57  [7, 15, 2, 4]            SW 15, 2, 4
+  58  [7, 14, 2, 8]            SW 14, 2, 8
+  59  [7, 13, 2, 12]           SW 13, 2, 12
+  60  [7, 12, 2, 16]           SW 12, 2, 16
+  61  [7, 8, 2, 20]            SW 8, 2, 20
+  62  [7, 7, 2, 24]            SW 7, 2, 24
+  63  [7, 6, 2, 28]            SW 6, 2, 28
+  64  [0, 5, 0, 1]             ADDI 5, 0, 1
+  65  [0, 6, 2, 0]             ADDI 6, 2, 0
+  66  [0, 7, 0, 9]             ADDI 7, 0, 9
+  67  [6, 8, 6, 0]             LW 8, 6, 0
+  68  [0, 9, 8, 0]             ADDI 9, 8, 0
+  69  [0, 10, 5, 0]            ADDI 10, 5, 0
+  70  [0, 8, 0, 0]             ADDI 8, 0, 0
+  71  [3, 10, 0, 78]           BR 10, 0, 78
+  72  [1, 11, 10, 1]           ANDI 11, 10, 1
+  73  [3, 11, 0, 75]           BR 11, 0, 75
+  74  [20, 8, 8, 9]            ADD 8, 8, 9
+  75  [20, 9, 9, 9]            ADD 9, 9, 9
+  76  [2, 10, 10, 1]           SRLI 10, 10, 1
+  77  [4, 0, 71]               LINK 0, 71
+  78  [20, 4, 8, 4]            ADD 4, 8, 4
+  79  [0, 5, 5, 1]             ADDI 5, 5, 1
+  80  [0, 6, 6, 4]             ADDI 6, 6, 4
+  81  [11, 9, 5, 7]            XOR 9, 5, 7
+  82  [3, 9, 1, 67]            BR 9, 1, 67
+  83  [0, 2, 2, 32]            ADDI 2, 2, 32
+  84  [5, 1]                   JREG 1
+```
+
+<a id="listing-25"></a>
+### Compiled listing 25
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [9, 4, 5, 4]             AND 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-26"></a>
+### Compiled listing 26
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [10, 4, 5, 4]            OR 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-27"></a>
+### Compiled listing 27
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [11, 4, 5, 4]            XOR 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-28"></a>
+### Compiled listing 28
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [7, 0, 2, 12]            SW 0, 2, 12
+  20  [3, 5, 0, 26]            BR 5, 0, 26
+  21  [0, 5, 5, -1]            ADDI 5, 5, -1
+  22  [26, 4, 2, 12]           ADDM 4, 2, 12
+  23  [16, 6, 4, 1]            SLLI 6, 4, 1
+  24  [11, 4, 6, 4]            XOR 4, 6, 4
+  25  [3, 5, 1, 21]            BR 5, 1, 21
+  26  [6, 4, 2, 12]            LW 4, 2, 12
+  27  [0, 2, 2, 16]            ADDI 2, 2, 16
+  28  [5, 1]                   JREG 1
+```
+
+<a id="listing-29"></a>
+### Compiled listing 29
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 29]               LINK 0, 29
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [11, 9, 7, 6]            XOR 9, 7, 6
+  28  [3, 9, 0, 42]            BR 9, 0, 42
+  29  [0, 14, 0, 0]            ADDI 14, 0, 0
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [26, 4, 13, 0]           ADDM 4, 13, 0
+  34  [0, 15, 14, 0]           ADDI 15, 14, 0
+  35  [16, 14, 4, 1]           SLLI 14, 4, 1
+  36  [11, 4, 14, 4]           XOR 4, 14, 4
+  37  [3, 5, 1, 26]            BR 5, 1, 26
+  38  [0, 14, 15, 1]           ADDI 14, 15, 1
+  39  [17, 9, 15, 12]          SLTU 9, 15, 12
+  40  [3, 9, 1, 33]            BR 9, 1, 33
+  41  [4, 0, 26]               LINK 0, 26
+  42  [0, 4, 0, 0]             ADDI 4, 0, 0
+  43  [16, 6, 6, 2]            SLLI 6, 6, 2
+  44  [0, 5, 2, 0]             ADDI 5, 2, 0
+  45  [20, 6, 5, 6]            ADD 6, 5, 6
+  46  [0, 7, 0, 1]             ADDI 7, 0, 1
+  47  [6, 8, 5, 0]             LW 8, 5, 0
+  48  [0, 9, 8, 0]             ADDI 9, 8, 0
+  49  [0, 10, 7, 0]            ADDI 10, 7, 0
+  50  [0, 8, 0, 0]             ADDI 8, 0, 0
+  51  [3, 10, 0, 58]           BR 10, 0, 58
+  52  [1, 11, 10, 1]           ANDI 11, 10, 1
+  53  [3, 11, 0, 55]           BR 11, 0, 55
+  54  [20, 8, 8, 9]            ADD 8, 8, 9
+  55  [20, 9, 9, 9]            ADD 9, 9, 9
+  56  [2, 10, 10, 1]           SRLI 10, 10, 1
+  57  [4, 0, 51]               LINK 0, 51
+  58  [20, 4, 8, 4]            ADD 4, 8, 4
+  59  [0, 5, 5, 4]             ADDI 5, 5, 4
+  60  [0, 7, 7, 1]             ADDI 7, 7, 1
+  61  [11, 9, 5, 6]            XOR 9, 5, 6
+  62  [3, 9, 1, 47]            BR 9, 1, 47
+  63  [0, 2, 2, 400]           ADDI 2, 2, 400
+  64  [5, 1]                   JREG 1
+```
+
+<a id="listing-30"></a>
+### Compiled listing 30
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [7, 6, 2, 4]             SW 6, 2, 4
+  22  [0, 6, 4, 2]             ADDI 6, 4, 2
+  23  [7, 6, 2, 8]             SW 6, 2, 8
+  24  [0, 6, 4, 3]             ADDI 6, 4, 3
+  25  [7, 6, 2, 12]            SW 6, 2, 12
+  26  [0, 6, 4, 4]             ADDI 6, 4, 4
+  27  [7, 6, 2, 16]            SW 6, 2, 16
+  28  [0, 6, 4, 5]             ADDI 6, 4, 5
+  29  [7, 6, 2, 20]            SW 6, 2, 20
+  30  [0, 6, 4, 6]             ADDI 6, 4, 6
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [7, 6, 2, 28]            SW 6, 2, 28
+  34  [3, 5, 0, 55]            BR 5, 0, 55
+  35  [0, 6, 2, 4]             ADDI 6, 2, 4
+  36  [0, 7, 2, 8]             ADDI 7, 2, 8
+  37  [0, 8, 2, 12]            ADDI 8, 2, 12
+  38  [0, 12, 2, 16]           ADDI 12, 2, 16
+  39  [0, 13, 2, 20]           ADDI 13, 2, 20
+  40  [0, 14, 2, 24]           ADDI 14, 2, 24
+  41  [0, 15, 2, 28]           ADDI 15, 2, 28
+  42  [0, 16, 2, 0]            ADDI 16, 2, 0
+  43  [26, 4, 16, 0]           ADDM 4, 16, 0
+  44  [26, 4, 6, 0]            ADDM 4, 6, 0
+  45  [26, 4, 7, 0]            ADDM 4, 7, 0
+  46  [26, 4, 8, 0]            ADDM 4, 8, 0
+  47  [26, 4, 12, 0]           ADDM 4, 12, 0
+  48  [26, 4, 13, 0]           ADDM 4, 13, 0
+  49  [26, 4, 14, 0]           ADDM 4, 14, 0
+  50  [26, 4, 15, 0]           ADDM 4, 15, 0
+  51  [16, 17, 4, 1]           SLLI 17, 4, 1
+  52  [0, 5, 5, -1]            ADDI 5, 5, -1
+  53  [11, 4, 17, 4]           XOR 4, 17, 4
+  54  [3, 5, 1, 43]            BR 5, 1, 43
+  55  [0, 4, 0, 0]             ADDI 4, 0, 0
+  56  [0, 5, 0, 1]             ADDI 5, 0, 1
+  57  [0, 6, 2, 0]             ADDI 6, 2, 0
+  58  [0, 7, 0, 9]             ADDI 7, 0, 9
+  59  [6, 8, 6, 0]             LW 8, 6, 0
+  60  [0, 9, 8, 0]             ADDI 9, 8, 0
+  61  [0, 10, 5, 0]            ADDI 10, 5, 0
+  62  [0, 8, 0, 0]             ADDI 8, 0, 0
+  63  [3, 10, 0, 70]           BR 10, 0, 70
+  64  [1, 11, 10, 1]           ANDI 11, 10, 1
+  65  [3, 11, 0, 67]           BR 11, 0, 67
+  66  [20, 8, 8, 9]            ADD 8, 8, 9
+  67  [20, 9, 9, 9]            ADD 9, 9, 9
+  68  [2, 10, 10, 1]           SRLI 10, 10, 1
+  69  [4, 0, 63]               LINK 0, 63
+  70  [20, 4, 8, 4]            ADD 4, 8, 4
+  71  [0, 5, 5, 1]             ADDI 5, 5, 1
+  72  [0, 6, 6, 4]             ADDI 6, 6, 4
+  73  [11, 9, 5, 7]            XOR 9, 5, 7
+  74  [3, 9, 1, 59]            BR 9, 1, 59
+  75  [0, 2, 2, 32]            ADDI 2, 2, 32
+  76  [5, 1]                   JREG 1
+```
+
+<a id="listing-31"></a>
+### Compiled listing 31
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 29]               LINK 0, 29
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [11, 9, 7, 6]            XOR 9, 7, 6
+  28  [3, 9, 0, 43]            BR 9, 0, 43
+  29  [16, 13, 7, 2]           SLLI 13, 7, 2
+  30  [20, 13, 8, 13]          ADD 13, 8, 13
+  31  [7, 7, 13, 0]            SW 7, 13, 0
+  32  [26, 0, 13]              MBIND 0, 13
+  33  [0, 13, 0, 0]            ADDI 13, 0, 0
+  34  [29, 0, 4]               MADD 0, 4
+  35  [0, 14, 13, 0]           ADDI 14, 13, 0
+  36  [16, 13, 4, 1]           SLLI 13, 4, 1
+  37  [11, 4, 13, 4]           XOR 4, 13, 4
+  38  [3, 5, 1, 26]            BR 5, 1, 26
+  39  [0, 13, 14, 1]           ADDI 13, 14, 1
+  40  [17, 9, 14, 12]          SLTU 9, 14, 12
+  41  [3, 9, 1, 34]            BR 9, 1, 34
+  42  [4, 0, 26]               LINK 0, 26
+  43  [0, 4, 0, 0]             ADDI 4, 0, 0
+  44  [16, 6, 6, 2]            SLLI 6, 6, 2
+  45  [0, 5, 2, 0]             ADDI 5, 2, 0
+  46  [20, 6, 5, 6]            ADD 6, 5, 6
+  47  [0, 7, 0, 1]             ADDI 7, 0, 1
+  48  [6, 8, 5, 0]             LW 8, 5, 0
+  49  [0, 9, 8, 0]             ADDI 9, 8, 0
+  50  [0, 10, 7, 0]            ADDI 10, 7, 0
+  51  [0, 8, 0, 0]             ADDI 8, 0, 0
+  52  [3, 10, 0, 59]           BR 10, 0, 59
+  53  [1, 11, 10, 1]           ANDI 11, 10, 1
+  54  [3, 11, 0, 56]           BR 11, 0, 56
+  55  [20, 8, 8, 9]            ADD 8, 8, 9
+  56  [20, 9, 9, 9]            ADD 9, 9, 9
+  57  [2, 10, 10, 1]           SRLI 10, 10, 1
+  58  [4, 0, 52]               LINK 0, 52
+  59  [20, 4, 8, 4]            ADD 4, 8, 4
+  60  [0, 5, 5, 4]             ADDI 5, 5, 4
+  61  [0, 7, 7, 1]             ADDI 7, 7, 1
+  62  [11, 9, 5, 6]            XOR 9, 5, 6
+  63  [3, 9, 1, 48]            BR 9, 1, 48
+  64  [0, 2, 2, 400]           ADDI 2, 2, 400
+  65  [5, 1]                   JREG 1
+```
+
+<a id="listing-32"></a>
+### Compiled listing 32
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [0, 7, 2, 4]             ADDI 7, 2, 4
+  22  [7, 6, 2, 4]             SW 6, 2, 4
+  23  [0, 6, 4, 2]             ADDI 6, 4, 2
+  24  [0, 8, 2, 8]             ADDI 8, 2, 8
+  25  [7, 6, 2, 8]             SW 6, 2, 8
+  26  [0, 6, 4, 3]             ADDI 6, 4, 3
+  27  [0, 12, 2, 12]           ADDI 12, 2, 12
+  28  [7, 6, 2, 12]            SW 6, 2, 12
+  29  [0, 6, 4, 4]             ADDI 6, 4, 4
+  30  [0, 13, 2, 16]           ADDI 13, 2, 16
+  31  [7, 6, 2, 16]            SW 6, 2, 16
+  32  [0, 6, 4, 5]             ADDI 6, 4, 5
+  33  [0, 14, 2, 20]           ADDI 14, 2, 20
+  34  [7, 6, 2, 20]            SW 6, 2, 20
+  35  [0, 6, 4, 6]             ADDI 6, 4, 6
+  36  [0, 15, 2, 24]           ADDI 15, 2, 24
+  37  [7, 6, 2, 24]            SW 6, 2, 24
+  38  [0, 6, 4, 7]             ADDI 6, 4, 7
+  39  [0, 16, 2, 28]           ADDI 16, 2, 28
+  40  [7, 6, 2, 28]            SW 6, 2, 28
+  41  [0, 6, 2, 0]             ADDI 6, 2, 0
+  42  [26, 0, 6]               MBIND 0, 6
+  43  [26, 1, 7]               MBIND 1, 7
+  44  [26, 2, 8]               MBIND 2, 8
+  45  [26, 3, 12]              MBIND 3, 12
+  46  [26, 4, 13]              MBIND 4, 13
+  47  [26, 5, 14]              MBIND 5, 14
+  48  [26, 6, 15]              MBIND 6, 15
+  49  [26, 7, 16]              MBIND 7, 16
+  50  [3, 5, 0, 63]            BR 5, 0, 63
+  51  [29, 0, 4]               MADD 0, 4
+  52  [29, 1, 4]               MADD 1, 4
+  53  [29, 2, 4]               MADD 2, 4
+  54  [29, 3, 4]               MADD 3, 4
+  55  [29, 4, 4]               MADD 4, 4
+  56  [29, 5, 4]               MADD 5, 4
+  57  [29, 6, 4]               MADD 6, 4
+  58  [29, 7, 4]               MADD 7, 4
+  59  [16, 7, 4, 1]            SLLI 7, 4, 1
+  60  [0, 5, 5, -1]            ADDI 5, 5, -1
+  61  [11, 4, 7, 4]            XOR 4, 7, 4
+  62  [3, 5, 1, 51]            BR 5, 1, 51
+  63  [0, 4, 0, 0]             ADDI 4, 0, 0
+  64  [0, 5, 0, 1]             ADDI 5, 0, 1
+  65  [0, 7, 0, 9]             ADDI 7, 0, 9
+  66  [6, 8, 6, 0]             LW 8, 6, 0
+  67  [0, 9, 8, 0]             ADDI 9, 8, 0
+  68  [0, 10, 5, 0]            ADDI 10, 5, 0
+  69  [0, 8, 0, 0]             ADDI 8, 0, 0
+  70  [3, 10, 0, 77]           BR 10, 0, 77
+  71  [1, 11, 10, 1]           ANDI 11, 10, 1
+  72  [3, 11, 0, 74]           BR 11, 0, 74
+  73  [20, 8, 8, 9]            ADD 8, 8, 9
+  74  [20, 9, 9, 9]            ADD 9, 9, 9
+  75  [2, 10, 10, 1]           SRLI 10, 10, 1
+  76  [4, 0, 70]               LINK 0, 70
+  77  [20, 4, 8, 4]            ADD 4, 8, 4
+  78  [0, 5, 5, 1]             ADDI 5, 5, 1
+  79  [0, 6, 6, 4]             ADDI 6, 6, 4
+  80  [11, 9, 5, 7]            XOR 9, 5, 7
+  81  [3, 9, 1, 66]            BR 9, 1, 66
+  82  [0, 2, 2, 32]            ADDI 2, 2, 32
+  83  [5, 1]                   JREG 1
+```
+
+<a id="listing-33"></a>
+### Compiled listing 33
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 30]               LINK 0, 30
+  26  [30, 0]                  MFLUSH 0
+  27  [0, 7, 7, 1]             ADDI 7, 7, 1
+  28  [11, 9, 7, 6]            XOR 9, 7, 6
+  29  [3, 9, 0, 44]            BR 9, 0, 44
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [26, 0, 13]              MBIND 0, 13
+  34  [0, 13, 0, 0]            ADDI 13, 0, 0
+  35  [29, 0, 4]               MADD 0, 4
+  36  [0, 14, 13, 0]           ADDI 14, 13, 0
+  37  [16, 13, 4, 1]           SLLI 13, 4, 1
+  38  [11, 4, 13, 4]           XOR 4, 13, 4
+  39  [3, 5, 1, 26]            BR 5, 1, 26
+  40  [0, 13, 14, 1]           ADDI 13, 14, 1
+  41  [17, 9, 14, 12]          SLTU 9, 14, 12
+  42  [3, 9, 1, 35]            BR 9, 1, 35
+  43  [4, 0, 26]               LINK 0, 26
+  44  [0, 4, 0, 0]             ADDI 4, 0, 0
+  45  [16, 6, 6, 2]            SLLI 6, 6, 2
+  46  [0, 5, 2, 0]             ADDI 5, 2, 0
+  47  [20, 6, 5, 6]            ADD 6, 5, 6
+  48  [0, 7, 0, 1]             ADDI 7, 0, 1
+  49  [6, 8, 5, 0]             LW 8, 5, 0
+  50  [0, 9, 8, 0]             ADDI 9, 8, 0
+  51  [0, 10, 7, 0]            ADDI 10, 7, 0
+  52  [0, 8, 0, 0]             ADDI 8, 0, 0
+  53  [3, 10, 0, 60]           BR 10, 0, 60
+  54  [1, 11, 10, 1]           ANDI 11, 10, 1
+  55  [3, 11, 0, 57]           BR 11, 0, 57
+  56  [20, 8, 8, 9]            ADD 8, 8, 9
+  57  [20, 9, 9, 9]            ADD 9, 9, 9
+  58  [2, 10, 10, 1]           SRLI 10, 10, 1
+  59  [4, 0, 53]               LINK 0, 53
+  60  [20, 4, 8, 4]            ADD 4, 8, 4
+  61  [0, 5, 5, 4]             ADDI 5, 5, 4
+  62  [0, 7, 7, 1]             ADDI 7, 7, 1
+  63  [11, 9, 5, 6]            XOR 9, 5, 6
+  64  [3, 9, 1, 49]            BR 9, 1, 49
+  65  [0, 2, 2, 400]           ADDI 2, 2, 400
+  66  [5, 1]                   JREG 1
+```
+
+<a id="listing-34"></a>
+### Compiled listing 34
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [24, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [24, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [25, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [0, 7, 2, 4]             ADDI 7, 2, 4
+  22  [7, 6, 2, 4]             SW 6, 2, 4
+  23  [0, 6, 4, 2]             ADDI 6, 4, 2
+  24  [0, 8, 2, 8]             ADDI 8, 2, 8
+  25  [7, 6, 2, 8]             SW 6, 2, 8
+  26  [0, 6, 4, 3]             ADDI 6, 4, 3
+  27  [0, 12, 2, 12]           ADDI 12, 2, 12
+  28  [7, 6, 2, 12]            SW 6, 2, 12
+  29  [0, 6, 4, 4]             ADDI 6, 4, 4
+  30  [0, 13, 2, 16]           ADDI 13, 2, 16
+  31  [7, 6, 2, 16]            SW 6, 2, 16
+  32  [0, 6, 4, 5]             ADDI 6, 4, 5
+  33  [0, 14, 2, 20]           ADDI 14, 2, 20
+  34  [7, 6, 2, 20]            SW 6, 2, 20
+  35  [0, 6, 4, 6]             ADDI 6, 4, 6
+  36  [0, 15, 2, 24]           ADDI 15, 2, 24
+  37  [7, 6, 2, 24]            SW 6, 2, 24
+  38  [0, 6, 4, 7]             ADDI 6, 4, 7
+  39  [0, 16, 2, 28]           ADDI 16, 2, 28
+  40  [7, 6, 2, 28]            SW 6, 2, 28
+  41  [0, 6, 2, 0]             ADDI 6, 2, 0
+  42  [26, 0, 6]               MBIND 0, 6
+  43  [26, 1, 7]               MBIND 1, 7
+  44  [26, 2, 8]               MBIND 2, 8
+  45  [26, 3, 12]              MBIND 3, 12
+  46  [26, 4, 13]              MBIND 4, 13
+  47  [26, 5, 14]              MBIND 5, 14
+  48  [26, 6, 15]              MBIND 6, 15
+  49  [26, 7, 16]              MBIND 7, 16
+  50  [3, 5, 0, 63]            BR 5, 0, 63
+  51  [29, 0, 4]               MADD 0, 4
+  52  [29, 1, 4]               MADD 1, 4
+  53  [29, 2, 4]               MADD 2, 4
+  54  [29, 3, 4]               MADD 3, 4
+  55  [29, 4, 4]               MADD 4, 4
+  56  [29, 5, 4]               MADD 5, 4
+  57  [29, 6, 4]               MADD 6, 4
+  58  [29, 7, 4]               MADD 7, 4
+  59  [16, 7, 4, 1]            SLLI 7, 4, 1
+  60  [0, 5, 5, -1]            ADDI 5, 5, -1
+  61  [11, 4, 7, 4]            XOR 4, 7, 4
+  62  [3, 5, 1, 51]            BR 5, 1, 51
+  63  [30, 0]                  MFLUSH 0
+  64  [30, 1]                  MFLUSH 1
+  65  [30, 2]                  MFLUSH 2
+  66  [30, 3]                  MFLUSH 3
+  67  [30, 4]                  MFLUSH 4
+  68  [30, 5]                  MFLUSH 5
+  69  [30, 6]                  MFLUSH 6
+  70  [30, 7]                  MFLUSH 7
+  71  [0, 4, 0, 0]             ADDI 4, 0, 0
+  72  [0, 5, 0, 1]             ADDI 5, 0, 1
+  73  [0, 7, 0, 9]             ADDI 7, 0, 9
+  74  [6, 8, 6, 0]             LW 8, 6, 0
+  75  [0, 9, 8, 0]             ADDI 9, 8, 0
+  76  [0, 10, 5, 0]            ADDI 10, 5, 0
+  77  [0, 8, 0, 0]             ADDI 8, 0, 0
+  78  [3, 10, 0, 85]           BR 10, 0, 85
+  79  [1, 11, 10, 1]           ANDI 11, 10, 1
+  80  [3, 11, 0, 82]           BR 11, 0, 82
+  81  [20, 8, 8, 9]            ADD 8, 8, 9
+  82  [20, 9, 9, 9]            ADD 9, 9, 9
+  83  [2, 10, 10, 1]           SRLI 10, 10, 1
+  84  [4, 0, 78]               LINK 0, 78
+  85  [20, 4, 8, 4]            ADD 4, 8, 4
+  86  [0, 5, 5, 1]             ADDI 5, 5, 1
+  87  [0, 6, 6, 4]             ADDI 6, 6, 4
+  88  [11, 9, 5, 7]            XOR 9, 5, 7
+  89  [3, 9, 1, 74]            BR 9, 1, 74
+  90  [0, 2, 2, 32]            ADDI 2, 2, 32
+  91  [5, 1]                   JREG 1
+```
+
+<a id="listing-35"></a>
+### Compiled listing 35
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [3, 5, 0, 14]            BR 5, 0, 14
+   1  [0, 6, 4, 0]             ADDI 6, 4, 0
+   2  [0, 4, 0, 1]             ADDI 4, 0, 1
+   3  [4, 0, 8]                LINK 0, 8
+   4  [21, 4, 7, 4]            MUL 4, 7, 4
+   5  [2, 5, 5, 1]             SRLI 5, 5, 1
+   6  [21, 6, 6, 6]            MUL 6, 6, 6
+   7  [3, 5, 0, 13]            BR 5, 0, 13
+   8  [1, 8, 5, 1]             ANDI 8, 5, 1
+   9  [0, 7, 6, 0]             ADDI 7, 6, 0
+  10  [3, 8, 1, 4]             BR 8, 1, 4
+  11  [0, 7, 0, 1]             ADDI 7, 0, 1
+  12  [4, 0, 4]                LINK 0, 4
+  13  [5, 1]                   JREG 1
+  14  [0, 4, 0, 1]             ADDI 4, 0, 1
+  15  [5, 1]                   JREG 1
+  16  [0, 2, 2, -16]           ADDI 2, 2, -16
+  17  [7, 1, 2, 12]            SW 1, 2, 12
+  18  [7, 3, 2, 8]             SW 3, 2, 8
+  19  [0, 3, 4, 0]             ADDI 3, 4, 0
+  20  [6, 4, 4, 0]             LW 4, 4, 0
+  21  [6, 5, 3, 4]             LW 5, 3, 4
+  22  [4, 1, 0]                LINK 1, 0
+  23  [7, 4, 3, 8]             SW 4, 3, 8
+  24  [6, 1, 2, 12]            LW 1, 2, 12
+  25  [6, 3, 2, 8]             LW 3, 2, 8
+  26  [0, 2, 2, 16]            ADDI 2, 2, 16
+  27  [5, 1]                   JREG 1
+```
+
+<a id="listing-36"></a>
+### Compiled listing 36
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -16]           ADDI 2, 2, -16
+  13  [11, 12, 4, 5]           XOR 12, 4, 5
+  14  [19, 13, 12, 0]          SNEZ 13, 12, 0
+  15  [17, 14, 4, 5]           SLTU 14, 4, 5
+  16  [12, 15, 14, 1]          XORI 15, 14, 1
+  17  [17, 16, 5, 4]           SLTU 16, 5, 4
+  18  [12, 17, 16, 1]          XORI 17, 16, 1
+  19  [7, 4, 2, 12]            SW 4, 2, 12
+  20  [7, 5, 2, 8]             SW 5, 2, 8
+  21  [6, 8, 2, 12]            LW 8, 2, 12
+  22  [6, 6, 2, 8]             LW 6, 2, 8
+  23  [13, 7, 5, 1]            ORI 7, 5, 1
+  24  [23, 18, 4, 7]           DIVU 18, 4, 7
+  25  [21, 19, 18, 7]          MUL 19, 18, 7
+  26  [8, 19, 4, 19]           SUB 19, 4, 19
+  27  [20, 20, 5, 4]           ADD 20, 5, 4
+  28  [8, 21, 4, 5]            SUB 21, 4, 5
+  29  [21, 20, 20, 21]         MUL 20, 20, 21
+  30  [11, 18, 18, 20]         XOR 18, 18, 20
+  31  [11, 18, 18, 19]         XOR 18, 18, 19
+  32  [14, 19, 4, 5]           SLL 19, 4, 5
+  33  [15, 20, 4, 5]           SRL 20, 4, 5
+  34  [10, 19, 19, 20]         OR 19, 19, 20
+  35  [12, 20, 4, -1]          XORI 20, 4, -1
+  36  [9, 20, 20, 5]           AND 20, 20, 5
+  37  [8, 21, 0, 5]            SUB 21, 0, 5
+  38  [10, 21, 21, 4]          OR 21, 21, 4
+  39  [11, 20, 20, 21]         XOR 20, 20, 21
+  40  [20, 19, 19, 20]         ADD 19, 19, 20
+  41  [20, 18, 19, 18]         ADD 18, 19, 18
+  42  [16, 16, 16, 1]          SLLI 16, 16, 1
+  43  [10, 14, 16, 14]         OR 14, 16, 14
+  44  [16, 17, 17, 2]          SLLI 17, 17, 2
+  45  [10, 14, 14, 17]         OR 14, 14, 17
+  46  [16, 15, 15, 3]          SLLI 15, 15, 3
+  47  [10, 14, 14, 15]         OR 14, 14, 15
+  48  [11, 14, 18, 14]         XOR 14, 18, 14
+  49  [18, 12, 12, 0]          SEQZ 12, 12, 0
+  50  [16, 13, 13, 1]          SLLI 13, 13, 1
+  51  [10, 12, 13, 12]         OR 12, 13, 12
+  52  [20, 12, 14, 12]         ADD 12, 14, 12
+  53  [3, 4, 0, 56]            BR 4, 0, 56
+  54  [0, 8, 8, 1]             ADDI 8, 8, 1
+  55  [3, 8, 1, 59]            BR 8, 1, 59
+  56  [3, 5, 1, 60]            BR 5, 1, 60
+  57  [0, 6, 6, -1]            ADDI 6, 6, -1
+  58  [3, 6, 0, 60]            BR 6, 0, 60
+  59  [11, 12, 8, 12]          XOR 12, 8, 12
+  60  [1, 13, 5, 31]           ANDI 13, 5, 31
+  61  [0, 14, 5, 0]            ADDI 14, 5, 0
+  62  [3, 4, 0, 64]            BR 4, 0, 64
+  63  [0, 14, 6, 0]            ADDI 14, 6, 0
+  64  [20, 12, 12, 14]         ADD 12, 12, 14
+  65  [8, 14, 5, 4]            SUB 14, 5, 4
+  66  [20, 8, 14, 8]           ADD 8, 14, 8
+  67  [21, 8, 8, 7]            MUL 8, 8, 7
+  68  [23, 7, 8, 7]            DIVU 7, 8, 7
+  69  [13, 8, 4, 1]            ORI 8, 4, 1
+  70  [24, 7, 7, 8]            REMU 7, 7, 8
+  71  [0, 8, 0, -1]            ADDI 8, 0, -1
+  72  [15, 8, 8, 13]           SRL 8, 8, 13
+  73  [9, 4, 8, 4]             AND 4, 8, 4
+  74  [9, 4, 4, 7]             AND 4, 4, 7
+  75  [10, 4, 4, 5]            OR 4, 4, 5
+  76  [11, 4, 4, 6]            XOR 4, 4, 6
+  77  [0, 7, 4, 1]             ADDI 7, 4, 1
+  78  [11, 6, 7, 6]            XOR 6, 7, 6
+  79  [20, 6, 12, 6]           ADD 6, 12, 6
+  80  [16, 5, 5, 16]           SLLI 5, 5, 16
+  81  [2, 5, 5, 16]            SRLI 5, 5, 16
+  82  [11, 5, 6, 5]            XOR 5, 6, 5
+  83  [20, 4, 4, 5]            ADD 4, 4, 5
+  84  [0, 4, 4, 13]            ADDI 4, 4, 13
+  85  [0, 2, 2, 16]            ADDI 2, 2, 16
+  86  [5, 1]                   JREG 1
+```
+
+<a id="listing-37"></a>
+### Compiled listing 37
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 1, 2, 28]            SW 1, 2, 28
+  14  [7, 3, 2, 24]            SW 3, 2, 24
+  15  [7, 22, 2, 20]           SW 22, 2, 20
+  16  [7, 23, 2, 16]           SW 23, 2, 16
+  17  [7, 24, 2, 12]           SW 24, 2, 12
+  18  [7, 25, 2, 8]            SW 25, 2, 8
+  19  [0, 22, 5, 0]            ADDI 22, 5, 0
+  20  [0, 23, 4, 0]            ADDI 23, 4, 0
+  21  [0, 4, 0, 65536]         ADDI 4, 0, 65536
+  22  [0, 4, 4, -1]            ADDI 4, 4, -1
+  23  [9, 5, 23, 4]            AND 5, 23, 4
+  24  [0, 6, 0, 4294934528]    ADDI 6, 0, 4294934528
+  25  [20, 5, 5, 6]            ADD 5, 5, 6
+  26  [9, 4, 22, 4]            AND 4, 22, 4
+  27  [0, 24, 4, 1]            ADDI 24, 4, 1
+  28  [22, 4, 5, 24]           MULH 4, 5, 24
+  29  [21, 5, 5, 24]           MUL 5, 5, 24
+  30  [0, 3, 5, 17]            ADDI 3, 5, 17
+  31  [17, 5, 3, 5]            SLTU 5, 3, 5
+  32  [20, 5, 4, 5]            ADD 5, 4, 5
+  33  [0, 4, 3, 0]             ADDI 4, 3, 0
+  34  [0, 6, 24, 0]            ADDI 6, 24, 0
+  35  [0, 7, 0, 0]             ADDI 7, 0, 0
+  36  [4, 1, 67]               LINK 1, 67
+  37  [0, 25, 4, 0]            ADDI 25, 4, 0
+  38  [21, 24, 4, 24]          MUL 24, 4, 24
+  39  [1, 4, 23, 255]          ANDI 4, 23, 255
+  40  [4, 1, 129]              LINK 1, 129
+  41  [0, 23, 4, 0]            ADDI 23, 4, 0
+  42  [1, 4, 22, 15]           ANDI 4, 22, 15
+  43  [0, 4, 4, 1]             ADDI 4, 4, 1
+  44  [4, 1, 129]              LINK 1, 129
+  45  [0, 5, 4, 0]             ADDI 5, 4, 0
+  46  [0, 4, 23, 0]            ADDI 4, 23, 0
+  47  [4, 1, 156]              LINK 1, 156
+  48  [4, 1, 291]              LINK 1, 291
+  49  [0, 7, 0, 1073217536]    ADDI 7, 0, 1073217536
+  50  [0, 6, 0, 0]             ADDI 6, 0, 0
+  51  [4, 1, 330]              LINK 1, 330
+  52  [0, 6, 4, 0]             ADDI 6, 4, 0
+  53  [0, 7, 5, 0]             ADDI 7, 5, 0
+  54  [4, 1, 330]              LINK 1, 330
+  55  [20, 3, 3, 25]           ADD 3, 3, 25
+  56  [8, 3, 3, 24]            SUB 3, 3, 24
+  57  [4, 1, 543]              LINK 1, 543
+  58  [11, 4, 3, 4]            XOR 4, 3, 4
+  59  [6, 1, 2, 28]            LW 1, 2, 28
+  60  [6, 3, 2, 24]            LW 3, 2, 24
+  61  [6, 22, 2, 20]           LW 22, 2, 20
+  62  [6, 23, 2, 16]           LW 23, 2, 16
+  63  [6, 24, 2, 12]           LW 24, 2, 12
+  64  [6, 25, 2, 8]            LW 25, 2, 8
+  65  [0, 2, 2, 32]            ADDI 2, 2, 32
+  66  [5, 1]                   JREG 1
+  67  [2, 9, 5, 31]            SRLI 9, 5, 31
+  68  [3, 9, 1, 77]            BR 9, 1, 77
+  69  [0, 13, 5, 0]            ADDI 13, 5, 0
+  70  [2, 9, 7, 31]            SRLI 9, 7, 31
+  71  [3, 9, 0, 83]            BR 9, 0, 83
+  72  [19, 8, 6, 0]            SNEZ 8, 6, 0
+  73  [8, 6, 0, 6]             SUB 6, 0, 6
+  74  [8, 12, 0, 7]            SUB 12, 0, 7
+  75  [8, 14, 12, 8]           SUB 14, 12, 8
+  76  [4, 0, 84]               LINK 0, 84
+  77  [19, 8, 4, 0]            SNEZ 8, 4, 0
+  78  [8, 4, 0, 4]             SUB 4, 0, 4
+  79  [8, 12, 0, 5]            SUB 12, 0, 5
+  80  [8, 13, 12, 8]           SUB 13, 12, 8
+  81  [2, 9, 7, 31]            SRLI 9, 7, 31
+  82  [3, 9, 1, 72]            BR 9, 1, 72
+  83  [0, 14, 7, 0]            ADDI 14, 7, 0
+  84  [0, 17, 0, 0]            ADDI 17, 0, 0
+  85  [0, 16, 0, 0]            ADDI 16, 0, 0
+  86  [0, 8, 0, 0]             ADDI 8, 0, 0
+  87  [0, 12, 0, 0]            ADDI 12, 0, 0
+  88  [0, 15, 0, 64]           ADDI 15, 0, 64
+  89  [16, 18, 17, 1]          SLLI 18, 17, 1
+  90  [2, 19, 13, 31]          SRLI 19, 13, 31
+  91  [2, 17, 17, 31]          SRLI 17, 17, 31
+  92  [16, 16, 16, 1]          SLLI 16, 16, 1
+  93  [10, 16, 16, 17]         OR 16, 16, 17
+  94  [10, 17, 18, 19]         OR 17, 18, 19
+  95  [11, 9, 16, 14]          XOR 9, 16, 14
+  96  [3, 9, 0, 99]            BR 9, 0, 99
+  97  [17, 18, 16, 14]         SLTU 18, 16, 14
+  98  [4, 0, 100]              LINK 0, 100
+  99  [17, 18, 17, 6]          SLTU 18, 17, 6
+ 100  [2, 19, 4, 31]           SRLI 19, 4, 31
+ 101  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 102  [10, 13, 13, 19]         OR 13, 13, 19
+ 103  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 104  [2, 19, 8, 31]           SRLI 19, 8, 31
+ 105  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 106  [10, 12, 12, 19]         OR 12, 12, 19
+ 107  [16, 8, 8, 1]            SLLI 8, 8, 1
+ 108  [12, 18, 18, 1]          XORI 18, 18, 1
+ 109  [10, 8, 8, 18]           OR 8, 8, 18
+ 110  [8, 18, 0, 18]           SUB 18, 0, 18
+ 111  [9, 19, 18, 14]          AND 19, 18, 14
+ 112  [9, 18, 18, 6]           AND 18, 18, 6
+ 113  [17, 20, 17, 18]         SLTU 20, 17, 18
+ 114  [8, 16, 16, 19]          SUB 16, 16, 19
+ 115  [8, 16, 16, 20]          SUB 16, 16, 20
+ 116  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 117  [8, 17, 17, 18]          SUB 17, 17, 18
+ 118  [3, 15, 1, 89]           BR 15, 1, 89
+ 119  [11, 5, 7, 5]            XOR 5, 7, 5
+ 120  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 121  [3, 9, 0, 126]           BR 9, 0, 126
+ 122  [19, 4, 8, 0]            SNEZ 4, 8, 0
+ 123  [8, 12, 0, 12]           SUB 12, 0, 12
+ 124  [8, 12, 12, 4]           SUB 12, 12, 4
+ 125  [8, 8, 0, 8]             SUB 8, 0, 8
+ 126  [0, 4, 8, 0]             ADDI 4, 8, 0
+ 127  [0, 5, 12, 0]            ADDI 5, 12, 0
+ 128  [5, 1]                   JREG 1
+ 129  [3, 4, 0, 155]           BR 4, 0, 155
+ 130  [0, 5, 0, 260046848]     ADDI 5, 0, 260046848
+ 131  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 132  [3, 9, 1, 138]           BR 9, 1, 138
+ 133  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 134  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 135  [20, 5, 5, 6]            ADD 5, 5, 6
+ 136  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 137  [3, 9, 0, 134]           BR 9, 0, 134
+ 138  [1, 6, 4, 31]            ANDI 6, 4, 31
+ 139  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 140  [16, 7, 4, 24]           SLLI 7, 4, 24
+ 141  [2, 7, 7, 29]            SRLI 7, 7, 29
+ 142  [10, 7, 7, 6]            OR 7, 7, 6
+ 143  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 144  [0, 8, 0, 4]             ADDI 8, 0, 4
+ 145  [2, 4, 4, 8]             SRLI 4, 4, 8
+ 146  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 147  [3, 9, 1, 151]           BR 9, 1, 151
+ 148  [0, 7, 7, -4]            ADDI 7, 7, -4
+ 149  [18, 6, 7, 0]            SEQZ 6, 7, 0
+ 150  [9, 6, 4, 6]             AND 6, 4, 6
+ 151  [20, 4, 5, 4]            ADD 4, 5, 4
+ 152  [0, 5, 0, 1056964608]    ADDI 5, 0, 1056964608
+ 153  [20, 5, 6, 5]            ADD 5, 6, 5
+ 154  [20, 4, 4, 5]            ADD 4, 4, 5
+ 155  [5, 1]                   JREG 1
+ 156  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 157  [0, 12, 0, 2147483648]   ADDI 12, 0, 2147483648
+ 158  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 159  [9, 7, 4, 13]            AND 7, 4, 13
+ 160  [0, 14, 0, 2139095040]   ADDI 14, 0, 2139095040
+ 161  [0, 4, 0, 2143289344]    ADDI 4, 0, 2143289344
+ 162  [17, 9, 14, 7]           SLTU 9, 14, 7
+ 163  [3, 9, 1, 175]           BR 9, 1, 175
+ 164  [9, 8, 5, 13]            AND 8, 5, 13
+ 165  [17, 9, 14, 8]           SLTU 9, 14, 8
+ 166  [3, 9, 1, 175]           BR 9, 1, 175
+ 167  [10, 14, 5, 6]           OR 14, 5, 6
+ 168  [9, 13, 14, 13]          AND 13, 14, 13
+ 169  [3, 13, 0, 175]          BR 13, 0, 175
+ 170  [0, 13, 0, 2139095040]   ADDI 13, 0, 2139095040
+ 171  [11, 9, 7, 13]           XOR 9, 7, 13
+ 172  [3, 9, 1, 176]           BR 9, 1, 176
+ 173  [11, 9, 8, 13]           XOR 9, 8, 13
+ 174  [3, 9, 1, 176]           BR 9, 1, 176
+ 175  [5, 1]                   JREG 1
+ 176  [11, 4, 5, 6]            XOR 4, 5, 6
+ 177  [9, 4, 4, 12]            AND 4, 4, 12
+ 178  [11, 9, 7, 13]           XOR 9, 7, 13
+ 179  [3, 9, 0, 237]           BR 9, 0, 237
+ 180  [3, 8, 0, 237]           BR 8, 0, 237
+ 181  [3, 7, 0, 175]           BR 7, 0, 175
+ 182  [0, 12, 0, 2139095040]   ADDI 12, 0, 2139095040
+ 183  [11, 9, 8, 12]           XOR 9, 8, 12
+ 184  [3, 9, 0, 175]           BR 9, 0, 175
+ 185  [0, 12, 0, 8388608]      ADDI 12, 0, 8388608
+ 186  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 187  [2, 7, 7, 23]            SRLI 7, 7, 23
+ 188  [9, 6, 6, 13]            AND 6, 6, 13
+ 189  [3, 7, 0, 192]           BR 7, 0, 192
+ 190  [10, 12, 6, 12]          OR 12, 6, 12
+ 191  [4, 0, 199]              LINK 0, 199
+ 192  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 193  [16, 12, 6, 1]           SLLI 12, 6, 1
+ 194  [16, 14, 6, 9]           SLLI 14, 6, 9
+ 195  [0, 7, 7, -1]            ADDI 7, 7, -1
+ 196  [0, 6, 12, 0]            ADDI 6, 12, 0
+ 197  [2, 9, 14, 31]           SRLI 9, 14, 31
+ 198  [3, 9, 0, 193]           BR 9, 0, 193
+ 199  [2, 6, 8, 23]            SRLI 6, 8, 23
+ 200  [9, 8, 5, 13]            AND 8, 5, 13
+ 201  [3, 6, 0, 205]           BR 6, 0, 205
+ 202  [0, 5, 0, 8388608]       ADDI 5, 0, 8388608
+ 203  [10, 5, 8, 5]            OR 5, 8, 5
+ 204  [4, 0, 212]              LINK 0, 212
+ 205  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 206  [16, 5, 8, 1]            SLLI 5, 8, 1
+ 207  [16, 13, 8, 9]           SLLI 13, 8, 9
+ 208  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 209  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 210  [2, 9, 13, 31]           SRLI 9, 13, 31
+ 211  [3, 9, 0, 206]           BR 9, 0, 206
+ 212  [0, 13, 0, 0]            ADDI 13, 0, 0
+ 213  [17, 8, 12, 5]           SLTU 8, 12, 5
+ 214  [14, 12, 12, 8]          SLL 12, 12, 8
+ 215  [12, 8, 8, 127]          XORI 8, 8, 127
+ 216  [0, 14, 0, 27]           ADDI 14, 0, 27
+ 217  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 218  [17, 15, 12, 5]          SLTU 15, 12, 5
+ 219  [12, 16, 15, 1]          XORI 16, 15, 1
+ 220  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 221  [9, 15, 15, 5]           AND 15, 15, 5
+ 222  [8, 12, 12, 15]          SUB 12, 12, 15
+ 223  [10, 13, 13, 16]         OR 13, 13, 16
+ 224  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 225  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 226  [3, 14, 1, 217]          BR 14, 1, 217
+ 227  [8, 6, 7, 6]             SUB 6, 7, 6
+ 228  [20, 6, 6, 8]            ADD 6, 6, 8
+ 229  [19, 5, 12, 0]           SNEZ 5, 12, 0
+ 230  [10, 5, 13, 5]           OR 5, 13, 5
+ 231  [3, 6, 0, 240]           BR 6, 0, 240
+ 232  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 233  [3, 9, 1, 240]           BR 9, 1, 240
+ 234  [0, 7, 0, 255]           ADDI 7, 0, 255
+ 235  [17, 9, 6, 7]            SLTU 9, 6, 7
+ 236  [3, 9, 1, 275]           BR 9, 1, 275
+ 237  [0, 5, 0, 2139095040]    ADDI 5, 0, 2139095040
+ 238  [10, 4, 4, 5]            OR 4, 4, 5
+ 239  [5, 1]                   JREG 1
+ 240  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 241  [8, 7, 7, 6]             SUB 7, 7, 6
+ 242  [0, 8, 0, 64]            ADDI 8, 0, 64
+ 243  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 244  [3, 9, 1, 247]           BR 9, 1, 247
+ 245  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 246  [4, 0, 274]              LINK 0, 274
+ 247  [15, 8, 5, 7]            SRL 8, 5, 7
+ 248  [0, 7, 7, -32]           ADDI 7, 7, -32
+ 249  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 250  [8, 9, 0, 9]             SUB 9, 0, 9
+ 251  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 252  [2, 7, 7, 31]            SRLI 7, 7, 31
+ 253  [10, 7, 7, 9]            OR 7, 7, 9
+ 254  [9, 7, 7, 8]             AND 7, 7, 8
+ 255  [0, 8, 6, 31]            ADDI 8, 6, 31
+ 256  [0, 12, 6, 63]           ADDI 12, 6, 63
+ 257  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 258  [3, 9, 1, 261]           BR 9, 1, 261
+ 259  [14, 6, 5, 8]            SLL 6, 5, 8
+ 260  [4, 0, 264]              LINK 0, 264
+ 261  [8, 6, 0, 6]             SUB 6, 0, 6
+ 262  [2, 13, 5, 1]            SRLI 13, 5, 1
+ 263  [15, 6, 13, 6]           SRL 6, 13, 6
+ 264  [14, 5, 5, 12]           SLL 5, 5, 12
+ 265  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 266  [8, 9, 0, 9]             SUB 9, 0, 9
+ 267  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 268  [2, 8, 8, 31]            SRLI 8, 8, 31
+ 269  [10, 8, 8, 9]            OR 8, 8, 9
+ 270  [9, 5, 8, 5]             AND 5, 8, 5
+ 271  [10, 5, 5, 6]            OR 5, 5, 6
+ 272  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 273  [10, 5, 7, 5]            OR 5, 7, 5
+ 274  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 275  [16, 6, 6, 23]           SLLI 6, 6, 23
+ 276  [1, 7, 5, 7]             ANDI 7, 5, 7
+ 277  [0, 9, 0, 5]             ADDI 9, 0, 5
+ 278  [17, 7, 7, 9]            SLTU 7, 7, 9
+ 279  [12, 7, 7, 1]            XORI 7, 7, 1
+ 280  [1, 8, 5, 15]            ANDI 8, 5, 15
+ 281  [0, 8, 8, -12]           ADDI 8, 8, -12
+ 282  [18, 8, 8, 0]            SEQZ 8, 8, 0
+ 283  [10, 7, 7, 8]            OR 7, 7, 8
+ 284  [2, 5, 5, 3]             SRLI 5, 5, 3
+ 285  [20, 5, 5, 6]            ADD 5, 5, 6
+ 286  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 287  [20, 5, 5, 6]            ADD 5, 5, 6
+ 288  [20, 5, 5, 7]            ADD 5, 5, 7
+ 289  [10, 4, 5, 4]            OR 4, 5, 4
+ 290  [5, 1]                   JREG 1
+ 291  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 292  [0, 8, 0, 8388608]       ADDI 8, 0, 8388608
+ 293  [0, 8, 8, -2]            ADDI 8, 8, -2
+ 294  [0, 5, 0, 2147483648]    ADDI 5, 0, 2147483648
+ 295  [9, 5, 4, 5]             AND 5, 4, 5
+ 296  [16, 12, 4, 1]           SLLI 12, 4, 1
+ 297  [2, 4, 12, 24]           SRLI 4, 12, 24
+ 298  [0, 7, 8, 1]             ADDI 7, 8, 1
+ 299  [0, 13, 0, 255]          ADDI 13, 0, 255
+ 300  [9, 7, 6, 7]             AND 7, 6, 7
+ 301  [11, 9, 4, 13]           XOR 9, 4, 13
+ 302  [3, 9, 1, 312]           BR 9, 1, 312
+ 303  [16, 4, 6, 29]           SLLI 4, 6, 29
+ 304  [2, 6, 6, 3]             SRLI 6, 6, 3
+ 305  [19, 7, 7, 0]            SNEZ 7, 7, 0
+ 306  [16, 7, 7, 19]           SLLI 7, 7, 19
+ 307  [10, 5, 6, 5]            OR 5, 6, 5
+ 308  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 309  [10, 5, 5, 6]            OR 5, 5, 6
+ 310  [10, 5, 5, 7]            OR 5, 5, 7
+ 311  [5, 1]                   JREG 1
+ 312  [3, 12, 0, 328]          BR 12, 0, 328
+ 313  [3, 4, 1, 321]           BR 4, 1, 321
+ 314  [0, 4, 0, 1]             ADDI 4, 0, 1
+ 315  [16, 6, 7, 9]            SLLI 6, 7, 9
+ 316  [16, 7, 7, 1]            SLLI 7, 7, 1
+ 317  [0, 4, 4, -1]            ADDI 4, 4, -1
+ 318  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 319  [3, 9, 0, 315]           BR 9, 0, 315
+ 320  [9, 7, 7, 8]             AND 7, 7, 8
+ 321  [0, 4, 4, 896]           ADDI 4, 4, 896
+ 322  [16, 6, 4, 20]           SLLI 6, 4, 20
+ 323  [16, 4, 7, 29]           SLLI 4, 7, 29
+ 324  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 325  [10, 6, 6, 7]            OR 6, 6, 7
+ 326  [10, 5, 6, 5]            OR 5, 6, 5
+ 327  [5, 1]                   JREG 1
+ 328  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 329  [5, 1]                   JREG 1
+ 330  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 331  [0, 14, 0, 2147483648]   ADDI 14, 0, 2147483648
+ 332  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 333  [9, 5, 5, 14]            AND 5, 5, 14
+ 334  [9, 13, 7, 14]           AND 13, 7, 14
+ 335  [0, 12, 4, 0]            ADDI 12, 4, 0
+ 336  [11, 9, 5, 13]           XOR 9, 5, 13
+ 337  [3, 9, 0, 340]           BR 9, 0, 340
+ 338  [17, 13, 5, 13]          SLTU 13, 5, 13
+ 339  [4, 0, 341]              LINK 0, 341
+ 340  [17, 13, 12, 6]          SLTU 13, 12, 6
+ 341  [0, 16, 12, 0]           ADDI 16, 12, 0
+ 342  [0, 15, 8, 0]            ADDI 15, 8, 0
+ 343  [0, 4, 6, 0]             ADDI 4, 6, 0
+ 344  [0, 5, 7, 0]             ADDI 5, 7, 0
+ 345  [3, 13, 1, 350]          BR 13, 1, 350
+ 346  [0, 16, 6, 0]            ADDI 16, 6, 0
+ 347  [0, 15, 7, 0]            ADDI 15, 7, 0
+ 348  [0, 4, 12, 0]            ADDI 4, 12, 0
+ 349  [0, 5, 8, 0]             ADDI 5, 8, 0
+ 350  [9, 18, 5, 14]           AND 18, 5, 14
+ 351  [2, 13, 18, 20]          SRLI 13, 18, 20
+ 352  [0, 19, 0, 2047]         ADDI 19, 0, 2047
+ 353  [9, 17, 15, 14]          AND 17, 15, 14
+ 354  [17, 9, 13, 19]          SLTU 9, 13, 19
+ 355  [3, 9, 1, 374]           BR 9, 1, 374
+ 356  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 357  [11, 12, 18, 6]          XOR 12, 18, 6
+ 358  [10, 12, 4, 12]          OR 12, 4, 12
+ 359  [3, 12, 1, 411]          BR 12, 1, 411
+ 360  [11, 6, 17, 6]           XOR 6, 17, 6
+ 361  [10, 6, 16, 6]           OR 6, 16, 6
+ 362  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 363  [11, 7, 7, 8]            XOR 7, 7, 8
+ 364  [12, 10, 7, 2147483648]  XORI 10, 7, 2147483648
+ 365  [0, 9, 0, 2147483648]    ADDI 9, 0, 2147483648
+ 366  [17, 7, 10, 9]           SLTU 7, 10, 9
+ 367  [12, 7, 7, 1]            XORI 7, 7, 1
+ 368  [10, 6, 7, 6]            OR 6, 7, 6
+ 369  [3, 6, 1, 371]           BR 6, 1, 371
+ 370  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 371  [8, 6, 0, 6]             SUB 6, 0, 6
+ 372  [9, 4, 6, 4]             AND 4, 6, 4
+ 373  [5, 1]                   JREG 1
+ 374  [10, 19, 16, 17]         OR 19, 16, 17
+ 375  [3, 19, 0, 414]          BR 19, 0, 414
+ 376  [0, 6, 0, -1]            ADDI 6, 0, -1
+ 377  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 378  [18, 12, 6, 0]           SEQZ 12, 6, 0
+ 379  [20, 12, 12, 14]         ADD 12, 12, 14
+ 380  [19, 14, 13, 0]          SNEZ 14, 13, 0
+ 381  [2, 20, 17, 20]          SRLI 20, 17, 20
+ 382  [19, 6, 20, 0]           SNEZ 6, 20, 0
+ 383  [0, 17, 0, 1048576]      ADDI 17, 0, 1048576
+ 384  [0, 17, 17, -1]          ADDI 17, 17, -1
+ 385  [9, 18, 5, 17]           AND 18, 5, 17
+ 386  [9, 15, 15, 17]          AND 15, 15, 17
+ 387  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 388  [10, 19, 6, 15]          OR 19, 6, 15
+ 389  [18, 6, 13, 0]           SEQZ 6, 13, 0
+ 390  [20, 6, 13, 6]           ADD 6, 13, 6
+ 391  [18, 15, 20, 0]          SEQZ 15, 20, 0
+ 392  [20, 20, 20, 15]         ADD 20, 20, 15
+ 393  [16, 18, 18, 3]          SLLI 18, 18, 3
+ 394  [16, 14, 14, 23]         SLLI 14, 14, 23
+ 395  [10, 14, 14, 18]         OR 14, 14, 18
+ 396  [2, 15, 4, 29]           SRLI 15, 4, 29
+ 397  [16, 17, 19, 3]          SLLI 17, 19, 3
+ 398  [2, 18, 16, 29]          SRLI 18, 16, 29
+ 399  [10, 18, 17, 18]         OR 18, 17, 18
+ 400  [16, 17, 16, 3]          SLLI 17, 16, 3
+ 401  [11, 9, 6, 20]           XOR 9, 6, 20
+ 402  [3, 9, 0, 470]           BR 9, 0, 470
+ 403  [8, 20, 6, 20]           SUB 20, 6, 20
+ 404  [0, 21, 0, 64]           ADDI 21, 0, 64
+ 405  [17, 9, 20, 21]          SLTU 9, 20, 21
+ 406  [3, 9, 1, 419]           BR 9, 1, 419
+ 407  [0, 18, 0, 0]            ADDI 18, 0, 0
+ 408  [10, 16, 16, 19]         OR 16, 16, 19
+ 409  [19, 17, 16, 0]          SNEZ 17, 16, 0
+ 410  [4, 0, 470]              LINK 0, 470
+ 411  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 412  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 413  [5, 1]                   JREG 1
+ 414  [10, 13, 4, 18]          OR 13, 4, 18
+ 415  [3, 13, 1, 539]          BR 13, 1, 539
+ 416  [9, 4, 6, 12]            AND 4, 6, 12
+ 417  [9, 5, 7, 8]             AND 5, 7, 8
+ 418  [5, 1]                   JREG 1
+ 419  [0, 2, 2, -16]           ADDI 2, 2, -16
+ 420  [7, 3, 2, 12]            SW 3, 2, 12
+ 421  [7, 22, 2, 8]            SW 22, 2, 8
+ 422  [7, 23, 2, 4]            SW 23, 2, 4
+ 423  [7, 24, 2, 0]            SW 24, 2, 0
+ 424  [0, 21, 20, -32]         ADDI 21, 20, -32
+ 425  [15, 16, 18, 20]         SRL 16, 18, 20
+ 426  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 427  [3, 9, 1, 430]           BR 9, 1, 430
+ 428  [0, 19, 16, 0]           ADDI 19, 16, 0
+ 429  [4, 0, 435]              LINK 0, 435
+ 430  [15, 19, 17, 20]         SRL 19, 17, 20
+ 431  [12, 3, 20, -1]          XORI 3, 20, -1
+ 432  [16, 22, 18, 1]          SLLI 22, 18, 1
+ 433  [14, 3, 22, 3]           SLL 3, 22, 3
+ 434  [10, 19, 19, 3]          OR 19, 19, 3
+ 435  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 436  [8, 9, 0, 9]             SUB 9, 0, 9
+ 437  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 438  [2, 21, 21, 31]          SRLI 21, 21, 31
+ 439  [10, 21, 21, 9]          OR 21, 21, 9
+ 440  [8, 23, 0, 20]           SUB 23, 0, 20
+ 441  [0, 3, 0, 32]            ADDI 3, 0, 32
+ 442  [8, 3, 3, 20]            SUB 3, 3, 20
+ 443  [14, 22, 17, 23]         SLL 22, 17, 23
+ 444  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 445  [3, 9, 1, 448]           BR 9, 1, 448
+ 446  [0, 17, 22, 0]           ADDI 17, 22, 0
+ 447  [4, 0, 455]              LINK 0, 455
+ 448  [0, 24, 0, 64]           ADDI 24, 0, 64
+ 449  [8, 20, 24, 20]          SUB 20, 24, 20
+ 450  [14, 18, 18, 23]         SLL 18, 18, 23
+ 451  [12, 20, 20, -1]         XORI 20, 20, -1
+ 452  [2, 17, 17, 1]           SRLI 17, 17, 1
+ 453  [15, 17, 17, 20]         SRL 17, 17, 20
+ 454  [10, 17, 18, 17]         OR 17, 18, 17
+ 455  [9, 18, 21, 16]          AND 18, 21, 16
+ 456  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 457  [8, 9, 0, 9]             SUB 9, 0, 9
+ 458  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 459  [2, 3, 3, 31]            SRLI 3, 3, 31
+ 460  [10, 3, 3, 9]            OR 3, 3, 9
+ 461  [9, 3, 3, 22]            AND 3, 3, 22
+ 462  [10, 16, 3, 17]          OR 16, 3, 17
+ 463  [19, 16, 16, 0]          SNEZ 16, 16, 0
+ 464  [10, 17, 19, 16]         OR 17, 19, 16
+ 465  [6, 3, 2, 12]            LW 3, 2, 12
+ 466  [6, 22, 2, 8]            LW 22, 2, 8
+ 467  [6, 23, 2, 4]            LW 23, 2, 4
+ 468  [6, 24, 2, 0]            LW 24, 2, 0
+ 469  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 470  [9, 5, 5, 12]            AND 5, 5, 12
+ 471  [10, 12, 14, 15]         OR 12, 14, 15
+ 472  [11, 7, 7, 8]            XOR 7, 7, 8
+ 473  [16, 4, 4, 3]            SLLI 4, 4, 3
+ 474  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 475  [3, 9, 1, 497]           BR 9, 1, 497
+ 476  [20, 4, 17, 4]           ADD 4, 17, 4
+ 477  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 478  [20, 12, 18, 12]         ADD 12, 18, 12
+ 479  [20, 7, 12, 7]           ADD 7, 12, 7
+ 480  [2, 8, 7, 24]            SRLI 8, 7, 24
+ 481  [3, 8, 0, 520]           BR 8, 0, 520
+ 482  [2, 4, 4, 1]             SRLI 4, 4, 1
+ 483  [16, 12, 7, 31]          SLLI 12, 7, 31
+ 484  [2, 8, 7, 1]             SRLI 8, 7, 1
+ 485  [1, 7, 17, 1]            ANDI 7, 17, 1
+ 486  [10, 4, 4, 7]            OR 4, 4, 7
+ 487  [10, 4, 4, 12]           OR 4, 4, 12
+ 488  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 489  [0, 12, 0, 2047]         ADDI 12, 0, 2047
+ 490  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 491  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 492  [3, 9, 1, 520]           BR 9, 1, 520
+ 493  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 494  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 495  [10, 5, 5, 6]            OR 5, 5, 6
+ 496  [5, 1]                   JREG 1
+ 497  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 498  [8, 8, 12, 18]           SUB 8, 12, 18
+ 499  [8, 7, 8, 7]             SUB 7, 8, 7
+ 500  [8, 4, 4, 17]            SUB 4, 4, 17
+ 501  [10, 8, 4, 7]            OR 8, 4, 7
+ 502  [3, 8, 0, 540]           BR 8, 0, 540
+ 503  [0, 8, 0, 2]             ADDI 8, 0, 2
+ 504  [17, 9, 13, 8]           SLTU 9, 13, 8
+ 505  [3, 9, 1, 520]           BR 9, 1, 520
+ 506  [2, 8, 7, 23]            SRLI 8, 7, 23
+ 507  [3, 8, 1, 520]           BR 8, 1, 520
+ 508  [0, 12, 0, 2]            ADDI 12, 0, 2
+ 509  [2, 8, 4, 31]            SRLI 8, 4, 31
+ 510  [16, 13, 7, 1]           SLLI 13, 7, 1
+ 511  [10, 8, 13, 8]           OR 8, 13, 8
+ 512  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 513  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 514  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 515  [3, 9, 1, 489]           BR 9, 1, 489
+ 516  [2, 13, 7, 22]           SRLI 13, 7, 22
+ 517  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 518  [3, 13, 0, 509]          BR 13, 0, 509
+ 519  [4, 0, 489]              LINK 0, 489
+ 520  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 521  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 522  [1, 12, 4, 7]            ANDI 12, 4, 7
+ 523  [0, 8, 0, 1]             ADDI 8, 0, 1
+ 524  [0, 13, 0, 4]            ADDI 13, 0, 4
+ 525  [2, 4, 4, 3]             SRLI 4, 4, 3
+ 526  [17, 9, 13, 12]          SLTU 9, 13, 12
+ 527  [3, 9, 1, 531]           BR 9, 1, 531
+ 528  [0, 12, 12, -4]          ADDI 12, 12, -4
+ 529  [18, 8, 12, 0]           SEQZ 8, 12, 0
+ 530  [9, 8, 4, 8]             AND 8, 4, 8
+ 531  [16, 12, 7, 29]          SLLI 12, 7, 29
+ 532  [10, 12, 4, 12]          OR 12, 4, 12
+ 533  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 534  [20, 6, 6, 7]            ADD 6, 6, 7
+ 535  [20, 4, 12, 8]           ADD 4, 12, 8
+ 536  [17, 7, 4, 12]           SLTU 7, 4, 12
+ 537  [20, 6, 6, 7]            ADD 6, 6, 7
+ 538  [10, 5, 6, 5]            OR 5, 6, 5
+ 539  [5, 1]                   JREG 1
+ 540  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 541  [0, 5, 0, 0]             ADDI 5, 0, 0
+ 542  [5, 1]                   JREG 1
+ 543  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 544  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 545  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 546  [3, 9, 1, 571]           BR 9, 1, 571
+ 547  [16, 7, 5, 1]            SLLI 7, 5, 1
+ 548  [2, 7, 7, 21]            SRLI 7, 7, 21
+ 549  [0, 8, 0, 1023]          ADDI 8, 0, 1023
+ 550  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 551  [3, 9, 1, 571]           BR 9, 1, 571
+ 552  [0, 8, 0, 1054]          ADDI 8, 0, 1054
+ 553  [0, 4, 0, -1]            ADDI 4, 0, -1
+ 554  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 555  [3, 9, 1, 571]           BR 9, 1, 571
+ 556  [0, 4, 0, 1048576]       ADDI 4, 0, 1048576
+ 557  [0, 8, 4, -1]            ADDI 8, 4, -1
+ 558  [9, 5, 5, 8]             AND 5, 5, 8
+ 559  [19, 4, 6, 0]            SNEZ 4, 6, 0
+ 560  [20, 5, 5, 4]            ADD 5, 5, 4
+ 561  [0, 4, 6, -1]            ADDI 4, 6, -1
+ 562  [0, 4, 4, 1]             ADDI 4, 4, 1
+ 563  [18, 6, 4, 0]            SEQZ 6, 4, 0
+ 564  [20, 8, 6, 8]            ADD 8, 6, 8
+ 565  [0, 6, 0, 1043]          ADDI 6, 0, 1043
+ 566  [8, 6, 6, 7]             SUB 6, 6, 7
+ 567  [20, 5, 5, 8]            ADD 5, 5, 8
+ 568  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 569  [3, 9, 1, 572]           BR 9, 1, 572
+ 570  [15, 4, 5, 6]            SRL 4, 5, 6
+ 571  [5, 1]                   JREG 1
+ 572  [0, 6, 0, 1075]          ADDI 6, 0, 1075
+ 573  [8, 6, 6, 7]             SUB 6, 6, 7
+ 574  [12, 7, 6, -1]           XORI 7, 6, -1
+ 575  [16, 5, 5, 1]            SLLI 5, 5, 1
+ 576  [14, 5, 5, 7]            SLL 5, 5, 7
+ 577  [15, 4, 4, 6]            SRL 4, 4, 6
+ 578  [10, 4, 4, 5]            OR 4, 4, 5
+ 579  [5, 1]                   JREG 1
+```
+
+<a id="listing-38"></a>
+### Compiled listing 38
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 24]               LINK 0, 24
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [7, 14, 13, 0]           SW 14, 13, 0
+  22  [11, 9, 7, 6]            XOR 9, 7, 6
+  23  [3, 9, 0, 38]            BR 9, 0, 38
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [6, 14, 13, 0]           LW 14, 13, 0
+  28  [0, 15, 0, 0]            ADDI 15, 0, 0
+  29  [0, 16, 15, 0]           ADDI 16, 15, 0
+  30  [20, 14, 14, 4]          ADD 14, 14, 4
+  31  [16, 15, 4, 1]           SLLI 15, 4, 1
+  32  [11, 4, 15, 4]           XOR 4, 15, 4
+  33  [3, 5, 1, 20]            BR 5, 1, 20
+  34  [0, 15, 16, 1]           ADDI 15, 16, 1
+  35  [17, 9, 16, 12]          SLTU 9, 16, 12
+  36  [3, 9, 1, 29]            BR 9, 1, 29
+  37  [4, 0, 20]               LINK 0, 20
+  38  [0, 4, 0, 0]             ADDI 4, 0, 0
+  39  [16, 6, 6, 2]            SLLI 6, 6, 2
+  40  [0, 5, 2, 0]             ADDI 5, 2, 0
+  41  [20, 6, 5, 6]            ADD 6, 5, 6
+  42  [0, 7, 0, 1]             ADDI 7, 0, 1
+  43  [6, 8, 5, 0]             LW 8, 5, 0
+  44  [21, 8, 8, 7]            MUL 8, 8, 7
+  45  [20, 4, 8, 4]            ADD 4, 8, 4
+  46  [0, 5, 5, 4]             ADDI 5, 5, 4
+  47  [0, 7, 7, 1]             ADDI 7, 7, 1
+  48  [11, 9, 5, 6]            XOR 9, 5, 6
+  49  [3, 9, 1, 43]            BR 9, 1, 43
+  50  [0, 2, 2, 400]           ADDI 2, 2, 400
+  51  [5, 1]                   JREG 1
+```
+
+<a id="listing-39"></a>
+### Compiled listing 39
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [7, 6, 2, 4]             SW 6, 2, 4
+  16  [0, 6, 4, 2]             ADDI 6, 4, 2
+  17  [7, 6, 2, 8]             SW 6, 2, 8
+  18  [0, 6, 4, 3]             ADDI 6, 4, 3
+  19  [7, 6, 2, 12]            SW 6, 2, 12
+  20  [0, 6, 4, 4]             ADDI 6, 4, 4
+  21  [7, 6, 2, 16]            SW 6, 2, 16
+  22  [0, 6, 4, 5]             ADDI 6, 4, 5
+  23  [7, 6, 2, 20]            SW 6, 2, 20
+  24  [0, 6, 4, 6]             ADDI 6, 4, 6
+  25  [7, 6, 2, 24]            SW 6, 2, 24
+  26  [0, 6, 4, 7]             ADDI 6, 4, 7
+  27  [7, 6, 2, 28]            SW 6, 2, 28
+  28  [6, 16, 2, 0]            LW 16, 2, 0
+  29  [6, 15, 2, 4]            LW 15, 2, 4
+  30  [6, 14, 2, 8]            LW 14, 2, 8
+  31  [6, 13, 2, 12]           LW 13, 2, 12
+  32  [6, 12, 2, 16]           LW 12, 2, 16
+  33  [6, 8, 2, 20]            LW 8, 2, 20
+  34  [6, 7, 2, 24]            LW 7, 2, 24
+  35  [6, 6, 2, 28]            LW 6, 2, 28
+  36  [3, 5, 0, 49]            BR 5, 0, 49
+  37  [20, 16, 16, 4]          ADD 16, 16, 4
+  38  [20, 15, 15, 4]          ADD 15, 15, 4
+  39  [20, 14, 14, 4]          ADD 14, 14, 4
+  40  [20, 13, 13, 4]          ADD 13, 13, 4
+  41  [20, 12, 12, 4]          ADD 12, 12, 4
+  42  [20, 8, 8, 4]            ADD 8, 8, 4
+  43  [20, 7, 7, 4]            ADD 7, 7, 4
+  44  [20, 6, 6, 4]            ADD 6, 6, 4
+  45  [16, 17, 4, 1]           SLLI 17, 4, 1
+  46  [0, 5, 5, -1]            ADDI 5, 5, -1
+  47  [11, 4, 17, 4]           XOR 4, 17, 4
+  48  [3, 5, 1, 37]            BR 5, 1, 37
+  49  [0, 4, 0, 0]             ADDI 4, 0, 0
+  50  [7, 16, 2, 0]            SW 16, 2, 0
+  51  [7, 15, 2, 4]            SW 15, 2, 4
+  52  [7, 14, 2, 8]            SW 14, 2, 8
+  53  [7, 13, 2, 12]           SW 13, 2, 12
+  54  [7, 12, 2, 16]           SW 12, 2, 16
+  55  [7, 8, 2, 20]            SW 8, 2, 20
+  56  [7, 7, 2, 24]            SW 7, 2, 24
+  57  [7, 6, 2, 28]            SW 6, 2, 28
+  58  [0, 5, 0, 1]             ADDI 5, 0, 1
+  59  [0, 6, 2, 0]             ADDI 6, 2, 0
+  60  [0, 7, 0, 9]             ADDI 7, 0, 9
+  61  [6, 8, 6, 0]             LW 8, 6, 0
+  62  [21, 8, 8, 5]            MUL 8, 8, 5
+  63  [20, 4, 8, 4]            ADD 4, 8, 4
+  64  [0, 5, 5, 1]             ADDI 5, 5, 1
+  65  [0, 6, 6, 4]             ADDI 6, 6, 4
+  66  [11, 9, 5, 7]            XOR 9, 5, 7
+  67  [3, 9, 1, 61]            BR 9, 1, 61
+  68  [0, 2, 2, 32]            ADDI 2, 2, 32
+  69  [5, 1]                   JREG 1
+```
+
+<a id="listing-40"></a>
+### Compiled listing 40
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -16]           ADDI 2, 2, -16
+  13  [7, 0, 2, 12]            SW 0, 2, 12
+  14  [3, 5, 0, 20]            BR 5, 0, 20
+  15  [0, 5, 5, -1]            ADDI 5, 5, -1
+  16  [25, 4, 2, 12]           ADDM 4, 2, 12
+  17  [16, 6, 4, 1]            SLLI 6, 4, 1
+  18  [11, 4, 6, 4]            XOR 4, 6, 4
+  19  [3, 5, 1, 15]            BR 5, 1, 15
+  20  [6, 4, 2, 12]            LW 4, 2, 12
+  21  [0, 2, 2, 16]            ADDI 2, 2, 16
+  22  [5, 1]                   JREG 1
+```
+
+<a id="listing-41"></a>
+### Compiled listing 41
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 23]               LINK 0, 23
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [11, 9, 7, 6]            XOR 9, 7, 6
+  22  [3, 9, 0, 36]            BR 9, 0, 36
+  23  [0, 14, 0, 0]            ADDI 14, 0, 0
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [25, 4, 13, 0]           ADDM 4, 13, 0
+  28  [0, 15, 14, 0]           ADDI 15, 14, 0
+  29  [16, 14, 4, 1]           SLLI 14, 4, 1
+  30  [11, 4, 14, 4]           XOR 4, 14, 4
+  31  [3, 5, 1, 20]            BR 5, 1, 20
+  32  [0, 14, 15, 1]           ADDI 14, 15, 1
+  33  [17, 9, 15, 12]          SLTU 9, 15, 12
+  34  [3, 9, 1, 27]            BR 9, 1, 27
+  35  [4, 0, 20]               LINK 0, 20
+  36  [0, 4, 0, 0]             ADDI 4, 0, 0
+  37  [16, 6, 6, 2]            SLLI 6, 6, 2
+  38  [0, 5, 2, 0]             ADDI 5, 2, 0
+  39  [20, 6, 5, 6]            ADD 6, 5, 6
+  40  [0, 7, 0, 1]             ADDI 7, 0, 1
+  41  [6, 8, 5, 0]             LW 8, 5, 0
+  42  [21, 8, 8, 7]            MUL 8, 8, 7
+  43  [20, 4, 8, 4]            ADD 4, 8, 4
+  44  [0, 5, 5, 4]             ADDI 5, 5, 4
+  45  [0, 7, 7, 1]             ADDI 7, 7, 1
+  46  [11, 9, 5, 6]            XOR 9, 5, 6
+  47  [3, 9, 1, 41]            BR 9, 1, 41
+  48  [0, 2, 2, 400]           ADDI 2, 2, 400
+  49  [5, 1]                   JREG 1
+```
+
+<a id="listing-42"></a>
+### Compiled listing 42
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [7, 6, 2, 4]             SW 6, 2, 4
+  16  [0, 6, 4, 2]             ADDI 6, 4, 2
+  17  [7, 6, 2, 8]             SW 6, 2, 8
+  18  [0, 6, 4, 3]             ADDI 6, 4, 3
+  19  [7, 6, 2, 12]            SW 6, 2, 12
+  20  [0, 6, 4, 4]             ADDI 6, 4, 4
+  21  [7, 6, 2, 16]            SW 6, 2, 16
+  22  [0, 6, 4, 5]             ADDI 6, 4, 5
+  23  [7, 6, 2, 20]            SW 6, 2, 20
+  24  [0, 6, 4, 6]             ADDI 6, 4, 6
+  25  [7, 6, 2, 24]            SW 6, 2, 24
+  26  [0, 6, 4, 7]             ADDI 6, 4, 7
+  27  [7, 6, 2, 28]            SW 6, 2, 28
+  28  [3, 5, 0, 49]            BR 5, 0, 49
+  29  [0, 6, 2, 4]             ADDI 6, 2, 4
+  30  [0, 7, 2, 8]             ADDI 7, 2, 8
+  31  [0, 8, 2, 12]            ADDI 8, 2, 12
+  32  [0, 12, 2, 16]           ADDI 12, 2, 16
+  33  [0, 13, 2, 20]           ADDI 13, 2, 20
+  34  [0, 14, 2, 24]           ADDI 14, 2, 24
+  35  [0, 15, 2, 28]           ADDI 15, 2, 28
+  36  [0, 16, 2, 0]            ADDI 16, 2, 0
+  37  [25, 4, 16, 0]           ADDM 4, 16, 0
+  38  [25, 4, 6, 0]            ADDM 4, 6, 0
+  39  [25, 4, 7, 0]            ADDM 4, 7, 0
+  40  [25, 4, 8, 0]            ADDM 4, 8, 0
+  41  [25, 4, 12, 0]           ADDM 4, 12, 0
+  42  [25, 4, 13, 0]           ADDM 4, 13, 0
+  43  [25, 4, 14, 0]           ADDM 4, 14, 0
+  44  [25, 4, 15, 0]           ADDM 4, 15, 0
+  45  [16, 17, 4, 1]           SLLI 17, 4, 1
+  46  [0, 5, 5, -1]            ADDI 5, 5, -1
+  47  [11, 4, 17, 4]           XOR 4, 17, 4
+  48  [3, 5, 1, 37]            BR 5, 1, 37
+  49  [0, 4, 0, 0]             ADDI 4, 0, 0
+  50  [0, 5, 0, 1]             ADDI 5, 0, 1
+  51  [0, 6, 2, 0]             ADDI 6, 2, 0
+  52  [0, 7, 0, 9]             ADDI 7, 0, 9
+  53  [6, 8, 6, 0]             LW 8, 6, 0
+  54  [21, 8, 8, 5]            MUL 8, 8, 5
+  55  [20, 4, 8, 4]            ADD 4, 8, 4
+  56  [0, 5, 5, 1]             ADDI 5, 5, 1
+  57  [0, 6, 6, 4]             ADDI 6, 6, 4
+  58  [11, 9, 5, 7]            XOR 9, 5, 7
+  59  [3, 9, 1, 53]            BR 9, 1, 53
+  60  [0, 2, 2, 32]            ADDI 2, 2, 32
+  61  [5, 1]                   JREG 1
+```
+
+<a id="listing-43"></a>
+### Compiled listing 43
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 23]               LINK 0, 23
+  20  [0, 7, 7, 1]             ADDI 7, 7, 1
+  21  [11, 9, 7, 6]            XOR 9, 7, 6
+  22  [3, 9, 0, 37]            BR 9, 0, 37
+  23  [16, 13, 7, 2]           SLLI 13, 7, 2
+  24  [20, 13, 8, 13]          ADD 13, 8, 13
+  25  [7, 7, 13, 0]            SW 7, 13, 0
+  26  [25, 0, 13]              MBIND 0, 13
+  27  [0, 13, 0, 0]            ADDI 13, 0, 0
+  28  [28, 0, 4]               MADD 0, 4
+  29  [0, 14, 13, 0]           ADDI 14, 13, 0
+  30  [16, 13, 4, 1]           SLLI 13, 4, 1
+  31  [11, 4, 13, 4]           XOR 4, 13, 4
+  32  [3, 5, 1, 20]            BR 5, 1, 20
+  33  [0, 13, 14, 1]           ADDI 13, 14, 1
+  34  [17, 9, 14, 12]          SLTU 9, 14, 12
+  35  [3, 9, 1, 28]            BR 9, 1, 28
+  36  [4, 0, 20]               LINK 0, 20
+  37  [0, 4, 0, 0]             ADDI 4, 0, 0
+  38  [16, 6, 6, 2]            SLLI 6, 6, 2
+  39  [0, 5, 2, 0]             ADDI 5, 2, 0
+  40  [20, 6, 5, 6]            ADD 6, 5, 6
+  41  [0, 7, 0, 1]             ADDI 7, 0, 1
+  42  [6, 8, 5, 0]             LW 8, 5, 0
+  43  [21, 8, 8, 7]            MUL 8, 8, 7
+  44  [20, 4, 8, 4]            ADD 4, 8, 4
+  45  [0, 5, 5, 4]             ADDI 5, 5, 4
+  46  [0, 7, 7, 1]             ADDI 7, 7, 1
+  47  [11, 9, 5, 6]            XOR 9, 5, 6
+  48  [3, 9, 1, 42]            BR 9, 1, 42
+  49  [0, 2, 2, 400]           ADDI 2, 2, 400
+  50  [5, 1]                   JREG 1
+```
+
+<a id="listing-44"></a>
+### Compiled listing 44
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [0, 7, 2, 4]             ADDI 7, 2, 4
+  16  [7, 6, 2, 4]             SW 6, 2, 4
+  17  [0, 6, 4, 2]             ADDI 6, 4, 2
+  18  [0, 8, 2, 8]             ADDI 8, 2, 8
+  19  [7, 6, 2, 8]             SW 6, 2, 8
+  20  [0, 6, 4, 3]             ADDI 6, 4, 3
+  21  [0, 12, 2, 12]           ADDI 12, 2, 12
+  22  [7, 6, 2, 12]            SW 6, 2, 12
+  23  [0, 6, 4, 4]             ADDI 6, 4, 4
+  24  [0, 13, 2, 16]           ADDI 13, 2, 16
+  25  [7, 6, 2, 16]            SW 6, 2, 16
+  26  [0, 6, 4, 5]             ADDI 6, 4, 5
+  27  [0, 14, 2, 20]           ADDI 14, 2, 20
+  28  [7, 6, 2, 20]            SW 6, 2, 20
+  29  [0, 6, 4, 6]             ADDI 6, 4, 6
+  30  [0, 15, 2, 24]           ADDI 15, 2, 24
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [0, 16, 2, 28]           ADDI 16, 2, 28
+  34  [7, 6, 2, 28]            SW 6, 2, 28
+  35  [0, 6, 2, 0]             ADDI 6, 2, 0
+  36  [25, 0, 6]               MBIND 0, 6
+  37  [25, 1, 7]               MBIND 1, 7
+  38  [25, 2, 8]               MBIND 2, 8
+  39  [25, 3, 12]              MBIND 3, 12
+  40  [25, 4, 13]              MBIND 4, 13
+  41  [25, 5, 14]              MBIND 5, 14
+  42  [25, 6, 15]              MBIND 6, 15
+  43  [25, 7, 16]              MBIND 7, 16
+  44  [3, 5, 0, 57]            BR 5, 0, 57
+  45  [28, 0, 4]               MADD 0, 4
+  46  [28, 1, 4]               MADD 1, 4
+  47  [28, 2, 4]               MADD 2, 4
+  48  [28, 3, 4]               MADD 3, 4
+  49  [28, 4, 4]               MADD 4, 4
+  50  [28, 5, 4]               MADD 5, 4
+  51  [28, 6, 4]               MADD 6, 4
+  52  [28, 7, 4]               MADD 7, 4
+  53  [16, 7, 4, 1]            SLLI 7, 4, 1
+  54  [0, 5, 5, -1]            ADDI 5, 5, -1
+  55  [11, 4, 7, 4]            XOR 4, 7, 4
+  56  [3, 5, 1, 45]            BR 5, 1, 45
+  57  [0, 4, 0, 0]             ADDI 4, 0, 0
+  58  [0, 5, 0, 1]             ADDI 5, 0, 1
+  59  [0, 7, 0, 9]             ADDI 7, 0, 9
+  60  [6, 8, 6, 0]             LW 8, 6, 0
+  61  [21, 8, 8, 5]            MUL 8, 8, 5
+  62  [20, 4, 8, 4]            ADD 4, 8, 4
+  63  [0, 5, 5, 1]             ADDI 5, 5, 1
+  64  [0, 6, 6, 4]             ADDI 6, 6, 4
+  65  [11, 9, 5, 7]            XOR 9, 5, 7
+  66  [3, 9, 1, 60]            BR 9, 1, 60
+  67  [0, 2, 2, 32]            ADDI 2, 2, 32
+  68  [5, 1]                   JREG 1
+```
+
+<a id="listing-45"></a>
+### Compiled listing 45
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 6, 0, 1]             ADDI 6, 0, 1
+  13  [3, 5, 0, 15]            BR 5, 0, 15
+  14  [0, 6, 0, 100]           ADDI 6, 0, 100
+  15  [0, 2, 2, -400]          ADDI 2, 2, -400
+  16  [0, 7, 0, 0]             ADDI 7, 0, 0
+  17  [0, 8, 2, 0]             ADDI 8, 2, 0
+  18  [0, 12, 0, 99]           ADDI 12, 0, 99
+  19  [4, 0, 24]               LINK 0, 24
+  20  [29, 0]                  MFLUSH 0
+  21  [0, 7, 7, 1]             ADDI 7, 7, 1
+  22  [11, 9, 7, 6]            XOR 9, 7, 6
+  23  [3, 9, 0, 38]            BR 9, 0, 38
+  24  [16, 13, 7, 2]           SLLI 13, 7, 2
+  25  [20, 13, 8, 13]          ADD 13, 8, 13
+  26  [7, 7, 13, 0]            SW 7, 13, 0
+  27  [25, 0, 13]              MBIND 0, 13
+  28  [0, 13, 0, 0]            ADDI 13, 0, 0
+  29  [28, 0, 4]               MADD 0, 4
+  30  [0, 14, 13, 0]           ADDI 14, 13, 0
+  31  [16, 13, 4, 1]           SLLI 13, 4, 1
+  32  [11, 4, 13, 4]           XOR 4, 13, 4
+  33  [3, 5, 1, 20]            BR 5, 1, 20
+  34  [0, 13, 14, 1]           ADDI 13, 14, 1
+  35  [17, 9, 14, 12]          SLTU 9, 14, 12
+  36  [3, 9, 1, 29]            BR 9, 1, 29
+  37  [4, 0, 20]               LINK 0, 20
+  38  [0, 4, 0, 0]             ADDI 4, 0, 0
+  39  [16, 6, 6, 2]            SLLI 6, 6, 2
+  40  [0, 5, 2, 0]             ADDI 5, 2, 0
+  41  [20, 6, 5, 6]            ADD 6, 5, 6
+  42  [0, 7, 0, 1]             ADDI 7, 0, 1
+  43  [6, 8, 5, 0]             LW 8, 5, 0
+  44  [21, 8, 8, 7]            MUL 8, 8, 7
+  45  [20, 4, 8, 4]            ADD 4, 8, 4
+  46  [0, 5, 5, 4]             ADDI 5, 5, 4
+  47  [0, 7, 7, 1]             ADDI 7, 7, 1
+  48  [11, 9, 5, 6]            XOR 9, 5, 6
+  49  [3, 9, 1, 43]            BR 9, 1, 43
+  50  [0, 2, 2, 400]           ADDI 2, 2, 400
+  51  [5, 1]                   JREG 1
+```
+
+<a id="listing-46"></a>
+### Compiled listing 46
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 3, 4, 0]             ADDI 3, 4, 0
+   4  [6, 4, 4, 0]             LW 4, 4, 0
+   5  [6, 5, 3, 4]             LW 5, 3, 4
+   6  [4, 1, 12]               LINK 1, 12
+   7  [7, 4, 3, 8]             SW 4, 3, 8
+   8  [6, 1, 2, 12]            LW 1, 2, 12
+   9  [6, 3, 2, 8]             LW 3, 2, 8
+  10  [0, 2, 2, 16]            ADDI 2, 2, 16
+  11  [5, 1]                   JREG 1
+  12  [0, 2, 2, -32]           ADDI 2, 2, -32
+  13  [7, 4, 2, 0]             SW 4, 2, 0
+  14  [0, 6, 4, 1]             ADDI 6, 4, 1
+  15  [0, 7, 2, 4]             ADDI 7, 2, 4
+  16  [7, 6, 2, 4]             SW 6, 2, 4
+  17  [0, 6, 4, 2]             ADDI 6, 4, 2
+  18  [0, 8, 2, 8]             ADDI 8, 2, 8
+  19  [7, 6, 2, 8]             SW 6, 2, 8
+  20  [0, 6, 4, 3]             ADDI 6, 4, 3
+  21  [0, 12, 2, 12]           ADDI 12, 2, 12
+  22  [7, 6, 2, 12]            SW 6, 2, 12
+  23  [0, 6, 4, 4]             ADDI 6, 4, 4
+  24  [0, 13, 2, 16]           ADDI 13, 2, 16
+  25  [7, 6, 2, 16]            SW 6, 2, 16
+  26  [0, 6, 4, 5]             ADDI 6, 4, 5
+  27  [0, 14, 2, 20]           ADDI 14, 2, 20
+  28  [7, 6, 2, 20]            SW 6, 2, 20
+  29  [0, 6, 4, 6]             ADDI 6, 4, 6
+  30  [0, 15, 2, 24]           ADDI 15, 2, 24
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [0, 16, 2, 28]           ADDI 16, 2, 28
+  34  [7, 6, 2, 28]            SW 6, 2, 28
+  35  [0, 6, 2, 0]             ADDI 6, 2, 0
+  36  [25, 0, 6]               MBIND 0, 6
+  37  [25, 1, 7]               MBIND 1, 7
+  38  [25, 2, 8]               MBIND 2, 8
+  39  [25, 3, 12]              MBIND 3, 12
+  40  [25, 4, 13]              MBIND 4, 13
+  41  [25, 5, 14]              MBIND 5, 14
+  42  [25, 6, 15]              MBIND 6, 15
+  43  [25, 7, 16]              MBIND 7, 16
+  44  [3, 5, 0, 57]            BR 5, 0, 57
+  45  [28, 0, 4]               MADD 0, 4
+  46  [28, 1, 4]               MADD 1, 4
+  47  [28, 2, 4]               MADD 2, 4
+  48  [28, 3, 4]               MADD 3, 4
+  49  [28, 4, 4]               MADD 4, 4
+  50  [28, 5, 4]               MADD 5, 4
+  51  [28, 6, 4]               MADD 6, 4
+  52  [28, 7, 4]               MADD 7, 4
+  53  [16, 7, 4, 1]            SLLI 7, 4, 1
+  54  [0, 5, 5, -1]            ADDI 5, 5, -1
+  55  [11, 4, 7, 4]            XOR 4, 7, 4
+  56  [3, 5, 1, 45]            BR 5, 1, 45
+  57  [29, 0]                  MFLUSH 0
+  58  [29, 1]                  MFLUSH 1
+  59  [29, 2]                  MFLUSH 2
+  60  [29, 3]                  MFLUSH 3
+  61  [29, 4]                  MFLUSH 4
+  62  [29, 5]                  MFLUSH 5
+  63  [29, 6]                  MFLUSH 6
+  64  [29, 7]                  MFLUSH 7
+  65  [0, 4, 0, 0]             ADDI 4, 0, 0
+  66  [0, 5, 0, 1]             ADDI 5, 0, 1
+  67  [0, 7, 0, 9]             ADDI 7, 0, 9
+  68  [6, 8, 6, 0]             LW 8, 6, 0
+  69  [21, 8, 8, 5]            MUL 8, 8, 5
+  70  [20, 4, 8, 4]            ADD 4, 8, 4
+  71  [0, 5, 5, 1]             ADDI 5, 5, 1
+  72  [0, 6, 6, 4]             ADDI 6, 6, 4
+  73  [11, 9, 5, 7]            XOR 9, 5, 7
+  74  [3, 9, 1, 68]            BR 9, 1, 68
+  75  [0, 2, 2, 32]            ADDI 2, 2, 32
+  76  [5, 1]                   JREG 1
+```
+
+<a id="listing-47"></a>
+### Compiled listing 47
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [3, 5, 0, 14]            BR 5, 0, 14
+   1  [0, 6, 4, 0]             ADDI 6, 4, 0
+   2  [0, 4, 0, 1]             ADDI 4, 0, 1
+   3  [4, 0, 8]                LINK 0, 8
+   4  [21, 4, 7, 4]            MUL 4, 7, 4
+   5  [2, 5, 5, 1]             SRLI 5, 5, 1
+   6  [21, 6, 6, 6]            MUL 6, 6, 6
+   7  [3, 5, 0, 13]            BR 5, 0, 13
+   8  [1, 8, 5, 1]             ANDI 8, 5, 1
+   9  [0, 7, 6, 0]             ADDI 7, 6, 0
+  10  [3, 8, 1, 4]             BR 8, 1, 4
+  11  [0, 7, 0, 1]             ADDI 7, 0, 1
+  12  [4, 0, 4]                LINK 0, 4
+  13  [5, 1]                   JREG 1
+  14  [0, 4, 0, 1]             ADDI 4, 0, 1
+  15  [5, 1]                   JREG 1
+  16  [0, 2, 2, -16]           ADDI 2, 2, -16
+  17  [7, 1, 2, 12]            SW 1, 2, 12
+  18  [7, 3, 2, 8]             SW 3, 2, 8
+  19  [0, 4, 0, 0]             ADDI 4, 0, 0
+  20  [25, 4, 4]               IN 4, 4
+  21  [0, 3, 4, 0]             ADDI 3, 4, 0
+  22  [0, 4, 0, 1]             ADDI 4, 0, 1
+  23  [25, 4, 4]               IN 4, 4
+  24  [0, 5, 4, 0]             ADDI 5, 4, 0
+  25  [0, 4, 3, 0]             ADDI 4, 3, 0
+  26  [4, 1, 0]                LINK 1, 0
+  27  [0, 5, 4, 0]             ADDI 5, 4, 0
+  28  [0, 4, 0, 2]             ADDI 4, 0, 2
+  29  [26, 5, 4]               OUT 5, 4
+  30  [6, 1, 2, 12]            LW 1, 2, 12
+  31  [6, 3, 2, 8]             LW 3, 2, 8
+  32  [0, 2, 2, 16]            ADDI 2, 2, 16
+  33  [5, 1]                   JREG 1
+```
+
+<a id="listing-48"></a>
+### Compiled listing 48
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [11, 12, 4, 5]           XOR 12, 4, 5
+  20  [19, 13, 12, 0]          SNEZ 13, 12, 0
+  21  [17, 14, 4, 5]           SLTU 14, 4, 5
+  22  [12, 15, 14, 1]          XORI 15, 14, 1
+  23  [17, 16, 5, 4]           SLTU 16, 5, 4
+  24  [12, 17, 16, 1]          XORI 17, 16, 1
+  25  [7, 4, 2, 12]            SW 4, 2, 12
+  26  [7, 5, 2, 8]             SW 5, 2, 8
+  27  [6, 8, 2, 12]            LW 8, 2, 12
+  28  [6, 6, 2, 8]             LW 6, 2, 8
+  29  [13, 7, 5, 1]            ORI 7, 5, 1
+  30  [23, 18, 4, 7]           DIVU 18, 4, 7
+  31  [21, 19, 18, 7]          MUL 19, 18, 7
+  32  [8, 19, 4, 19]           SUB 19, 4, 19
+  33  [20, 20, 5, 4]           ADD 20, 5, 4
+  34  [8, 21, 4, 5]            SUB 21, 4, 5
+  35  [21, 20, 20, 21]         MUL 20, 20, 21
+  36  [11, 18, 18, 20]         XOR 18, 18, 20
+  37  [11, 18, 18, 19]         XOR 18, 18, 19
+  38  [14, 19, 4, 5]           SLL 19, 4, 5
+  39  [15, 20, 4, 5]           SRL 20, 4, 5
+  40  [10, 19, 19, 20]         OR 19, 19, 20
+  41  [12, 20, 4, -1]          XORI 20, 4, -1
+  42  [9, 20, 20, 5]           AND 20, 20, 5
+  43  [8, 21, 0, 5]            SUB 21, 0, 5
+  44  [10, 21, 21, 4]          OR 21, 21, 4
+  45  [11, 20, 20, 21]         XOR 20, 20, 21
+  46  [20, 19, 19, 20]         ADD 19, 19, 20
+  47  [20, 18, 19, 18]         ADD 18, 19, 18
+  48  [16, 16, 16, 1]          SLLI 16, 16, 1
+  49  [10, 14, 16, 14]         OR 14, 16, 14
+  50  [16, 17, 17, 2]          SLLI 17, 17, 2
+  51  [10, 14, 14, 17]         OR 14, 14, 17
+  52  [16, 15, 15, 3]          SLLI 15, 15, 3
+  53  [10, 14, 14, 15]         OR 14, 14, 15
+  54  [11, 14, 18, 14]         XOR 14, 18, 14
+  55  [18, 12, 12, 0]          SEQZ 12, 12, 0
+  56  [16, 13, 13, 1]          SLLI 13, 13, 1
+  57  [10, 12, 13, 12]         OR 12, 13, 12
+  58  [20, 12, 14, 12]         ADD 12, 14, 12
+  59  [3, 4, 0, 62]            BR 4, 0, 62
+  60  [0, 8, 8, 1]             ADDI 8, 8, 1
+  61  [3, 8, 1, 65]            BR 8, 1, 65
+  62  [3, 5, 1, 66]            BR 5, 1, 66
+  63  [0, 6, 6, -1]            ADDI 6, 6, -1
+  64  [3, 6, 0, 66]            BR 6, 0, 66
+  65  [11, 12, 8, 12]          XOR 12, 8, 12
+  66  [1, 13, 5, 31]           ANDI 13, 5, 31
+  67  [0, 14, 5, 0]            ADDI 14, 5, 0
+  68  [3, 4, 0, 70]            BR 4, 0, 70
+  69  [0, 14, 6, 0]            ADDI 14, 6, 0
+  70  [20, 12, 12, 14]         ADD 12, 12, 14
+  71  [8, 14, 5, 4]            SUB 14, 5, 4
+  72  [20, 8, 14, 8]           ADD 8, 14, 8
+  73  [21, 8, 8, 7]            MUL 8, 8, 7
+  74  [23, 7, 8, 7]            DIVU 7, 8, 7
+  75  [13, 8, 4, 1]            ORI 8, 4, 1
+  76  [24, 7, 7, 8]            REMU 7, 7, 8
+  77  [0, 8, 0, -1]            ADDI 8, 0, -1
+  78  [15, 8, 8, 13]           SRL 8, 8, 13
+  79  [9, 4, 8, 4]             AND 4, 8, 4
+  80  [9, 4, 4, 7]             AND 4, 4, 7
+  81  [10, 4, 4, 5]            OR 4, 4, 5
+  82  [11, 4, 4, 6]            XOR 4, 4, 6
+  83  [0, 7, 4, 1]             ADDI 7, 4, 1
+  84  [11, 6, 7, 6]            XOR 6, 7, 6
+  85  [20, 6, 12, 6]           ADD 6, 12, 6
+  86  [16, 5, 5, 16]           SLLI 5, 5, 16
+  87  [2, 5, 5, 16]            SRLI 5, 5, 16
+  88  [11, 5, 6, 5]            XOR 5, 6, 5
+  89  [20, 4, 4, 5]            ADD 4, 4, 5
+  90  [0, 4, 4, 13]            ADDI 4, 4, 13
+  91  [0, 2, 2, 16]            ADDI 2, 2, 16
+  92  [5, 1]                   JREG 1
+```
+
+<a id="listing-49"></a>
+### Compiled listing 49
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 1, 2, 28]            SW 1, 2, 28
+  20  [7, 3, 2, 24]            SW 3, 2, 24
+  21  [7, 22, 2, 20]           SW 22, 2, 20
+  22  [7, 23, 2, 16]           SW 23, 2, 16
+  23  [7, 24, 2, 12]           SW 24, 2, 12
+  24  [7, 25, 2, 8]            SW 25, 2, 8
+  25  [0, 22, 5, 0]            ADDI 22, 5, 0
+  26  [0, 23, 4, 0]            ADDI 23, 4, 0
+  27  [0, 4, 0, 65536]         ADDI 4, 0, 65536
+  28  [0, 4, 4, -1]            ADDI 4, 4, -1
+  29  [9, 5, 23, 4]            AND 5, 23, 4
+  30  [0, 6, 0, 4294934528]    ADDI 6, 0, 4294934528
+  31  [20, 5, 5, 6]            ADD 5, 5, 6
+  32  [9, 4, 22, 4]            AND 4, 22, 4
+  33  [0, 24, 4, 1]            ADDI 24, 4, 1
+  34  [22, 4, 5, 24]           MULH 4, 5, 24
+  35  [21, 5, 5, 24]           MUL 5, 5, 24
+  36  [0, 3, 5, 17]            ADDI 3, 5, 17
+  37  [17, 5, 3, 5]            SLTU 5, 3, 5
+  38  [20, 5, 4, 5]            ADD 5, 4, 5
+  39  [0, 4, 3, 0]             ADDI 4, 3, 0
+  40  [0, 6, 24, 0]            ADDI 6, 24, 0
+  41  [0, 7, 0, 0]             ADDI 7, 0, 0
+  42  [4, 1, 73]               LINK 1, 73
+  43  [0, 25, 4, 0]            ADDI 25, 4, 0
+  44  [21, 24, 4, 24]          MUL 24, 4, 24
+  45  [1, 4, 23, 255]          ANDI 4, 23, 255
+  46  [4, 1, 135]              LINK 1, 135
+  47  [0, 23, 4, 0]            ADDI 23, 4, 0
+  48  [1, 4, 22, 15]           ANDI 4, 22, 15
+  49  [0, 4, 4, 1]             ADDI 4, 4, 1
+  50  [4, 1, 135]              LINK 1, 135
+  51  [0, 5, 4, 0]             ADDI 5, 4, 0
+  52  [0, 4, 23, 0]            ADDI 4, 23, 0
+  53  [4, 1, 162]              LINK 1, 162
+  54  [4, 1, 297]              LINK 1, 297
+  55  [0, 7, 0, 1073217536]    ADDI 7, 0, 1073217536
+  56  [0, 6, 0, 0]             ADDI 6, 0, 0
+  57  [4, 1, 336]              LINK 1, 336
+  58  [0, 6, 4, 0]             ADDI 6, 4, 0
+  59  [0, 7, 5, 0]             ADDI 7, 5, 0
+  60  [4, 1, 336]              LINK 1, 336
+  61  [20, 3, 3, 25]           ADD 3, 3, 25
+  62  [8, 3, 3, 24]            SUB 3, 3, 24
+  63  [4, 1, 549]              LINK 1, 549
+  64  [11, 4, 3, 4]            XOR 4, 3, 4
+  65  [6, 1, 2, 28]            LW 1, 2, 28
+  66  [6, 3, 2, 24]            LW 3, 2, 24
+  67  [6, 22, 2, 20]           LW 22, 2, 20
+  68  [6, 23, 2, 16]           LW 23, 2, 16
+  69  [6, 24, 2, 12]           LW 24, 2, 12
+  70  [6, 25, 2, 8]            LW 25, 2, 8
+  71  [0, 2, 2, 32]            ADDI 2, 2, 32
+  72  [5, 1]                   JREG 1
+  73  [2, 9, 5, 31]            SRLI 9, 5, 31
+  74  [3, 9, 1, 83]            BR 9, 1, 83
+  75  [0, 13, 5, 0]            ADDI 13, 5, 0
+  76  [2, 9, 7, 31]            SRLI 9, 7, 31
+  77  [3, 9, 0, 89]            BR 9, 0, 89
+  78  [19, 8, 6, 0]            SNEZ 8, 6, 0
+  79  [8, 6, 0, 6]             SUB 6, 0, 6
+  80  [8, 12, 0, 7]            SUB 12, 0, 7
+  81  [8, 14, 12, 8]           SUB 14, 12, 8
+  82  [4, 0, 90]               LINK 0, 90
+  83  [19, 8, 4, 0]            SNEZ 8, 4, 0
+  84  [8, 4, 0, 4]             SUB 4, 0, 4
+  85  [8, 12, 0, 5]            SUB 12, 0, 5
+  86  [8, 13, 12, 8]           SUB 13, 12, 8
+  87  [2, 9, 7, 31]            SRLI 9, 7, 31
+  88  [3, 9, 1, 78]            BR 9, 1, 78
+  89  [0, 14, 7, 0]            ADDI 14, 7, 0
+  90  [0, 17, 0, 0]            ADDI 17, 0, 0
+  91  [0, 16, 0, 0]            ADDI 16, 0, 0
+  92  [0, 8, 0, 0]             ADDI 8, 0, 0
+  93  [0, 12, 0, 0]            ADDI 12, 0, 0
+  94  [0, 15, 0, 64]           ADDI 15, 0, 64
+  95  [16, 18, 17, 1]          SLLI 18, 17, 1
+  96  [2, 19, 13, 31]          SRLI 19, 13, 31
+  97  [2, 17, 17, 31]          SRLI 17, 17, 31
+  98  [16, 16, 16, 1]          SLLI 16, 16, 1
+  99  [10, 16, 16, 17]         OR 16, 16, 17
+ 100  [10, 17, 18, 19]         OR 17, 18, 19
+ 101  [11, 9, 16, 14]          XOR 9, 16, 14
+ 102  [3, 9, 0, 105]           BR 9, 0, 105
+ 103  [17, 18, 16, 14]         SLTU 18, 16, 14
+ 104  [4, 0, 106]              LINK 0, 106
+ 105  [17, 18, 17, 6]          SLTU 18, 17, 6
+ 106  [2, 19, 4, 31]           SRLI 19, 4, 31
+ 107  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 108  [10, 13, 13, 19]         OR 13, 13, 19
+ 109  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 110  [2, 19, 8, 31]           SRLI 19, 8, 31
+ 111  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 112  [10, 12, 12, 19]         OR 12, 12, 19
+ 113  [16, 8, 8, 1]            SLLI 8, 8, 1
+ 114  [12, 18, 18, 1]          XORI 18, 18, 1
+ 115  [10, 8, 8, 18]           OR 8, 8, 18
+ 116  [8, 18, 0, 18]           SUB 18, 0, 18
+ 117  [9, 19, 18, 14]          AND 19, 18, 14
+ 118  [9, 18, 18, 6]           AND 18, 18, 6
+ 119  [17, 20, 17, 18]         SLTU 20, 17, 18
+ 120  [8, 16, 16, 19]          SUB 16, 16, 19
+ 121  [8, 16, 16, 20]          SUB 16, 16, 20
+ 122  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 123  [8, 17, 17, 18]          SUB 17, 17, 18
+ 124  [3, 15, 1, 95]           BR 15, 1, 95
+ 125  [11, 5, 7, 5]            XOR 5, 7, 5
+ 126  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 127  [3, 9, 0, 132]           BR 9, 0, 132
+ 128  [19, 4, 8, 0]            SNEZ 4, 8, 0
+ 129  [8, 12, 0, 12]           SUB 12, 0, 12
+ 130  [8, 12, 12, 4]           SUB 12, 12, 4
+ 131  [8, 8, 0, 8]             SUB 8, 0, 8
+ 132  [0, 4, 8, 0]             ADDI 4, 8, 0
+ 133  [0, 5, 12, 0]            ADDI 5, 12, 0
+ 134  [5, 1]                   JREG 1
+ 135  [3, 4, 0, 161]           BR 4, 0, 161
+ 136  [0, 5, 0, 260046848]     ADDI 5, 0, 260046848
+ 137  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 138  [3, 9, 1, 144]           BR 9, 1, 144
+ 139  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 140  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 141  [20, 5, 5, 6]            ADD 5, 5, 6
+ 142  [2, 9, 4, 31]            SRLI 9, 4, 31
+ 143  [3, 9, 0, 140]           BR 9, 0, 140
+ 144  [1, 6, 4, 31]            ANDI 6, 4, 31
+ 145  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 146  [16, 7, 4, 24]           SLLI 7, 4, 24
+ 147  [2, 7, 7, 29]            SRLI 7, 7, 29
+ 148  [10, 7, 7, 6]            OR 7, 7, 6
+ 149  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 150  [0, 8, 0, 4]             ADDI 8, 0, 4
+ 151  [2, 4, 4, 8]             SRLI 4, 4, 8
+ 152  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 153  [3, 9, 1, 157]           BR 9, 1, 157
+ 154  [0, 7, 7, -4]            ADDI 7, 7, -4
+ 155  [18, 6, 7, 0]            SEQZ 6, 7, 0
+ 156  [9, 6, 4, 6]             AND 6, 4, 6
+ 157  [20, 4, 5, 4]            ADD 4, 5, 4
+ 158  [0, 5, 0, 1056964608]    ADDI 5, 0, 1056964608
+ 159  [20, 5, 6, 5]            ADD 5, 6, 5
+ 160  [20, 4, 4, 5]            ADD 4, 4, 5
+ 161  [5, 1]                   JREG 1
+ 162  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 163  [0, 12, 0, 2147483648]   ADDI 12, 0, 2147483648
+ 164  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 165  [9, 7, 4, 13]            AND 7, 4, 13
+ 166  [0, 14, 0, 2139095040]   ADDI 14, 0, 2139095040
+ 167  [0, 4, 0, 2143289344]    ADDI 4, 0, 2143289344
+ 168  [17, 9, 14, 7]           SLTU 9, 14, 7
+ 169  [3, 9, 1, 181]           BR 9, 1, 181
+ 170  [9, 8, 5, 13]            AND 8, 5, 13
+ 171  [17, 9, 14, 8]           SLTU 9, 14, 8
+ 172  [3, 9, 1, 181]           BR 9, 1, 181
+ 173  [10, 14, 5, 6]           OR 14, 5, 6
+ 174  [9, 13, 14, 13]          AND 13, 14, 13
+ 175  [3, 13, 0, 181]          BR 13, 0, 181
+ 176  [0, 13, 0, 2139095040]   ADDI 13, 0, 2139095040
+ 177  [11, 9, 7, 13]           XOR 9, 7, 13
+ 178  [3, 9, 1, 182]           BR 9, 1, 182
+ 179  [11, 9, 8, 13]           XOR 9, 8, 13
+ 180  [3, 9, 1, 182]           BR 9, 1, 182
+ 181  [5, 1]                   JREG 1
+ 182  [11, 4, 5, 6]            XOR 4, 5, 6
+ 183  [9, 4, 4, 12]            AND 4, 4, 12
+ 184  [11, 9, 7, 13]           XOR 9, 7, 13
+ 185  [3, 9, 0, 243]           BR 9, 0, 243
+ 186  [3, 8, 0, 243]           BR 8, 0, 243
+ 187  [3, 7, 0, 181]           BR 7, 0, 181
+ 188  [0, 12, 0, 2139095040]   ADDI 12, 0, 2139095040
+ 189  [11, 9, 8, 12]           XOR 9, 8, 12
+ 190  [3, 9, 0, 181]           BR 9, 0, 181
+ 191  [0, 12, 0, 8388608]      ADDI 12, 0, 8388608
+ 192  [0, 13, 12, -1]          ADDI 13, 12, -1
+ 193  [2, 7, 7, 23]            SRLI 7, 7, 23
+ 194  [9, 6, 6, 13]            AND 6, 6, 13
+ 195  [3, 7, 0, 198]           BR 7, 0, 198
+ 196  [10, 12, 6, 12]          OR 12, 6, 12
+ 197  [4, 0, 205]              LINK 0, 205
+ 198  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 199  [16, 12, 6, 1]           SLLI 12, 6, 1
+ 200  [16, 14, 6, 9]           SLLI 14, 6, 9
+ 201  [0, 7, 7, -1]            ADDI 7, 7, -1
+ 202  [0, 6, 12, 0]            ADDI 6, 12, 0
+ 203  [2, 9, 14, 31]           SRLI 9, 14, 31
+ 204  [3, 9, 0, 199]           BR 9, 0, 199
+ 205  [2, 6, 8, 23]            SRLI 6, 8, 23
+ 206  [9, 8, 5, 13]            AND 8, 5, 13
+ 207  [3, 6, 0, 211]           BR 6, 0, 211
+ 208  [0, 5, 0, 8388608]       ADDI 5, 0, 8388608
+ 209  [10, 5, 8, 5]            OR 5, 8, 5
+ 210  [4, 0, 218]              LINK 0, 218
+ 211  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 212  [16, 5, 8, 1]            SLLI 5, 8, 1
+ 213  [16, 13, 8, 9]           SLLI 13, 8, 9
+ 214  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 215  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 216  [2, 9, 13, 31]           SRLI 9, 13, 31
+ 217  [3, 9, 0, 212]           BR 9, 0, 212
+ 218  [0, 13, 0, 0]            ADDI 13, 0, 0
+ 219  [17, 8, 12, 5]           SLTU 8, 12, 5
+ 220  [14, 12, 12, 8]          SLL 12, 12, 8
+ 221  [12, 8, 8, 127]          XORI 8, 8, 127
+ 222  [0, 14, 0, 27]           ADDI 14, 0, 27
+ 223  [16, 13, 13, 1]          SLLI 13, 13, 1
+ 224  [17, 15, 12, 5]          SLTU 15, 12, 5
+ 225  [12, 16, 15, 1]          XORI 16, 15, 1
+ 226  [0, 15, 15, -1]          ADDI 15, 15, -1
+ 227  [9, 15, 15, 5]           AND 15, 15, 5
+ 228  [8, 12, 12, 15]          SUB 12, 12, 15
+ 229  [10, 13, 13, 16]         OR 13, 13, 16
+ 230  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 231  [16, 12, 12, 1]          SLLI 12, 12, 1
+ 232  [3, 14, 1, 223]          BR 14, 1, 223
+ 233  [8, 6, 7, 6]             SUB 6, 7, 6
+ 234  [20, 6, 6, 8]            ADD 6, 6, 8
+ 235  [19, 5, 12, 0]           SNEZ 5, 12, 0
+ 236  [10, 5, 13, 5]           OR 5, 13, 5
+ 237  [3, 6, 0, 246]           BR 6, 0, 246
+ 238  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 239  [3, 9, 1, 246]           BR 9, 1, 246
+ 240  [0, 7, 0, 255]           ADDI 7, 0, 255
+ 241  [17, 9, 6, 7]            SLTU 9, 6, 7
+ 242  [3, 9, 1, 281]           BR 9, 1, 281
+ 243  [0, 5, 0, 2139095040]    ADDI 5, 0, 2139095040
+ 244  [10, 4, 4, 5]            OR 4, 4, 5
+ 245  [5, 1]                   JREG 1
+ 246  [0, 7, 0, 1]             ADDI 7, 0, 1
+ 247  [8, 7, 7, 6]             SUB 7, 7, 6
+ 248  [0, 8, 0, 64]            ADDI 8, 0, 64
+ 249  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 250  [3, 9, 1, 253]           BR 9, 1, 253
+ 251  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 252  [4, 0, 280]              LINK 0, 280
+ 253  [15, 8, 5, 7]            SRL 8, 5, 7
+ 254  [0, 7, 7, -32]           ADDI 7, 7, -32
+ 255  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 256  [8, 9, 0, 9]             SUB 9, 0, 9
+ 257  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 258  [2, 7, 7, 31]            SRLI 7, 7, 31
+ 259  [10, 7, 7, 9]            OR 7, 7, 9
+ 260  [9, 7, 7, 8]             AND 7, 7, 8
+ 261  [0, 8, 6, 31]            ADDI 8, 6, 31
+ 262  [0, 12, 6, 63]           ADDI 12, 6, 63
+ 263  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 264  [3, 9, 1, 267]           BR 9, 1, 267
+ 265  [14, 6, 5, 8]            SLL 6, 5, 8
+ 266  [4, 0, 270]              LINK 0, 270
+ 267  [8, 6, 0, 6]             SUB 6, 0, 6
+ 268  [2, 13, 5, 1]            SRLI 13, 5, 1
+ 269  [15, 6, 13, 6]           SRL 6, 13, 6
+ 270  [14, 5, 5, 12]           SLL 5, 5, 12
+ 271  [2, 9, 8, 31]            SRLI 9, 8, 31
+ 272  [8, 9, 0, 9]             SUB 9, 0, 9
+ 273  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 274  [2, 8, 8, 31]            SRLI 8, 8, 31
+ 275  [10, 8, 8, 9]            OR 8, 8, 9
+ 276  [9, 5, 8, 5]             AND 5, 8, 5
+ 277  [10, 5, 5, 6]            OR 5, 5, 6
+ 278  [19, 5, 5, 0]            SNEZ 5, 5, 0
+ 279  [10, 5, 7, 5]            OR 5, 7, 5
+ 280  [0, 6, 0, 1]             ADDI 6, 0, 1
+ 281  [16, 6, 6, 23]           SLLI 6, 6, 23
+ 282  [1, 7, 5, 7]             ANDI 7, 5, 7
+ 283  [0, 9, 0, 5]             ADDI 9, 0, 5
+ 284  [17, 7, 7, 9]            SLTU 7, 7, 9
+ 285  [12, 7, 7, 1]            XORI 7, 7, 1
+ 286  [1, 8, 5, 15]            ANDI 8, 5, 15
+ 287  [0, 8, 8, -12]           ADDI 8, 8, -12
+ 288  [18, 8, 8, 0]            SEQZ 8, 8, 0
+ 289  [10, 7, 7, 8]            OR 7, 7, 8
+ 290  [2, 5, 5, 3]             SRLI 5, 5, 3
+ 291  [20, 5, 5, 6]            ADD 5, 5, 6
+ 292  [0, 6, 0, 4286578688]    ADDI 6, 0, 4286578688
+ 293  [20, 5, 5, 6]            ADD 5, 5, 6
+ 294  [20, 5, 5, 7]            ADD 5, 5, 7
+ 295  [10, 4, 5, 4]            OR 4, 5, 4
+ 296  [5, 1]                   JREG 1
+ 297  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 298  [0, 8, 0, 8388608]       ADDI 8, 0, 8388608
+ 299  [0, 8, 8, -2]            ADDI 8, 8, -2
+ 300  [0, 5, 0, 2147483648]    ADDI 5, 0, 2147483648
+ 301  [9, 5, 4, 5]             AND 5, 4, 5
+ 302  [16, 12, 4, 1]           SLLI 12, 4, 1
+ 303  [2, 4, 12, 24]           SRLI 4, 12, 24
+ 304  [0, 7, 8, 1]             ADDI 7, 8, 1
+ 305  [0, 13, 0, 255]          ADDI 13, 0, 255
+ 306  [9, 7, 6, 7]             AND 7, 6, 7
+ 307  [11, 9, 4, 13]           XOR 9, 4, 13
+ 308  [3, 9, 1, 318]           BR 9, 1, 318
+ 309  [16, 4, 6, 29]           SLLI 4, 6, 29
+ 310  [2, 6, 6, 3]             SRLI 6, 6, 3
+ 311  [19, 7, 7, 0]            SNEZ 7, 7, 0
+ 312  [16, 7, 7, 19]           SLLI 7, 7, 19
+ 313  [10, 5, 6, 5]            OR 5, 6, 5
+ 314  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 315  [10, 5, 5, 6]            OR 5, 5, 6
+ 316  [10, 5, 5, 7]            OR 5, 5, 7
+ 317  [5, 1]                   JREG 1
+ 318  [3, 12, 0, 334]          BR 12, 0, 334
+ 319  [3, 4, 1, 327]           BR 4, 1, 327
+ 320  [0, 4, 0, 1]             ADDI 4, 0, 1
+ 321  [16, 6, 7, 9]            SLLI 6, 7, 9
+ 322  [16, 7, 7, 1]            SLLI 7, 7, 1
+ 323  [0, 4, 4, -1]            ADDI 4, 4, -1
+ 324  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 325  [3, 9, 0, 321]           BR 9, 0, 321
+ 326  [9, 7, 7, 8]             AND 7, 7, 8
+ 327  [0, 4, 4, 896]           ADDI 4, 4, 896
+ 328  [16, 6, 4, 20]           SLLI 6, 4, 20
+ 329  [16, 4, 7, 29]           SLLI 4, 7, 29
+ 330  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 331  [10, 6, 6, 7]            OR 6, 6, 7
+ 332  [10, 5, 6, 5]            OR 5, 6, 5
+ 333  [5, 1]                   JREG 1
+ 334  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 335  [5, 1]                   JREG 1
+ 336  [0, 8, 5, 0]             ADDI 8, 5, 0
+ 337  [0, 14, 0, 2147483648]   ADDI 14, 0, 2147483648
+ 338  [0, 14, 14, -1]          ADDI 14, 14, -1
+ 339  [9, 5, 5, 14]            AND 5, 5, 14
+ 340  [9, 13, 7, 14]           AND 13, 7, 14
+ 341  [0, 12, 4, 0]            ADDI 12, 4, 0
+ 342  [11, 9, 5, 13]           XOR 9, 5, 13
+ 343  [3, 9, 0, 346]           BR 9, 0, 346
+ 344  [17, 13, 5, 13]          SLTU 13, 5, 13
+ 345  [4, 0, 347]              LINK 0, 347
+ 346  [17, 13, 12, 6]          SLTU 13, 12, 6
+ 347  [0, 16, 12, 0]           ADDI 16, 12, 0
+ 348  [0, 15, 8, 0]            ADDI 15, 8, 0
+ 349  [0, 4, 6, 0]             ADDI 4, 6, 0
+ 350  [0, 5, 7, 0]             ADDI 5, 7, 0
+ 351  [3, 13, 1, 356]          BR 13, 1, 356
+ 352  [0, 16, 6, 0]            ADDI 16, 6, 0
+ 353  [0, 15, 7, 0]            ADDI 15, 7, 0
+ 354  [0, 4, 12, 0]            ADDI 4, 12, 0
+ 355  [0, 5, 8, 0]             ADDI 5, 8, 0
+ 356  [9, 18, 5, 14]           AND 18, 5, 14
+ 357  [2, 13, 18, 20]          SRLI 13, 18, 20
+ 358  [0, 19, 0, 2047]         ADDI 19, 0, 2047
+ 359  [9, 17, 15, 14]          AND 17, 15, 14
+ 360  [17, 9, 13, 19]          SLTU 9, 13, 19
+ 361  [3, 9, 1, 380]           BR 9, 1, 380
+ 362  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 363  [11, 12, 18, 6]          XOR 12, 18, 6
+ 364  [10, 12, 4, 12]          OR 12, 4, 12
+ 365  [3, 12, 1, 417]          BR 12, 1, 417
+ 366  [11, 6, 17, 6]           XOR 6, 17, 6
+ 367  [10, 6, 16, 6]           OR 6, 16, 6
+ 368  [19, 6, 6, 0]            SNEZ 6, 6, 0
+ 369  [11, 7, 7, 8]            XOR 7, 7, 8
+ 370  [12, 10, 7, 2147483648]  XORI 10, 7, 2147483648
+ 371  [0, 9, 0, 2147483648]    ADDI 9, 0, 2147483648
+ 372  [17, 7, 10, 9]           SLTU 7, 10, 9
+ 373  [12, 7, 7, 1]            XORI 7, 7, 1
+ 374  [10, 6, 7, 6]            OR 6, 7, 6
+ 375  [3, 6, 1, 377]           BR 6, 1, 377
+ 376  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 377  [8, 6, 0, 6]             SUB 6, 0, 6
+ 378  [9, 4, 6, 4]             AND 4, 6, 4
+ 379  [5, 1]                   JREG 1
+ 380  [10, 19, 16, 17]         OR 19, 16, 17
+ 381  [3, 19, 0, 420]          BR 19, 0, 420
+ 382  [0, 6, 0, -1]            ADDI 6, 0, -1
+ 383  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 384  [18, 12, 6, 0]           SEQZ 12, 6, 0
+ 385  [20, 12, 12, 14]         ADD 12, 12, 14
+ 386  [19, 14, 13, 0]          SNEZ 14, 13, 0
+ 387  [2, 20, 17, 20]          SRLI 20, 17, 20
+ 388  [19, 6, 20, 0]           SNEZ 6, 20, 0
+ 389  [0, 17, 0, 1048576]      ADDI 17, 0, 1048576
+ 390  [0, 17, 17, -1]          ADDI 17, 17, -1
+ 391  [9, 18, 5, 17]           AND 18, 5, 17
+ 392  [9, 15, 15, 17]          AND 15, 15, 17
+ 393  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 394  [10, 19, 6, 15]          OR 19, 6, 15
+ 395  [18, 6, 13, 0]           SEQZ 6, 13, 0
+ 396  [20, 6, 13, 6]           ADD 6, 13, 6
+ 397  [18, 15, 20, 0]          SEQZ 15, 20, 0
+ 398  [20, 20, 20, 15]         ADD 20, 20, 15
+ 399  [16, 18, 18, 3]          SLLI 18, 18, 3
+ 400  [16, 14, 14, 23]         SLLI 14, 14, 23
+ 401  [10, 14, 14, 18]         OR 14, 14, 18
+ 402  [2, 15, 4, 29]           SRLI 15, 4, 29
+ 403  [16, 17, 19, 3]          SLLI 17, 19, 3
+ 404  [2, 18, 16, 29]          SRLI 18, 16, 29
+ 405  [10, 18, 17, 18]         OR 18, 17, 18
+ 406  [16, 17, 16, 3]          SLLI 17, 16, 3
+ 407  [11, 9, 6, 20]           XOR 9, 6, 20
+ 408  [3, 9, 0, 476]           BR 9, 0, 476
+ 409  [8, 20, 6, 20]           SUB 20, 6, 20
+ 410  [0, 21, 0, 64]           ADDI 21, 0, 64
+ 411  [17, 9, 20, 21]          SLTU 9, 20, 21
+ 412  [3, 9, 1, 425]           BR 9, 1, 425
+ 413  [0, 18, 0, 0]            ADDI 18, 0, 0
+ 414  [10, 16, 16, 19]         OR 16, 16, 19
+ 415  [19, 17, 16, 0]          SNEZ 17, 16, 0
+ 416  [4, 0, 476]              LINK 0, 476
+ 417  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 418  [0, 5, 0, 2146959360]    ADDI 5, 0, 2146959360
+ 419  [5, 1]                   JREG 1
+ 420  [10, 13, 4, 18]          OR 13, 4, 18
+ 421  [3, 13, 1, 545]          BR 13, 1, 545
+ 422  [9, 4, 6, 12]            AND 4, 6, 12
+ 423  [9, 5, 7, 8]             AND 5, 7, 8
+ 424  [5, 1]                   JREG 1
+ 425  [0, 2, 2, -16]           ADDI 2, 2, -16
+ 426  [7, 3, 2, 12]            SW 3, 2, 12
+ 427  [7, 22, 2, 8]            SW 22, 2, 8
+ 428  [7, 23, 2, 4]            SW 23, 2, 4
+ 429  [7, 24, 2, 0]            SW 24, 2, 0
+ 430  [0, 21, 20, -32]         ADDI 21, 20, -32
+ 431  [15, 16, 18, 20]         SRL 16, 18, 20
+ 432  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 433  [3, 9, 1, 436]           BR 9, 1, 436
+ 434  [0, 19, 16, 0]           ADDI 19, 16, 0
+ 435  [4, 0, 441]              LINK 0, 441
+ 436  [15, 19, 17, 20]         SRL 19, 17, 20
+ 437  [12, 3, 20, -1]          XORI 3, 20, -1
+ 438  [16, 22, 18, 1]          SLLI 22, 18, 1
+ 439  [14, 3, 22, 3]           SLL 3, 22, 3
+ 440  [10, 19, 19, 3]          OR 19, 19, 3
+ 441  [2, 9, 21, 31]           SRLI 9, 21, 31
+ 442  [8, 9, 0, 9]             SUB 9, 0, 9
+ 443  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 444  [2, 21, 21, 31]          SRLI 21, 21, 31
+ 445  [10, 21, 21, 9]          OR 21, 21, 9
+ 446  [8, 23, 0, 20]           SUB 23, 0, 20
+ 447  [0, 3, 0, 32]            ADDI 3, 0, 32
+ 448  [8, 3, 3, 20]            SUB 3, 3, 20
+ 449  [14, 22, 17, 23]         SLL 22, 17, 23
+ 450  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 451  [3, 9, 1, 454]           BR 9, 1, 454
+ 452  [0, 17, 22, 0]           ADDI 17, 22, 0
+ 453  [4, 0, 461]              LINK 0, 461
+ 454  [0, 24, 0, 64]           ADDI 24, 0, 64
+ 455  [8, 20, 24, 20]          SUB 20, 24, 20
+ 456  [14, 18, 18, 23]         SLL 18, 18, 23
+ 457  [12, 20, 20, -1]         XORI 20, 20, -1
+ 458  [2, 17, 17, 1]           SRLI 17, 17, 1
+ 459  [15, 17, 17, 20]         SRL 17, 17, 20
+ 460  [10, 17, 18, 17]         OR 17, 18, 17
+ 461  [9, 18, 21, 16]          AND 18, 21, 16
+ 462  [2, 9, 3, 31]            SRLI 9, 3, 31
+ 463  [8, 9, 0, 9]             SUB 9, 0, 9
+ 464  [16, 9, 9, 1]            SLLI 9, 9, 1
+ 465  [2, 3, 3, 31]            SRLI 3, 3, 31
+ 466  [10, 3, 3, 9]            OR 3, 3, 9
+ 467  [9, 3, 3, 22]            AND 3, 3, 22
+ 468  [10, 16, 3, 17]          OR 16, 3, 17
+ 469  [19, 16, 16, 0]          SNEZ 16, 16, 0
+ 470  [10, 17, 19, 16]         OR 17, 19, 16
+ 471  [6, 3, 2, 12]            LW 3, 2, 12
+ 472  [6, 22, 2, 8]            LW 22, 2, 8
+ 473  [6, 23, 2, 4]            LW 23, 2, 4
+ 474  [6, 24, 2, 0]            LW 24, 2, 0
+ 475  [0, 2, 2, 16]            ADDI 2, 2, 16
+ 476  [9, 5, 5, 12]            AND 5, 5, 12
+ 477  [10, 12, 14, 15]         OR 12, 14, 15
+ 478  [11, 7, 7, 8]            XOR 7, 7, 8
+ 479  [16, 4, 4, 3]            SLLI 4, 4, 3
+ 480  [2, 9, 7, 31]            SRLI 9, 7, 31
+ 481  [3, 9, 1, 503]           BR 9, 1, 503
+ 482  [20, 4, 17, 4]           ADD 4, 17, 4
+ 483  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 484  [20, 12, 18, 12]         ADD 12, 18, 12
+ 485  [20, 7, 12, 7]           ADD 7, 12, 7
+ 486  [2, 8, 7, 24]            SRLI 8, 7, 24
+ 487  [3, 8, 0, 526]           BR 8, 0, 526
+ 488  [2, 4, 4, 1]             SRLI 4, 4, 1
+ 489  [16, 12, 7, 31]          SLLI 12, 7, 31
+ 490  [2, 8, 7, 1]             SRLI 8, 7, 1
+ 491  [1, 7, 17, 1]            ANDI 7, 17, 1
+ 492  [10, 4, 4, 7]            OR 4, 4, 7
+ 493  [10, 4, 4, 12]           OR 4, 4, 12
+ 494  [0, 6, 6, 1]             ADDI 6, 6, 1
+ 495  [0, 12, 0, 2047]         ADDI 12, 0, 2047
+ 496  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 497  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 498  [3, 9, 1, 526]           BR 9, 1, 526
+ 499  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 500  [0, 6, 0, 2146435072]    ADDI 6, 0, 2146435072
+ 501  [10, 5, 5, 6]            OR 5, 5, 6
+ 502  [5, 1]                   JREG 1
+ 503  [17, 7, 4, 17]           SLTU 7, 4, 17
+ 504  [8, 8, 12, 18]           SUB 8, 12, 18
+ 505  [8, 7, 8, 7]             SUB 7, 8, 7
+ 506  [8, 4, 4, 17]            SUB 4, 4, 17
+ 507  [10, 8, 4, 7]            OR 8, 4, 7
+ 508  [3, 8, 0, 546]           BR 8, 0, 546
+ 509  [0, 8, 0, 2]             ADDI 8, 0, 2
+ 510  [17, 9, 13, 8]           SLTU 9, 13, 8
+ 511  [3, 9, 1, 526]           BR 9, 1, 526
+ 512  [2, 8, 7, 23]            SRLI 8, 7, 23
+ 513  [3, 8, 1, 526]           BR 8, 1, 526
+ 514  [0, 12, 0, 2]            ADDI 12, 0, 2
+ 515  [2, 8, 4, 31]            SRLI 8, 4, 31
+ 516  [16, 13, 7, 1]           SLLI 13, 7, 1
+ 517  [10, 8, 13, 8]           OR 8, 13, 8
+ 518  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 519  [16, 4, 4, 1]            SLLI 4, 4, 1
+ 520  [17, 9, 6, 12]           SLTU 9, 6, 12
+ 521  [3, 9, 1, 495]           BR 9, 1, 495
+ 522  [2, 13, 7, 22]           SRLI 13, 7, 22
+ 523  [0, 7, 8, 0]             ADDI 7, 8, 0
+ 524  [3, 13, 0, 515]          BR 13, 0, 515
+ 525  [4, 0, 495]              LINK 0, 495
+ 526  [0, 6, 6, -1]            ADDI 6, 6, -1
+ 527  [16, 6, 6, 20]           SLLI 6, 6, 20
+ 528  [1, 12, 4, 7]            ANDI 12, 4, 7
+ 529  [0, 8, 0, 1]             ADDI 8, 0, 1
+ 530  [0, 13, 0, 4]            ADDI 13, 0, 4
+ 531  [2, 4, 4, 3]             SRLI 4, 4, 3
+ 532  [17, 9, 13, 12]          SLTU 9, 13, 12
+ 533  [3, 9, 1, 537]           BR 9, 1, 537
+ 534  [0, 12, 12, -4]          ADDI 12, 12, -4
+ 535  [18, 8, 12, 0]           SEQZ 8, 12, 0
+ 536  [9, 8, 4, 8]             AND 8, 4, 8
+ 537  [16, 12, 7, 29]          SLLI 12, 7, 29
+ 538  [10, 12, 4, 12]          OR 12, 4, 12
+ 539  [2, 7, 7, 3]             SRLI 7, 7, 3
+ 540  [20, 6, 6, 7]            ADD 6, 6, 7
+ 541  [20, 4, 12, 8]           ADD 4, 12, 8
+ 542  [17, 7, 4, 12]           SLTU 7, 4, 12
+ 543  [20, 6, 6, 7]            ADD 6, 6, 7
+ 544  [10, 5, 6, 5]            OR 5, 6, 5
+ 545  [5, 1]                   JREG 1
+ 546  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 547  [0, 5, 0, 0]             ADDI 5, 0, 0
+ 548  [5, 1]                   JREG 1
+ 549  [0, 6, 4, 0]             ADDI 6, 4, 0
+ 550  [0, 4, 0, 0]             ADDI 4, 0, 0
+ 551  [2, 9, 5, 31]            SRLI 9, 5, 31
+ 552  [3, 9, 1, 577]           BR 9, 1, 577
+ 553  [16, 7, 5, 1]            SLLI 7, 5, 1
+ 554  [2, 7, 7, 21]            SRLI 7, 7, 21
+ 555  [0, 8, 0, 1023]          ADDI 8, 0, 1023
+ 556  [17, 9, 7, 8]            SLTU 9, 7, 8
+ 557  [3, 9, 1, 577]           BR 9, 1, 577
+ 558  [0, 8, 0, 1054]          ADDI 8, 0, 1054
+ 559  [0, 4, 0, -1]            ADDI 4, 0, -1
+ 560  [17, 9, 8, 7]            SLTU 9, 8, 7
+ 561  [3, 9, 1, 577]           BR 9, 1, 577
+ 562  [0, 4, 0, 1048576]       ADDI 4, 0, 1048576
+ 563  [0, 8, 4, -1]            ADDI 8, 4, -1
+ 564  [9, 5, 5, 8]             AND 5, 5, 8
+ 565  [19, 4, 6, 0]            SNEZ 4, 6, 0
+ 566  [20, 5, 5, 4]            ADD 5, 5, 4
+ 567  [0, 4, 6, -1]            ADDI 4, 6, -1
+ 568  [0, 4, 4, 1]             ADDI 4, 4, 1
+ 569  [18, 6, 4, 0]            SEQZ 6, 4, 0
+ 570  [20, 8, 6, 8]            ADD 8, 6, 8
+ 571  [0, 6, 0, 1043]          ADDI 6, 0, 1043
+ 572  [8, 6, 6, 7]             SUB 6, 6, 7
+ 573  [20, 5, 5, 8]            ADD 5, 5, 8
+ 574  [2, 9, 6, 31]            SRLI 9, 6, 31
+ 575  [3, 9, 1, 578]           BR 9, 1, 578
+ 576  [15, 4, 5, 6]            SRL 4, 5, 6
+ 577  [5, 1]                   JREG 1
+ 578  [0, 6, 0, 1075]          ADDI 6, 0, 1075
+ 579  [8, 6, 6, 7]             SUB 6, 6, 7
+ 580  [12, 7, 6, -1]           XORI 7, 6, -1
+ 581  [16, 5, 5, 1]            SLLI 5, 5, 1
+ 582  [14, 5, 5, 7]            SLL 5, 5, 7
+ 583  [15, 4, 4, 6]            SRL 4, 4, 6
+ 584  [10, 4, 4, 5]            OR 4, 4, 5
+ 585  [5, 1]                   JREG 1
+```
+
+<a id="listing-50"></a>
+### Compiled listing 50
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 0]             ADDI 6, 0, 0
+  19  [3, 5, 0, 25]            BR 5, 0, 25
+  20  [0, 5, 5, -1]            ADDI 5, 5, -1
+  21  [20, 6, 6, 4]            ADD 6, 6, 4
+  22  [16, 7, 4, 1]            SLLI 7, 4, 1
+  23  [11, 4, 7, 4]            XOR 4, 7, 4
+  24  [3, 5, 1, 20]            BR 5, 1, 20
+  25  [0, 4, 6, 0]             ADDI 4, 6, 0
+  26  [5, 1]                   JREG 1
+```
+
+<a id="listing-51"></a>
+### Compiled listing 51
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [7, 0, 2, 12]            SW 0, 2, 12
+  20  [3, 5, 0, 28]            BR 5, 0, 28
+  21  [6, 6, 2, 12]            LW 6, 2, 12
+  22  [0, 5, 5, -1]            ADDI 5, 5, -1
+  23  [20, 6, 6, 4]            ADD 6, 6, 4
+  24  [7, 6, 2, 12]            SW 6, 2, 12
+  25  [16, 6, 4, 1]            SLLI 6, 4, 1
+  26  [11, 4, 6, 4]            XOR 4, 6, 4
+  27  [3, 5, 1, 21]            BR 5, 1, 21
+  28  [6, 4, 2, 12]            LW 4, 2, 12
+  29  [0, 2, 2, 16]            ADDI 2, 2, 16
+  30  [5, 1]                   JREG 1
+```
+
+<a id="listing-52"></a>
+### Compiled listing 52
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 30]               LINK 0, 30
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [7, 14, 13, 0]           SW 14, 13, 0
+  28  [11, 9, 7, 6]            XOR 9, 7, 6
+  29  [3, 9, 0, 44]            BR 9, 0, 44
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [6, 14, 13, 0]           LW 14, 13, 0
+  34  [0, 15, 0, 0]            ADDI 15, 0, 0
+  35  [0, 16, 15, 0]           ADDI 16, 15, 0
+  36  [20, 14, 14, 4]          ADD 14, 14, 4
+  37  [16, 15, 4, 1]           SLLI 15, 4, 1
+  38  [11, 4, 15, 4]           XOR 4, 15, 4
+  39  [3, 5, 1, 26]            BR 5, 1, 26
+  40  [0, 15, 16, 1]           ADDI 15, 16, 1
+  41  [17, 9, 16, 12]          SLTU 9, 16, 12
+  42  [3, 9, 1, 35]            BR 9, 1, 35
+  43  [4, 0, 26]               LINK 0, 26
+  44  [0, 4, 0, 0]             ADDI 4, 0, 0
+  45  [16, 6, 6, 2]            SLLI 6, 6, 2
+  46  [0, 5, 2, 0]             ADDI 5, 2, 0
+  47  [20, 6, 5, 6]            ADD 6, 5, 6
+  48  [0, 7, 0, 1]             ADDI 7, 0, 1
+  49  [6, 8, 5, 0]             LW 8, 5, 0
+  50  [21, 8, 8, 7]            MUL 8, 8, 7
+  51  [20, 4, 8, 4]            ADD 4, 8, 4
+  52  [0, 5, 5, 4]             ADDI 5, 5, 4
+  53  [0, 7, 7, 1]             ADDI 7, 7, 1
+  54  [11, 9, 5, 6]            XOR 9, 5, 6
+  55  [3, 9, 1, 49]            BR 9, 1, 49
+  56  [0, 2, 2, 400]           ADDI 2, 2, 400
+  57  [5, 1]                   JREG 1
+```
+
+<a id="listing-53"></a>
+### Compiled listing 53
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [7, 6, 2, 4]             SW 6, 2, 4
+  22  [0, 6, 4, 2]             ADDI 6, 4, 2
+  23  [7, 6, 2, 8]             SW 6, 2, 8
+  24  [0, 6, 4, 3]             ADDI 6, 4, 3
+  25  [7, 6, 2, 12]            SW 6, 2, 12
+  26  [0, 6, 4, 4]             ADDI 6, 4, 4
+  27  [7, 6, 2, 16]            SW 6, 2, 16
+  28  [0, 6, 4, 5]             ADDI 6, 4, 5
+  29  [7, 6, 2, 20]            SW 6, 2, 20
+  30  [0, 6, 4, 6]             ADDI 6, 4, 6
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [7, 6, 2, 28]            SW 6, 2, 28
+  34  [6, 16, 2, 0]            LW 16, 2, 0
+  35  [6, 15, 2, 4]            LW 15, 2, 4
+  36  [6, 14, 2, 8]            LW 14, 2, 8
+  37  [6, 13, 2, 12]           LW 13, 2, 12
+  38  [6, 12, 2, 16]           LW 12, 2, 16
+  39  [6, 8, 2, 20]            LW 8, 2, 20
+  40  [6, 7, 2, 24]            LW 7, 2, 24
+  41  [6, 6, 2, 28]            LW 6, 2, 28
+  42  [3, 5, 0, 55]            BR 5, 0, 55
+  43  [20, 16, 16, 4]          ADD 16, 16, 4
+  44  [20, 15, 15, 4]          ADD 15, 15, 4
+  45  [20, 14, 14, 4]          ADD 14, 14, 4
+  46  [20, 13, 13, 4]          ADD 13, 13, 4
+  47  [20, 12, 12, 4]          ADD 12, 12, 4
+  48  [20, 8, 8, 4]            ADD 8, 8, 4
+  49  [20, 7, 7, 4]            ADD 7, 7, 4
+  50  [20, 6, 6, 4]            ADD 6, 6, 4
+  51  [16, 17, 4, 1]           SLLI 17, 4, 1
+  52  [0, 5, 5, -1]            ADDI 5, 5, -1
+  53  [11, 4, 17, 4]           XOR 4, 17, 4
+  54  [3, 5, 1, 43]            BR 5, 1, 43
+  55  [0, 4, 0, 0]             ADDI 4, 0, 0
+  56  [7, 16, 2, 0]            SW 16, 2, 0
+  57  [7, 15, 2, 4]            SW 15, 2, 4
+  58  [7, 14, 2, 8]            SW 14, 2, 8
+  59  [7, 13, 2, 12]           SW 13, 2, 12
+  60  [7, 12, 2, 16]           SW 12, 2, 16
+  61  [7, 8, 2, 20]            SW 8, 2, 20
+  62  [7, 7, 2, 24]            SW 7, 2, 24
+  63  [7, 6, 2, 28]            SW 6, 2, 28
+  64  [0, 5, 0, 1]             ADDI 5, 0, 1
+  65  [0, 6, 2, 0]             ADDI 6, 2, 0
+  66  [0, 7, 0, 9]             ADDI 7, 0, 9
+  67  [6, 8, 6, 0]             LW 8, 6, 0
+  68  [21, 8, 8, 5]            MUL 8, 8, 5
+  69  [20, 4, 8, 4]            ADD 4, 8, 4
+  70  [0, 5, 5, 1]             ADDI 5, 5, 1
+  71  [0, 6, 6, 4]             ADDI 6, 6, 4
+  72  [11, 9, 5, 7]            XOR 9, 5, 7
+  73  [3, 9, 1, 67]            BR 9, 1, 67
+  74  [0, 2, 2, 32]            ADDI 2, 2, 32
+  75  [5, 1]                   JREG 1
+```
+
+<a id="listing-54"></a>
+### Compiled listing 54
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [9, 4, 5, 4]             AND 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-55"></a>
+### Compiled listing 55
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [10, 4, 5, 4]            OR 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-56"></a>
+### Compiled listing 56
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [11, 4, 5, 4]            XOR 4, 5, 4
+  19  [5, 1]                   JREG 1
+```
+
+<a id="listing-57"></a>
+### Compiled listing 57
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -16]           ADDI 2, 2, -16
+  19  [7, 0, 2, 12]            SW 0, 2, 12
+  20  [3, 5, 0, 26]            BR 5, 0, 26
+  21  [0, 5, 5, -1]            ADDI 5, 5, -1
+  22  [27, 4, 2, 12]           ADDM 4, 2, 12
+  23  [16, 6, 4, 1]            SLLI 6, 4, 1
+  24  [11, 4, 6, 4]            XOR 4, 6, 4
+  25  [3, 5, 1, 21]            BR 5, 1, 21
+  26  [6, 4, 2, 12]            LW 4, 2, 12
+  27  [0, 2, 2, 16]            ADDI 2, 2, 16
+  28  [5, 1]                   JREG 1
+```
+
+<a id="listing-58"></a>
+### Compiled listing 58
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 29]               LINK 0, 29
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [11, 9, 7, 6]            XOR 9, 7, 6
+  28  [3, 9, 0, 42]            BR 9, 0, 42
+  29  [0, 14, 0, 0]            ADDI 14, 0, 0
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [27, 4, 13, 0]           ADDM 4, 13, 0
+  34  [0, 15, 14, 0]           ADDI 15, 14, 0
+  35  [16, 14, 4, 1]           SLLI 14, 4, 1
+  36  [11, 4, 14, 4]           XOR 4, 14, 4
+  37  [3, 5, 1, 26]            BR 5, 1, 26
+  38  [0, 14, 15, 1]           ADDI 14, 15, 1
+  39  [17, 9, 15, 12]          SLTU 9, 15, 12
+  40  [3, 9, 1, 33]            BR 9, 1, 33
+  41  [4, 0, 26]               LINK 0, 26
+  42  [0, 4, 0, 0]             ADDI 4, 0, 0
+  43  [16, 6, 6, 2]            SLLI 6, 6, 2
+  44  [0, 5, 2, 0]             ADDI 5, 2, 0
+  45  [20, 6, 5, 6]            ADD 6, 5, 6
+  46  [0, 7, 0, 1]             ADDI 7, 0, 1
+  47  [6, 8, 5, 0]             LW 8, 5, 0
+  48  [21, 8, 8, 7]            MUL 8, 8, 7
+  49  [20, 4, 8, 4]            ADD 4, 8, 4
+  50  [0, 5, 5, 4]             ADDI 5, 5, 4
+  51  [0, 7, 7, 1]             ADDI 7, 7, 1
+  52  [11, 9, 5, 6]            XOR 9, 5, 6
+  53  [3, 9, 1, 47]            BR 9, 1, 47
+  54  [0, 2, 2, 400]           ADDI 2, 2, 400
+  55  [5, 1]                   JREG 1
+```
+
+<a id="listing-59"></a>
+### Compiled listing 59
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [7, 6, 2, 4]             SW 6, 2, 4
+  22  [0, 6, 4, 2]             ADDI 6, 4, 2
+  23  [7, 6, 2, 8]             SW 6, 2, 8
+  24  [0, 6, 4, 3]             ADDI 6, 4, 3
+  25  [7, 6, 2, 12]            SW 6, 2, 12
+  26  [0, 6, 4, 4]             ADDI 6, 4, 4
+  27  [7, 6, 2, 16]            SW 6, 2, 16
+  28  [0, 6, 4, 5]             ADDI 6, 4, 5
+  29  [7, 6, 2, 20]            SW 6, 2, 20
+  30  [0, 6, 4, 6]             ADDI 6, 4, 6
+  31  [7, 6, 2, 24]            SW 6, 2, 24
+  32  [0, 6, 4, 7]             ADDI 6, 4, 7
+  33  [7, 6, 2, 28]            SW 6, 2, 28
+  34  [3, 5, 0, 55]            BR 5, 0, 55
+  35  [0, 6, 2, 4]             ADDI 6, 2, 4
+  36  [0, 7, 2, 8]             ADDI 7, 2, 8
+  37  [0, 8, 2, 12]            ADDI 8, 2, 12
+  38  [0, 12, 2, 16]           ADDI 12, 2, 16
+  39  [0, 13, 2, 20]           ADDI 13, 2, 20
+  40  [0, 14, 2, 24]           ADDI 14, 2, 24
+  41  [0, 15, 2, 28]           ADDI 15, 2, 28
+  42  [0, 16, 2, 0]            ADDI 16, 2, 0
+  43  [27, 4, 16, 0]           ADDM 4, 16, 0
+  44  [27, 4, 6, 0]            ADDM 4, 6, 0
+  45  [27, 4, 7, 0]            ADDM 4, 7, 0
+  46  [27, 4, 8, 0]            ADDM 4, 8, 0
+  47  [27, 4, 12, 0]           ADDM 4, 12, 0
+  48  [27, 4, 13, 0]           ADDM 4, 13, 0
+  49  [27, 4, 14, 0]           ADDM 4, 14, 0
+  50  [27, 4, 15, 0]           ADDM 4, 15, 0
+  51  [16, 17, 4, 1]           SLLI 17, 4, 1
+  52  [0, 5, 5, -1]            ADDI 5, 5, -1
+  53  [11, 4, 17, 4]           XOR 4, 17, 4
+  54  [3, 5, 1, 43]            BR 5, 1, 43
+  55  [0, 4, 0, 0]             ADDI 4, 0, 0
+  56  [0, 5, 0, 1]             ADDI 5, 0, 1
+  57  [0, 6, 2, 0]             ADDI 6, 2, 0
+  58  [0, 7, 0, 9]             ADDI 7, 0, 9
+  59  [6, 8, 6, 0]             LW 8, 6, 0
+  60  [21, 8, 8, 5]            MUL 8, 8, 5
+  61  [20, 4, 8, 4]            ADD 4, 8, 4
+  62  [0, 5, 5, 1]             ADDI 5, 5, 1
+  63  [0, 6, 6, 4]             ADDI 6, 6, 4
+  64  [11, 9, 5, 7]            XOR 9, 5, 7
+  65  [3, 9, 1, 59]            BR 9, 1, 59
+  66  [0, 2, 2, 32]            ADDI 2, 2, 32
+  67  [5, 1]                   JREG 1
+```
+
+<a id="listing-60"></a>
+### Compiled listing 60
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 29]               LINK 0, 29
+  26  [0, 7, 7, 1]             ADDI 7, 7, 1
+  27  [11, 9, 7, 6]            XOR 9, 7, 6
+  28  [3, 9, 0, 43]            BR 9, 0, 43
+  29  [16, 13, 7, 2]           SLLI 13, 7, 2
+  30  [20, 13, 8, 13]          ADD 13, 8, 13
+  31  [7, 7, 13, 0]            SW 7, 13, 0
+  32  [27, 0, 13]              MBIND 0, 13
+  33  [0, 13, 0, 0]            ADDI 13, 0, 0
+  34  [30, 0, 4]               MADD 0, 4
+  35  [0, 14, 13, 0]           ADDI 14, 13, 0
+  36  [16, 13, 4, 1]           SLLI 13, 4, 1
+  37  [11, 4, 13, 4]           XOR 4, 13, 4
+  38  [3, 5, 1, 26]            BR 5, 1, 26
+  39  [0, 13, 14, 1]           ADDI 13, 14, 1
+  40  [17, 9, 14, 12]          SLTU 9, 14, 12
+  41  [3, 9, 1, 34]            BR 9, 1, 34
+  42  [4, 0, 26]               LINK 0, 26
+  43  [0, 4, 0, 0]             ADDI 4, 0, 0
+  44  [16, 6, 6, 2]            SLLI 6, 6, 2
+  45  [0, 5, 2, 0]             ADDI 5, 2, 0
+  46  [20, 6, 5, 6]            ADD 6, 5, 6
+  47  [0, 7, 0, 1]             ADDI 7, 0, 1
+  48  [6, 8, 5, 0]             LW 8, 5, 0
+  49  [21, 8, 8, 7]            MUL 8, 8, 7
+  50  [20, 4, 8, 4]            ADD 4, 8, 4
+  51  [0, 5, 5, 4]             ADDI 5, 5, 4
+  52  [0, 7, 7, 1]             ADDI 7, 7, 1
+  53  [11, 9, 5, 6]            XOR 9, 5, 6
+  54  [3, 9, 1, 48]            BR 9, 1, 48
+  55  [0, 2, 2, 400]           ADDI 2, 2, 400
+  56  [5, 1]                   JREG 1
+```
+
+<a id="listing-61"></a>
+### Compiled listing 61
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [0, 7, 2, 4]             ADDI 7, 2, 4
+  22  [7, 6, 2, 4]             SW 6, 2, 4
+  23  [0, 6, 4, 2]             ADDI 6, 4, 2
+  24  [0, 8, 2, 8]             ADDI 8, 2, 8
+  25  [7, 6, 2, 8]             SW 6, 2, 8
+  26  [0, 6, 4, 3]             ADDI 6, 4, 3
+  27  [0, 12, 2, 12]           ADDI 12, 2, 12
+  28  [7, 6, 2, 12]            SW 6, 2, 12
+  29  [0, 6, 4, 4]             ADDI 6, 4, 4
+  30  [0, 13, 2, 16]           ADDI 13, 2, 16
+  31  [7, 6, 2, 16]            SW 6, 2, 16
+  32  [0, 6, 4, 5]             ADDI 6, 4, 5
+  33  [0, 14, 2, 20]           ADDI 14, 2, 20
+  34  [7, 6, 2, 20]            SW 6, 2, 20
+  35  [0, 6, 4, 6]             ADDI 6, 4, 6
+  36  [0, 15, 2, 24]           ADDI 15, 2, 24
+  37  [7, 6, 2, 24]            SW 6, 2, 24
+  38  [0, 6, 4, 7]             ADDI 6, 4, 7
+  39  [0, 16, 2, 28]           ADDI 16, 2, 28
+  40  [7, 6, 2, 28]            SW 6, 2, 28
+  41  [0, 6, 2, 0]             ADDI 6, 2, 0
+  42  [27, 0, 6]               MBIND 0, 6
+  43  [27, 1, 7]               MBIND 1, 7
+  44  [27, 2, 8]               MBIND 2, 8
+  45  [27, 3, 12]              MBIND 3, 12
+  46  [27, 4, 13]              MBIND 4, 13
+  47  [27, 5, 14]              MBIND 5, 14
+  48  [27, 6, 15]              MBIND 6, 15
+  49  [27, 7, 16]              MBIND 7, 16
+  50  [3, 5, 0, 63]            BR 5, 0, 63
+  51  [30, 0, 4]               MADD 0, 4
+  52  [30, 1, 4]               MADD 1, 4
+  53  [30, 2, 4]               MADD 2, 4
+  54  [30, 3, 4]               MADD 3, 4
+  55  [30, 4, 4]               MADD 4, 4
+  56  [30, 5, 4]               MADD 5, 4
+  57  [30, 6, 4]               MADD 6, 4
+  58  [30, 7, 4]               MADD 7, 4
+  59  [16, 7, 4, 1]            SLLI 7, 4, 1
+  60  [0, 5, 5, -1]            ADDI 5, 5, -1
+  61  [11, 4, 7, 4]            XOR 4, 7, 4
+  62  [3, 5, 1, 51]            BR 5, 1, 51
+  63  [0, 4, 0, 0]             ADDI 4, 0, 0
+  64  [0, 5, 0, 1]             ADDI 5, 0, 1
+  65  [0, 7, 0, 9]             ADDI 7, 0, 9
+  66  [6, 8, 6, 0]             LW 8, 6, 0
+  67  [21, 8, 8, 5]            MUL 8, 8, 5
+  68  [20, 4, 8, 4]            ADD 4, 8, 4
+  69  [0, 5, 5, 1]             ADDI 5, 5, 1
+  70  [0, 6, 6, 4]             ADDI 6, 6, 4
+  71  [11, 9, 5, 7]            XOR 9, 5, 7
+  72  [3, 9, 1, 66]            BR 9, 1, 66
+  73  [0, 2, 2, 32]            ADDI 2, 2, 32
+  74  [5, 1]                   JREG 1
+```
+
+<a id="listing-62"></a>
+### Compiled listing 62
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 6, 0, 1]             ADDI 6, 0, 1
+  19  [3, 5, 0, 21]            BR 5, 0, 21
+  20  [0, 6, 0, 100]           ADDI 6, 0, 100
+  21  [0, 2, 2, -400]          ADDI 2, 2, -400
+  22  [0, 7, 0, 0]             ADDI 7, 0, 0
+  23  [0, 8, 2, 0]             ADDI 8, 2, 0
+  24  [0, 12, 0, 99]           ADDI 12, 0, 99
+  25  [4, 0, 30]               LINK 0, 30
+  26  [31, 0]                  MFLUSH 0
+  27  [0, 7, 7, 1]             ADDI 7, 7, 1
+  28  [11, 9, 7, 6]            XOR 9, 7, 6
+  29  [3, 9, 0, 44]            BR 9, 0, 44
+  30  [16, 13, 7, 2]           SLLI 13, 7, 2
+  31  [20, 13, 8, 13]          ADD 13, 8, 13
+  32  [7, 7, 13, 0]            SW 7, 13, 0
+  33  [27, 0, 13]              MBIND 0, 13
+  34  [0, 13, 0, 0]            ADDI 13, 0, 0
+  35  [30, 0, 4]               MADD 0, 4
+  36  [0, 14, 13, 0]           ADDI 14, 13, 0
+  37  [16, 13, 4, 1]           SLLI 13, 4, 1
+  38  [11, 4, 13, 4]           XOR 4, 13, 4
+  39  [3, 5, 1, 26]            BR 5, 1, 26
+  40  [0, 13, 14, 1]           ADDI 13, 14, 1
+  41  [17, 9, 14, 12]          SLTU 9, 14, 12
+  42  [3, 9, 1, 35]            BR 9, 1, 35
+  43  [4, 0, 26]               LINK 0, 26
+  44  [0, 4, 0, 0]             ADDI 4, 0, 0
+  45  [16, 6, 6, 2]            SLLI 6, 6, 2
+  46  [0, 5, 2, 0]             ADDI 5, 2, 0
+  47  [20, 6, 5, 6]            ADD 6, 5, 6
+  48  [0, 7, 0, 1]             ADDI 7, 0, 1
+  49  [6, 8, 5, 0]             LW 8, 5, 0
+  50  [21, 8, 8, 7]            MUL 8, 8, 7
+  51  [20, 4, 8, 4]            ADD 4, 8, 4
+  52  [0, 5, 5, 4]             ADDI 5, 5, 4
+  53  [0, 7, 7, 1]             ADDI 7, 7, 1
+  54  [11, 9, 5, 6]            XOR 9, 5, 6
+  55  [3, 9, 1, 49]            BR 9, 1, 49
+  56  [0, 2, 2, 400]           ADDI 2, 2, 400
+  57  [5, 1]                   JREG 1
+```
+
+<a id="listing-63"></a>
+### Compiled listing 63
+
+Address | encoded fields | decoded instruction and operands
+
+```text
+   0  [0, 2, 2, -16]           ADDI 2, 2, -16
+   1  [7, 1, 2, 12]            SW 1, 2, 12
+   2  [7, 3, 2, 8]             SW 3, 2, 8
+   3  [0, 4, 0, 0]             ADDI 4, 0, 0
+   4  [25, 4, 4]               IN 4, 4
+   5  [0, 3, 4, 0]             ADDI 3, 4, 0
+   6  [0, 4, 0, 1]             ADDI 4, 0, 1
+   7  [25, 4, 4]               IN 4, 4
+   8  [0, 5, 4, 0]             ADDI 5, 4, 0
+   9  [0, 4, 3, 0]             ADDI 4, 3, 0
+  10  [4, 1, 18]               LINK 1, 18
+  11  [0, 5, 4, 0]             ADDI 5, 4, 0
+  12  [0, 4, 0, 2]             ADDI 4, 0, 2
+  13  [26, 5, 4]               OUT 5, 4
+  14  [6, 1, 2, 12]            LW 1, 2, 12
+  15  [6, 3, 2, 8]             LW 3, 2, 8
+  16  [0, 2, 2, 16]            ADDI 2, 2, 16
+  17  [5, 1]                   JREG 1
+  18  [0, 2, 2, -32]           ADDI 2, 2, -32
+  19  [7, 4, 2, 0]             SW 4, 2, 0
+  20  [0, 6, 4, 1]             ADDI 6, 4, 1
+  21  [0, 7, 2, 4]             ADDI 7, 2, 4
+  22  [7, 6, 2, 4]             SW 6, 2, 4
+  23  [0, 6, 4, 2]             ADDI 6, 4, 2
+  24  [0, 8, 2, 8]             ADDI 8, 2, 8
+  25  [7, 6, 2, 8]             SW 6, 2, 8
+  26  [0, 6, 4, 3]             ADDI 6, 4, 3
+  27  [0, 12, 2, 12]           ADDI 12, 2, 12
+  28  [7, 6, 2, 12]            SW 6, 2, 12
+  29  [0, 6, 4, 4]             ADDI 6, 4, 4
+  30  [0, 13, 2, 16]           ADDI 13, 2, 16
+  31  [7, 6, 2, 16]            SW 6, 2, 16
+  32  [0, 6, 4, 5]             ADDI 6, 4, 5
+  33  [0, 14, 2, 20]           ADDI 14, 2, 20
+  34  [7, 6, 2, 20]            SW 6, 2, 20
+  35  [0, 6, 4, 6]             ADDI 6, 4, 6
+  36  [0, 15, 2, 24]           ADDI 15, 2, 24
+  37  [7, 6, 2, 24]            SW 6, 2, 24
+  38  [0, 6, 4, 7]             ADDI 6, 4, 7
+  39  [0, 16, 2, 28]           ADDI 16, 2, 28
+  40  [7, 6, 2, 28]            SW 6, 2, 28
+  41  [0, 6, 2, 0]             ADDI 6, 2, 0
+  42  [27, 0, 6]               MBIND 0, 6
+  43  [27, 1, 7]               MBIND 1, 7
+  44  [27, 2, 8]               MBIND 2, 8
+  45  [27, 3, 12]              MBIND 3, 12
+  46  [27, 4, 13]              MBIND 4, 13
+  47  [27, 5, 14]              MBIND 5, 14
+  48  [27, 6, 15]              MBIND 6, 15
+  49  [27, 7, 16]              MBIND 7, 16
+  50  [3, 5, 0, 63]            BR 5, 0, 63
+  51  [30, 0, 4]               MADD 0, 4
+  52  [30, 1, 4]               MADD 1, 4
+  53  [30, 2, 4]               MADD 2, 4
+  54  [30, 3, 4]               MADD 3, 4
+  55  [30, 4, 4]               MADD 4, 4
+  56  [30, 5, 4]               MADD 5, 4
+  57  [30, 6, 4]               MADD 6, 4
+  58  [30, 7, 4]               MADD 7, 4
+  59  [16, 7, 4, 1]            SLLI 7, 4, 1
+  60  [0, 5, 5, -1]            ADDI 5, 5, -1
+  61  [11, 4, 7, 4]            XOR 4, 7, 4
+  62  [3, 5, 1, 51]            BR 5, 1, 51
+  63  [31, 0]                  MFLUSH 0
+  64  [31, 1]                  MFLUSH 1
+  65  [31, 2]                  MFLUSH 2
+  66  [31, 3]                  MFLUSH 3
+  67  [31, 4]                  MFLUSH 4
+  68  [31, 5]                  MFLUSH 5
+  69  [31, 6]                  MFLUSH 6
+  70  [31, 7]                  MFLUSH 7
+  71  [0, 4, 0, 0]             ADDI 4, 0, 0
+  72  [0, 5, 0, 1]             ADDI 5, 0, 1
+  73  [0, 7, 0, 9]             ADDI 7, 0, 9
+  74  [6, 8, 6, 0]             LW 8, 6, 0
+  75  [21, 8, 8, 5]            MUL 8, 8, 5
+  76  [20, 4, 8, 4]            ADD 4, 8, 4
+  77  [0, 5, 5, 1]             ADDI 5, 5, 1
+  78  [0, 6, 6, 4]             ADDI 6, 6, 4
+  79  [11, 9, 5, 7]            XOR 9, 5, 7
+  80  [3, 9, 1, 74]            BR 9, 1, 74
+  81  [0, 2, 2, 32]            ADDI 2, 2, 32
+  82  [5, 1]                   JREG 1
+```

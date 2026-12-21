@@ -18,6 +18,7 @@ import time
 from c_search import cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
 import processor
+from report import render
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = ROOT / "files" / "matrix" / "latest.jsonl.gz"
@@ -222,8 +223,12 @@ def sweep(root, output):
             summary["boolean_machines"] = boolean["checked"]
             assert summary["executed_cases"] + summary["compile_blocked_cases"] == cases
             emit(dict(type="summary",counts=summary,rankings={p:sorted(v) for p,v in ranks.items()}))
+        render(temp/"run.gz", temp/"RESULTS.md")
         if fingerprint(root) != before:
             raise RuntimeError("Inputs changed during execution; rerun the full matrix")
+        documentation = root / "docs" / "RESULTS.md"
+        documentation.parent.mkdir(exist_ok=True)
+        os.replace(temp/"RESULTS.md", documentation)
         os.replace(temp/"run.gz",output)
     print(json.dumps(summary,sort_keys=True),flush=True)
 
@@ -236,7 +241,7 @@ def full_before_focus():
 def watch(root, output):
     # A new interpreter per sweep also reloads edited compiler and simulator code.
     last = None
-    if output.exists():
+    if output.exists() and (root/"docs/RESULTS.md").exists():
         try:
             with gzip.open(output,"rt") as f:
                 last = json.loads(f.readline())["fingerprint"]
