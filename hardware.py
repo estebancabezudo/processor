@@ -13,12 +13,15 @@ from control32 import run
 from hardwired import decoder
 
 
-def core(cpu, width, shared):
+def core(cpu, width, shared, divider="combinational"):
     isa = cpu["isa"]
     def matches(names):
         return " || ".join(f"opcode == {isa.index(n)}" for n in names if n in isa) or "1'b0"
     bank = "MBIND" in isa
-    source = decoder(cpu)
+    if divider not in ("combinational", "iterative32"):
+        raise ValueError(f"Unknown divider implementation: {divider}")
+    iterative = divider == "iterative32" and bool({"DIVU", "REMU"}.intersection(isa))
+    source = decoder(cpu, iterative_division=iterative)
     # The command-facing register reads remain stable until an instruction retires.
     source = source.replace("input logic [31:0] opcode, pc", "input logic [31:0] data_sum, effective_address, opcode, pc")
     source = source.replace("result = a + immediate;", "result = data_sum;").replace("result = a + b;", "result = data_sum;")
@@ -29,6 +32,7 @@ def core(cpu, width, shared):
     slot = ".slot(rd[2:0])," if bank else ""
     # Disable state changes inside the decoder while the outer adder is busy.
     idle = len(isa)
+    adder_busy = "adder_busy" if iterative else "busy"
     partial = ""
     result = "left + right"
     if width < 32:
@@ -41,15 +45,40 @@ def core(cpu, width, shared):
   wire [{width-1}:0] left_chunk = left >> shift_by, right_chunk = right >> shift_by;
   wire [{width}:0] chunk = {{1'b0,left_chunk}} + {{1'b0,right_chunk}} + carry;
   wire [31:0] combined = (phase == 0 ? 32'd0 : collected) | ({{{32-width}'b0,chunk[{width-1}:0]}} << shift_by);
-  assign busy = use_slice && phase != {steps-1};
+  assign {adder_busy} = use_slice && phase != {steps-1};
   always @(posedge clk) begin
     if (reset || retire) begin phase <= 0; carry <= 0; end
-    else if (busy) begin phase <= phase + 1'b1; collected <= combined; carry <= chunk[{width}]; end
+    else if ({adder_busy}) begin phase <= phase + 1'b1; collected <= combined; carry <= chunk[{width}]; end
   end
 """
         result = "combined"
     else:
-        partial = "assign busy = 0;"
+        partial = f"assign {adder_busy} = 0;"
+    division_logic = ""
+    division_port = ""
+    if iterative:
+        division_port = ".division_result(division_result),"
+        division_logic = f"""
+  wire adder_busy;
+  wire dividing = {matches(("DIVU", "REMU"))};
+  reg [4:0] digit;
+  reg [31:0] quotient, remainder;
+  wire [31:0] work = digit == 0 ? a : quotient;
+  // Consume the dividend MSB first; the low end of work accumulates quotient bits.
+  wire [31:0] shifted = {{(digit == 0 ? 31'd0 : remainder[30:0]), work[31]}};
+  wire [32:0] difference = {{1'b0,shifted}} - {{1'b0,b}};
+  wire [31:0] next_remainder = difference[32] ? shifted : difference[31:0];
+  wire [31:0] next_quotient = {{work[30:0], !difference[32]}};
+  wire [31:0] division_result = ({matches(("REMU",))}) ? next_remainder : next_quotient;
+  assign busy = adder_busy || (dividing && digit != 31);
+  always @(posedge clk) begin
+    if (reset) digit <= 0;
+    else if (dividing) begin
+      digit <= digit + 1'b1;
+      if (digit != 31) begin quotient <= next_quotient; remainder <= next_remainder; end
+    end
+  end
+"""
     return source + f"""
 module cpu(input clk,reset, input [31:0] entry, opcode, rd, rs, field, bus_data,
            output reg [31:0] pc, output [31:0] address, store_data,
@@ -63,13 +92,14 @@ module cpu(input clk,reset, input [31:0] entry, opcode, rd, rs, field, bus_data,
   wire use_slice = add_op || ({int(shared)} && memory_op);
   wire [31:0] left = a, right = ({matches(("ADD",))}) ? b : field;
   wire busy;
+  {division_logic}
   {partial}
   wire [31:0] sum = {result};
   wire [31:0] effective_address = {"sum" if shared else "a + field"};
   wire [31:0] decoded_pc, value;
   wire wrreg, rd_bus, wr_bus, fault;
   wire [31:0] active_opcode = busy ? {idle} : opcode;
-  control dispatch({decoder_clock} {slot}
+  control dispatch({decoder_clock} {slot} {division_port}
     .opcode(active_opcode), .pc(pc), .d(d), .a(a), .b(b), .data_sum(sum), .effective_address(effective_address),
     .immediate(field), .target(({matches(("LINK",))}) ? rs : field), .selector(rs[0]),
     .bus_data(bus_data), .next_pc(decoded_pc), .result(value), .address(address), .store_data(store_data),
@@ -141,9 +171,9 @@ def execute(command, folder):
 
 
 def trial(job):
-    cpu, width, shared, folder, dimensions, tools, bench = job
+    cpu, width, shared, divider, folder, dimensions, tools, bench = job
     folder.mkdir()
-    (folder/"core.sv").write_text(core(cpu,width,shared))
+    (folder/"core.sv").write_text(core(cpu,width,shared,divider))
     rom,writes,cases = dimensions
     compiler,runner,synthesis = tools
     cmd = [compiler]
@@ -164,7 +194,7 @@ def trial(job):
     depth = re.search(r"Longest topological path in cpu \(length=(\d+)\)",stats)
     if not cells or not depth:
         raise RuntimeError("Unrecognized synthesis statistics: "+stats[:1500])
-    return dict(key=cpu["key"],width=width,shared=shared,cycles=sum(samples),case_cycles=samples,cells=cells,
+    return dict(key=cpu["key"],width=width,shared=shared,divider=divider,cycles=sum(samples),case_cycles=samples,cells=cells,
                 depth=int(depth[1]))
 
 
@@ -175,6 +205,9 @@ def qualify(scratch, machines, images, workloads, config, root):
         raise ValueError("adder_bits must contain distinct power-of-two widths from 1 through 32")
     if not modes or len(set(modes))!=len(modes) or set(modes)-{"shared","dedicated"}:
         raise ValueError("address_adder must contain distinct shared or dedicated choices")
+    dividers = config.get("divider", ["combinational"])
+    if not dividers or len(set(dividers)) != len(dividers) or set(dividers) - {"combinational", "iterative32"}:
+        raise ValueError("divider must contain distinct combinational or iterative32 choices")
     tools = [tool(n,root) for n in ("iverilog","vvp","yosys")]
     jobs = []
     for index,(cpu,outcomes) in enumerate(machines):
@@ -183,8 +216,9 @@ def qualify(scratch, machines, images, workloads, config, root):
         dimensions = prepare_vectors(cpu,outcomes,images,workloads,folder)
         for width in widths:
             for mode in modes:
-                jobs.append((cpu,width,mode=="shared",folder/f"{width}-{mode}",dimensions,tools,
-                             Path(__file__).with_name("hardware_tb.sv")))
+                for divider in dividers if {"DIVU","REMU"}.intersection(cpu["isa"]) else ["combinational"]:
+                    jobs.append((cpu,width,mode=="shared",divider,folder/f"{width}-{mode}-{divider}",dimensions,
+                                 tools,Path(__file__).with_name("hardware_tb.sv")))
     print(f"Starting {len(jobs)} RTL simulations and syntheses",flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
         yield from pool.map(trial,jobs)

@@ -70,13 +70,13 @@ def render(snapshot, destination):
             "", "Sorted by cycles × depth, a relative time estimate assuming one delay unit per generic logic cell. "
             "Register setup, wiring and external zero-wait instruction/data memory delays are excluded. "
             "Cells count synthesized logic and flip-flops equally. Physical area, nanoseconds and transistor count are unmeasured.",
-            "", "| Processor | Address adder | Data adder bits | Simulated cycles | Generic cells | Flip-flops included | Logic depth | Cycles × depth |",
-            "|---|---|---:|---:|---:|---:|---:|---:|"])
+            "", "| Processor | Address adder | Data adder bits | [Divider](../README.md#divider-implementations) | Simulated cycles | Generic cells | Flip-flops included | Logic depth | Cycles × depth |",
+            "|---|---|---:|---|---:|---:|---:|---:|---:|"])
         for h in sorted(implementations,key=lambda h:(h["cycles"]*h["depth"],sum(h["cells"].values()),h["key"])):
             key = h["key"]
             cpu = eligible[key]["cpu"]
             sections.append(f"| [{cpu['id']} · {cpu['ram_bytes']} B](#cpu-{ids[key]}) | "
-                            f"{'shared' if h['shared'] else 'dedicated'} | {h['width']} | {h['cycles']:,} | "
+                            f"{'shared' if h['shared'] else 'dedicated'} | {h['width']} | {h.get('divider','combinational')} | {h['cycles']:,} | "
                             f"{sum(h['cells'].values()):,} | {sum(n for k,n in h['cells'].items() if 'DFF' in k):,} | "
                             f"{h['depth']} | {h['cycles']*h['depth']:,} |")
     sections.extend(["", "## Timing assumptions", "",

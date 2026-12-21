@@ -43,5 +43,11 @@ with gzip.open("files/matrix/latest.jsonl.gz", "rt") as source:
 summary = next(row for row in records if row["type"] == "summary")
 key = summary["rankings"]["sequential"][0][1]
 cpu = next(row["cpu"] for row in records if row["type"] == "candidate" and row["cpu"]["key"] == key)
-Path("files/matrix/core.sv").write_text(core(cpu, width=8, shared=True))
+Path("files/matrix/core.sv").write_text(core(cpu, width=8, shared=True, divider="iterative32"))
 ```
+
+## Divider implementations
+
+The [matrix](matrix.json) crosses the adder choices with two unsigned divider implementations for every eligible machine exposing [DIVU](docs/instructions.md#op-divu) or [REMU](docs/instructions.md#op-remu). Both execute the same compiled program. The combinational unit completes either instruction in one clock. The iterative32 unit computes one quotient bit per clock, reusing a subtractor and storing the partial quotient and remainder. The register file and instruction address stay fixed until the 32nd clock. A zero divisor produces an all-ones quotient or the original dividend as the remainder. The generic cell counts include the iteration counter, temporary registers, selection logic and routing gates. [Compare all complete cores](docs/RESULTS.md#hardware-comparison).
+
+Read a matched comparison by holding processor, RAM, data-adder width and address adder fixed. If the program executes the two division instructions a combined N times, the iterative implementation should take exactly 31 × N additional clock cycles. Compare the complete core's cell count and cycles × logic depth to determine whether the longer instruction pays off at the application level.

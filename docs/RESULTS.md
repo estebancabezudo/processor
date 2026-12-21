@@ -76,204 +76,396 @@ Ordered by total [modeled clock cycles](../README.md#reading-the-results) in the
 
 ## Hardware comparison
 
-192 complete processor circuits ran the compiled inputs. Every row passed the peripheral trace, RAM write sequence and retired instruction count for every input.
+384 complete processor circuits ran the compiled inputs. Every row passed the peripheral trace, RAM write sequence and retired instruction count for every input.
 
 Sorted by cycles × depth, a relative time estimate assuming one delay unit per generic logic cell. Register setup, wiring and external zero-wait instruction/data memory delays are excluded. Cells count synthesized logic and flip-flops equally. Physical area, nanoseconds and transistor count are unmeasured.
 
-| Processor | Address adder | Data adder bits | Simulated cycles | Generic cells | Flip-flops included | Logic depth | Cycles × depth |
-|---|---|---:|---:|---:|---:|---:|---:|
-| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 32 | 48,406 | 21,900 | 1,056 | 577 | 27,930,262 |
-| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 32 | 48,406 | 21,902 | 1,056 | 577 | 27,930,262 |
-| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 32 | 48,406 | 22,120 | 1,056 | 577 | 27,930,262 |
-| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 32 | 48,406 | 22,122 | 1,056 | 577 | 27,930,262 |
-| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 32 | 48,434 | 26,247 | 1,392 | 577 | 27,946,418 |
-| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 32 | 48,434 | 26,249 | 1,392 | 577 | 27,946,418 |
-| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 32 | 48,434 | 26,250 | 1,392 | 577 | 27,946,418 |
-| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 32 | 48,434 | 26,252 | 1,392 | 577 | 27,946,418 |
-| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 32 | 48,406 | 26,073 | 2,080 | 578 | 27,978,668 |
-| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 32 | 48,406 | 26,293 | 2,080 | 578 | 27,978,668 |
-| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 32 | 48,434 | 30,415 | 2,416 | 578 | 27,994,852 |
-| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 32 | 48,434 | 30,849 | 2,416 | 578 | 27,994,852 |
-| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 32 | 48,844 | 22,021 | 1,056 | 577 | 28,182,988 |
-| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 32 | 48,844 | 22,023 | 1,056 | 577 | 28,182,988 |
-| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 32 | 48,844 | 22,241 | 1,056 | 577 | 28,182,988 |
-| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 32 | 48,844 | 22,243 | 1,056 | 577 | 28,182,988 |
-| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 32 | 48,844 | 26,194 | 2,080 | 578 | 28,231,832 |
-| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 32 | 48,844 | 26,414 | 2,080 | 578 | 28,231,832 |
-| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 32 | 48,872 | 26,417 | 1,392 | 578 | 28,248,016 |
-| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 32 | 48,872 | 26,421 | 1,392 | 578 | 28,248,016 |
-| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 32 | 48,872 | 26,426 | 1,392 | 578 | 28,248,016 |
-| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 32 | 48,872 | 26,429 | 1,392 | 578 | 28,248,016 |
-| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 32 | 48,872 | 29,847 | 2,416 | 579 | 28,296,888 |
-| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 32 | 48,872 | 30,577 | 2,416 | 579 | 28,296,888 |
-| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 32 | 49,173 | 24,026 | 1,089 | 577 | 28,372,821 |
-| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 32 | 49,173 | 24,028 | 1,089 | 577 | 28,372,821 |
-| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 32 | 49,173 | 24,246 | 1,089 | 577 | 28,372,821 |
-| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 32 | 49,173 | 24,248 | 1,089 | 577 | 28,372,821 |
-| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 32 | 49,173 | 28,199 | 2,113 | 578 | 28,421,994 |
-| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 32 | 49,173 | 28,419 | 2,113 | 578 | 28,421,994 |
-| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 32 | 49,611 | 24,146 | 1,089 | 577 | 28,625,547 |
-| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 32 | 49,611 | 24,148 | 1,089 | 577 | 28,625,547 |
-| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 32 | 49,611 | 24,366 | 1,089 | 577 | 28,625,547 |
-| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 32 | 49,611 | 24,368 | 1,089 | 577 | 28,625,547 |
-| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 32 | 49,675 | 25,320 | 1,161 | 577 | 28,662,475 |
-| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 32 | 49,675 | 25,501 | 1,161 | 577 | 28,662,475 |
-| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 32 | 49,675 | 25,680 | 1,161 | 577 | 28,662,475 |
-| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 32 | 49,675 | 25,755 | 1,161 | 577 | 28,662,475 |
-| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 32 | 49,611 | 28,319 | 2,113 | 578 | 28,675,158 |
-| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 32 | 49,611 | 28,539 | 2,113 | 578 | 28,675,158 |
-| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 32 | 49,675 | 29,486 | 2,185 | 578 | 28,712,150 |
-| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 32 | 49,675 | 29,762 | 2,185 | 578 | 28,712,150 |
-| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 32 | 50,113 | 25,438 | 1,161 | 577 | 28,915,201 |
-| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 32 | 50,113 | 25,697 | 1,161 | 577 | 28,915,201 |
-| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 32 | 50,113 | 25,754 | 1,161 | 577 | 28,915,201 |
-| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 32 | 50,113 | 25,965 | 1,161 | 577 | 28,915,201 |
-| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 32 | 50,113 | 29,612 | 2,185 | 578 | 28,965,314 |
-| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 32 | 50,113 | 29,814 | 2,185 | 578 | 28,965,314 |
-| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 32 | 66,510 | 21,700 | 1,056 | 577 | 38,376,270 |
-| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 32 | 66,510 | 21,702 | 1,056 | 577 | 38,376,270 |
-| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 32 | 66,510 | 21,920 | 1,056 | 577 | 38,376,270 |
-| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 32 | 66,510 | 21,922 | 1,056 | 577 | 38,376,270 |
-| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 32 | 66,538 | 24,037 | 1,392 | 577 | 38,392,426 |
-| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 32 | 66,538 | 24,039 | 1,392 | 577 | 38,392,426 |
-| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 32 | 66,538 | 24,257 | 1,392 | 577 | 38,392,426 |
-| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 32 | 66,538 | 24,259 | 1,392 | 577 | 38,392,426 |
-| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 32 | 66,510 | 25,873 | 2,080 | 578 | 38,442,780 |
-| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 32 | 66,510 | 26,093 | 2,080 | 578 | 38,442,780 |
-| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 32 | 66,538 | 28,430 | 2,416 | 578 | 38,458,964 |
-| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 32 | 66,538 | 28,440 | 2,416 | 578 | 38,458,964 |
-| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 32 | 66,948 | 21,818 | 1,056 | 577 | 38,628,996 |
-| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 32 | 66,948 | 21,820 | 1,056 | 577 | 38,628,996 |
-| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 32 | 66,948 | 22,038 | 1,056 | 577 | 38,628,996 |
-| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 32 | 66,948 | 22,040 | 1,056 | 577 | 38,628,996 |
-| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 32 | 66,976 | 24,209 | 1,392 | 577 | 38,645,152 |
-| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 32 | 66,976 | 24,217 | 1,392 | 577 | 38,645,152 |
-| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 32 | 66,976 | 24,429 | 1,392 | 577 | 38,645,152 |
-| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 32 | 66,976 | 24,437 | 1,392 | 577 | 38,645,152 |
-| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 32 | 66,948 | 25,991 | 2,080 | 578 | 38,695,944 |
-| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 32 | 66,948 | 26,211 | 2,080 | 578 | 38,695,944 |
-| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 32 | 66,976 | 28,388 | 2,416 | 578 | 38,712,128 |
-| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 32 | 66,976 | 28,733 | 2,416 | 578 | 38,712,128 |
-| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 32 | 67,277 | 22,404 | 1,089 | 577 | 38,818,829 |
-| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 32 | 67,277 | 22,406 | 1,089 | 577 | 38,818,829 |
-| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 32 | 67,277 | 22,624 | 1,089 | 577 | 38,818,829 |
-| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 32 | 67,277 | 22,626 | 1,089 | 577 | 38,818,829 |
-| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 32 | 67,277 | 26,577 | 2,113 | 578 | 38,886,106 |
-| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 32 | 67,277 | 26,797 | 2,113 | 578 | 38,886,106 |
-| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 32 | 67,715 | 22,521 | 1,089 | 577 | 39,071,555 |
-| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 32 | 67,715 | 22,523 | 1,089 | 577 | 39,071,555 |
-| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 32 | 67,715 | 22,741 | 1,089 | 577 | 39,071,555 |
-| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 32 | 67,715 | 22,743 | 1,089 | 577 | 39,071,555 |
-| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 32 | 67,779 | 23,110 | 1,161 | 577 | 39,108,483 |
-| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 32 | 67,779 | 23,511 | 1,161 | 577 | 39,108,483 |
-| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 32 | 67,779 | 23,627 | 1,161 | 577 | 39,108,483 |
-| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 32 | 67,779 | 23,823 | 1,161 | 577 | 39,108,483 |
-| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 32 | 67,715 | 26,694 | 2,113 | 578 | 39,139,270 |
-| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 32 | 67,715 | 26,914 | 2,113 | 578 | 39,139,270 |
-| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 32 | 67,779 | 27,397 | 2,185 | 578 | 39,176,262 |
-| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 32 | 67,779 | 27,501 | 2,185 | 578 | 39,176,262 |
-| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 32 | 68,217 | 23,228 | 1,161 | 577 | 39,361,209 |
-| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 32 | 68,217 | 23,876 | 1,161 | 577 | 39,361,209 |
-| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 32 | 68,217 | 24,037 | 1,161 | 577 | 39,361,209 |
-| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 32 | 68,217 | 24,257 | 1,161 | 577 | 39,361,209 |
-| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 32 | 68,217 | 27,618 | 2,185 | 578 | 39,429,426 |
-| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 32 | 68,217 | 27,712 | 2,185 | 578 | 39,429,426 |
-| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 8 | 72,587 | 24,306 | 1,427 | 577 | 41,882,699 |
-| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 8 | 72,587 | 24,308 | 1,427 | 577 | 41,882,699 |
-| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 8 | 72,587 | 28,484 | 2,451 | 578 | 41,955,286 |
-| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 8 | 72,825 | 22,944 | 1,124 | 577 | 42,020,025 |
-| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 8 | 72,825 | 22,946 | 1,124 | 577 | 42,020,025 |
-| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 8 | 72,825 | 27,117 | 2,148 | 578 | 42,092,850 |
-| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 8 | 73,828 | 25,461 | 1,196 | 577 | 42,598,756 |
-| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 8 | 73,828 | 25,463 | 1,196 | 577 | 42,598,756 |
-| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 8 | 73,828 | 29,476 | 2,220 | 578 | 42,672,584 |
-| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 8 | 74,339 | 24,473 | 1,427 | 578 | 42,967,942 |
-| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 8 | 74,339 | 24,485 | 1,427 | 578 | 42,967,942 |
-| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 8 | 74,577 | 23,067 | 1,124 | 577 | 43,030,929 |
-| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 8 | 74,577 | 23,069 | 1,124 | 577 | 43,030,929 |
-| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 8 | 74,339 | 28,644 | 2,451 | 579 | 43,042,281 |
-| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 8 | 74,577 | 27,240 | 2,148 | 578 | 43,105,506 |
-| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 8 | 75,580 | 25,574 | 1,196 | 577 | 43,609,660 |
-| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 8 | 75,580 | 25,581 | 1,196 | 577 | 43,609,660 |
-| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 8 | 75,580 | 29,477 | 2,220 | 578 | 43,685,240 |
-| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 8 | 77,203 | 22,255 | 1,091 | 577 | 44,546,131 |
-| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 8 | 77,203 | 22,257 | 1,091 | 577 | 44,546,131 |
-| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 8 | 77,203 | 26,428 | 2,115 | 578 | 44,623,334 |
-| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 8 | 77,978 | 24,087 | 1,427 | 577 | 44,993,306 |
-| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 8 | 77,978 | 24,089 | 1,427 | 577 | 44,993,306 |
-| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 8 | 77,978 | 28,260 | 2,451 | 578 | 45,071,284 |
-| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 8 | 78,955 | 22,379 | 1,091 | 577 | 45,557,035 |
-| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 8 | 78,955 | 22,381 | 1,091 | 577 | 45,557,035 |
-| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 8 | 78,955 | 26,552 | 2,115 | 578 | 45,635,990 |
-| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 8 | 79,073 | 24,254 | 1,427 | 578 | 45,704,194 |
-| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 8 | 79,073 | 24,266 | 1,427 | 578 | 45,704,194 |
-| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 8 | 79,219 | 23,156 | 1,196 | 577 | 45,709,363 |
-| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 8 | 79,219 | 23,158 | 1,196 | 577 | 45,709,363 |
-| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 8 | 79,073 | 28,425 | 2,451 | 579 | 45,783,267 |
-| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 8 | 79,219 | 27,329 | 2,220 | 578 | 45,788,582 |
-| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 8 | 80,314 | 23,269 | 1,196 | 577 | 46,341,178 |
-| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 8 | 80,314 | 23,276 | 1,196 | 577 | 46,341,178 |
-| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 8 | 80,314 | 27,440 | 2,220 | 578 | 46,421,492 |
-| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 8 | 82,431 | 22,725 | 1,124 | 577 | 47,562,687 |
-| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 8 | 82,431 | 22,727 | 1,124 | 577 | 47,562,687 |
-| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 8 | 82,431 | 26,898 | 2,148 | 578 | 47,645,118 |
-| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 8 | 83,526 | 22,848 | 1,124 | 577 | 48,194,502 |
-| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 8 | 83,526 | 22,850 | 1,124 | 577 | 48,194,502 |
-| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 8 | 83,526 | 27,021 | 2,148 | 578 | 48,278,028 |
-| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 8 | 84,604 | 22,036 | 1,091 | 577 | 48,816,508 |
-| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 8 | 84,604 | 22,038 | 1,091 | 577 | 48,816,508 |
-| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 8 | 84,604 | 26,209 | 2,115 | 578 | 48,901,112 |
-| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 8 | 85,699 | 22,160 | 1,091 | 577 | 49,448,323 |
-| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 8 | 85,699 | 22,162 | 1,091 | 577 | 49,448,323 |
-| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 8 | 85,699 | 26,333 | 2,115 | 578 | 49,534,022 |
-| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 8 | 106,798 | 24,107 | 1,427 | 577 | 61,622,446 |
-| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 8 | 106,798 | 24,110 | 1,427 | 577 | 61,622,446 |
-| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 8 | 106,798 | 28,278 | 2,451 | 578 | 61,729,244 |
-| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 8 | 107,036 | 22,744 | 1,124 | 577 | 61,759,772 |
-| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 8 | 107,036 | 22,746 | 1,124 | 577 | 61,759,772 |
-| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 8 | 107,036 | 26,917 | 2,148 | 578 | 61,866,808 |
-| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 8 | 108,039 | 23,472 | 1,196 | 577 | 62,338,503 |
-| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 8 | 108,039 | 23,475 | 1,196 | 577 | 62,338,503 |
-| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 8 | 108,039 | 28,083 | 2,220 | 578 | 62,446,542 |
-| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 8 | 108,550 | 24,289 | 1,427 | 577 | 62,633,350 |
-| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 8 | 108,550 | 24,290 | 1,427 | 577 | 62,633,350 |
-| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 8 | 108,550 | 28,448 | 2,451 | 578 | 62,741,900 |
-| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 8 | 108,788 | 22,864 | 1,124 | 577 | 62,770,676 |
-| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 8 | 108,788 | 22,866 | 1,124 | 577 | 62,770,676 |
-| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 8 | 108,788 | 27,037 | 2,148 | 578 | 62,879,464 |
-| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 8 | 109,791 | 23,598 | 1,196 | 577 | 63,349,407 |
-| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 8 | 109,791 | 23,598 | 1,196 | 577 | 63,349,407 |
-| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 8 | 109,791 | 28,044 | 2,220 | 578 | 63,459,198 |
-| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 8 | 111,414 | 22,057 | 1,091 | 577 | 64,285,878 |
-| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 8 | 111,414 | 22,059 | 1,091 | 577 | 64,285,878 |
-| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 8 | 111,414 | 26,230 | 2,115 | 578 | 64,397,292 |
-| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 8 | 112,189 | 23,888 | 1,427 | 577 | 64,733,053 |
-| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 8 | 112,189 | 23,892 | 1,427 | 577 | 64,733,053 |
-| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 8 | 112,189 | 28,059 | 2,451 | 578 | 64,845,242 |
-| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 8 | 113,166 | 22,176 | 1,091 | 577 | 65,296,782 |
-| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 8 | 113,166 | 22,178 | 1,091 | 577 | 65,296,782 |
-| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 8 | 113,284 | 24,070 | 1,427 | 577 | 65,364,868 |
-| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 8 | 113,284 | 24,071 | 1,427 | 577 | 65,364,868 |
-| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 8 | 113,166 | 26,349 | 2,115 | 578 | 65,409,948 |
-| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 8 | 113,430 | 22,957 | 1,196 | 577 | 65,449,110 |
-| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 8 | 113,430 | 22,961 | 1,196 | 577 | 65,449,110 |
-| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 8 | 113,284 | 28,229 | 2,451 | 578 | 65,478,152 |
-| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 8 | 113,430 | 27,128 | 2,220 | 578 | 65,562,540 |
-| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 8 | 114,525 | 23,083 | 1,196 | 577 | 66,080,925 |
-| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 8 | 114,525 | 23,083 | 1,196 | 577 | 66,080,925 |
-| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 8 | 114,525 | 27,239 | 2,220 | 578 | 66,195,450 |
-| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 8 | 116,642 | 22,525 | 1,124 | 577 | 67,302,434 |
-| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 8 | 116,642 | 22,527 | 1,124 | 577 | 67,302,434 |
-| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 8 | 116,642 | 26,698 | 2,148 | 578 | 67,419,076 |
-| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 8 | 117,737 | 22,645 | 1,124 | 577 | 67,934,249 |
-| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 8 | 117,737 | 22,647 | 1,124 | 577 | 67,934,249 |
-| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 8 | 117,737 | 26,818 | 2,148 | 578 | 68,051,986 |
-| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 8 | 118,815 | 21,838 | 1,091 | 577 | 68,556,255 |
-| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 8 | 118,815 | 21,840 | 1,091 | 577 | 68,556,255 |
-| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 8 | 118,815 | 26,011 | 2,115 | 578 | 68,675,070 |
-| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 8 | 119,910 | 21,957 | 1,091 | 577 | 69,188,070 |
-| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 8 | 119,910 | 21,959 | 1,091 | 577 | 69,188,070 |
-| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 8 | 119,910 | 26,130 | 2,115 | 578 | 69,307,980 |
+| Processor | Address adder | Data adder bits | [Divider](../README.md#divider-implementations) | Simulated cycles | Generic cells | Flip-flops included | Logic depth | Cycles × depth |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 32 | iterative32 | 49,615 | 14,397 | 1,124 | 56 | 2,778,440 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 32 | iterative32 | 49,615 | 14,399 | 1,124 | 56 | 2,778,440 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 32 | iterative32 | 49,615 | 14,617 | 1,124 | 56 | 2,778,440 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 32 | iterative32 | 49,615 | 14,619 | 1,124 | 56 | 2,778,440 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 32 | iterative32 | 50,053 | 14,517 | 1,124 | 56 | 2,802,968 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 32 | iterative32 | 50,053 | 14,519 | 1,124 | 56 | 2,802,968 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 32 | iterative32 | 50,053 | 14,737 | 1,124 | 56 | 2,802,968 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 32 | iterative32 | 50,053 | 14,739 | 1,124 | 56 | 2,802,968 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 32 | iterative32 | 50,382 | 15,083 | 1,157 | 56 | 2,821,392 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 32 | iterative32 | 50,382 | 15,085 | 1,157 | 56 | 2,821,392 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 32 | iterative32 | 50,382 | 15,303 | 1,157 | 56 | 2,821,392 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 32 | iterative32 | 50,382 | 15,305 | 1,157 | 56 | 2,821,392 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 32 | iterative32 | 49,615 | 18,570 | 2,148 | 57 | 2,828,055 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 32 | iterative32 | 49,615 | 18,790 | 2,148 | 57 | 2,828,055 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 32 | iterative32 | 50,820 | 15,203 | 1,157 | 56 | 2,845,920 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 32 | iterative32 | 50,820 | 15,205 | 1,157 | 56 | 2,845,920 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 32 | iterative32 | 50,820 | 15,423 | 1,157 | 56 | 2,845,920 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 32 | iterative32 | 50,820 | 15,425 | 1,157 | 56 | 2,845,920 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 32 | iterative32 | 50,053 | 18,690 | 2,148 | 57 | 2,853,021 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 32 | iterative32 | 50,053 | 18,910 | 2,148 | 57 | 2,853,021 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 32 | iterative32 | 50,382 | 19,256 | 2,181 | 57 | 2,871,774 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 32 | iterative32 | 50,382 | 19,476 | 2,181 | 57 | 2,871,774 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 32 | iterative32 | 50,820 | 19,376 | 2,181 | 57 | 2,896,740 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 32 | iterative32 | 50,820 | 19,596 | 2,181 | 57 | 2,896,740 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 32 | iterative32 | 50,884 | 17,601 | 1,229 | 68 | 3,460,112 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 32 | iterative32 | 50,884 | 17,603 | 1,229 | 68 | 3,460,112 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 32 | iterative32 | 50,884 | 18,038 | 1,229 | 68 | 3,460,112 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 32 | iterative32 | 50,884 | 18,040 | 1,229 | 68 | 3,460,112 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 32 | iterative32 | 50,884 | 21,760 | 2,253 | 68 | 3,460,112 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 32 | iterative32 | 50,884 | 22,197 | 2,253 | 68 | 3,460,112 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 32 | iterative32 | 51,322 | 17,710 | 1,229 | 68 | 3,489,896 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 32 | iterative32 | 51,322 | 17,722 | 1,229 | 68 | 3,489,896 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 32 | iterative32 | 51,322 | 18,147 | 1,229 | 68 | 3,489,896 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 32 | iterative32 | 51,322 | 18,159 | 1,229 | 68 | 3,489,896 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 32 | iterative32 | 51,322 | 22,191 | 2,253 | 68 | 3,489,896 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 32 | iterative32 | 51,322 | 22,318 | 2,253 | 68 | 3,489,896 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 32 | iterative32 | 49,643 | 18,174 | 1,460 | 72 | 3,574,296 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 32 | iterative32 | 49,643 | 18,331 | 1,460 | 72 | 3,574,296 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 32 | iterative32 | 49,643 | 19,058 | 1,460 | 72 | 3,574,296 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 32 | iterative32 | 49,643 | 19,253 | 1,460 | 72 | 3,574,296 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 32 | iterative32 | 49,643 | 22,715 | 2,484 | 72 | 3,574,296 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 32 | iterative32 | 49,643 | 23,134 | 2,484 | 72 | 3,574,296 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 32 | iterative32 | 50,081 | 18,502 | 1,460 | 72 | 3,605,832 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 32 | iterative32 | 50,081 | 18,716 | 1,460 | 72 | 3,605,832 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 32 | iterative32 | 50,081 | 18,768 | 1,460 | 72 | 3,605,832 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 32 | iterative32 | 50,081 | 19,539 | 1,460 | 72 | 3,605,832 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 32 | iterative32 | 50,081 | 22,795 | 2,484 | 72 | 3,605,832 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 32 | iterative32 | 50,081 | 23,181 | 2,484 | 72 | 3,605,832 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 32 | iterative32 | 67,719 | 14,192 | 1,124 | 56 | 3,792,264 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 32 | iterative32 | 67,719 | 14,194 | 1,124 | 56 | 3,792,264 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 32 | iterative32 | 67,719 | 14,412 | 1,124 | 56 | 3,792,264 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 32 | iterative32 | 67,719 | 14,414 | 1,124 | 56 | 3,792,264 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 32 | iterative32 | 68,157 | 14,312 | 1,124 | 56 | 3,816,792 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 32 | iterative32 | 68,157 | 14,314 | 1,124 | 56 | 3,816,792 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 32 | iterative32 | 68,157 | 14,532 | 1,124 | 56 | 3,816,792 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 32 | iterative32 | 68,157 | 14,534 | 1,124 | 56 | 3,816,792 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 32 | iterative32 | 68,486 | 14,880 | 1,157 | 56 | 3,835,216 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 32 | iterative32 | 68,486 | 14,882 | 1,157 | 56 | 3,835,216 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 32 | iterative32 | 68,486 | 15,100 | 1,157 | 56 | 3,835,216 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 32 | iterative32 | 68,486 | 15,102 | 1,157 | 56 | 3,835,216 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 32 | iterative32 | 68,924 | 15,000 | 1,157 | 56 | 3,859,744 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 32 | iterative32 | 68,924 | 15,002 | 1,157 | 56 | 3,859,744 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 32 | iterative32 | 68,924 | 15,220 | 1,157 | 56 | 3,859,744 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 32 | iterative32 | 68,924 | 15,222 | 1,157 | 56 | 3,859,744 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 32 | iterative32 | 67,719 | 18,365 | 2,148 | 57 | 3,859,983 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 32 | iterative32 | 67,719 | 18,585 | 2,148 | 57 | 3,859,983 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 32 | iterative32 | 68,157 | 18,485 | 2,148 | 57 | 3,884,949 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 32 | iterative32 | 68,157 | 18,705 | 2,148 | 57 | 3,884,949 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 32 | iterative32 | 68,486 | 19,053 | 2,181 | 57 | 3,903,702 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 32 | iterative32 | 68,486 | 19,273 | 2,181 | 57 | 3,903,702 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 32 | iterative32 | 68,924 | 19,173 | 2,181 | 57 | 3,928,668 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 32 | iterative32 | 68,924 | 19,393 | 2,181 | 57 | 3,928,668 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 8 | iterative32 | 74,034 | 16,802 | 1,192 | 56 | 4,145,904 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 8 | iterative32 | 74,034 | 16,804 | 1,192 | 56 | 4,145,904 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 8 | iterative32 | 74,034 | 20,975 | 2,216 | 57 | 4,219,938 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 8 | iterative32 | 75,786 | 16,922 | 1,192 | 56 | 4,244,016 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 8 | iterative32 | 75,786 | 16,924 | 1,192 | 56 | 4,244,016 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 8 | iterative32 | 75,786 | 21,095 | 2,216 | 57 | 4,319,802 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 8 | iterative32 | 78,412 | 14,662 | 1,159 | 56 | 4,391,072 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 8 | iterative32 | 78,412 | 14,664 | 1,159 | 56 | 4,391,072 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 8 | iterative32 | 78,412 | 18,835 | 2,183 | 57 | 4,469,484 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 8 | iterative32 | 80,164 | 14,782 | 1,159 | 56 | 4,489,184 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 8 | iterative32 | 80,164 | 14,784 | 1,159 | 56 | 4,489,184 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 8 | iterative32 | 80,164 | 18,955 | 2,183 | 57 | 4,569,348 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 32 | iterative32 | 68,988 | 15,605 | 1,229 | 68 | 4,691,184 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 32 | iterative32 | 68,988 | 15,607 | 1,229 | 68 | 4,691,184 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 32 | iterative32 | 68,988 | 15,825 | 1,229 | 68 | 4,691,184 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 32 | iterative32 | 68,988 | 15,827 | 1,229 | 68 | 4,691,184 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 32 | iterative32 | 68,988 | 19,778 | 2,253 | 68 | 4,691,184 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 32 | iterative32 | 68,988 | 19,998 | 2,253 | 68 | 4,691,184 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 32 | iterative32 | 69,426 | 15,722 | 1,229 | 68 | 4,720,968 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 32 | iterative32 | 69,426 | 15,735 | 1,229 | 68 | 4,720,968 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 32 | iterative32 | 69,426 | 15,942 | 1,229 | 68 | 4,720,968 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 32 | iterative32 | 69,426 | 15,947 | 1,229 | 68 | 4,720,968 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 32 | iterative32 | 69,426 | 20,113 | 2,253 | 68 | 4,720,968 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 32 | iterative32 | 69,426 | 20,167 | 2,253 | 68 | 4,720,968 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 8 | iterative32 | 85,813 | 14,443 | 1,159 | 56 | 4,805,528 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 8 | iterative32 | 85,813 | 14,445 | 1,159 | 56 | 4,805,528 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 8 | iterative32 | 86,908 | 14,563 | 1,159 | 56 | 4,866,848 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 8 | iterative32 | 86,908 | 14,565 | 1,159 | 56 | 4,866,848 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 32 | iterative32 | 67,747 | 16,417 | 1,460 | 72 | 4,877,784 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 32 | iterative32 | 67,747 | 16,575 | 1,460 | 72 | 4,877,784 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 32 | iterative32 | 67,747 | 16,684 | 1,460 | 72 | 4,877,784 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 32 | iterative32 | 67,747 | 16,687 | 1,460 | 72 | 4,877,784 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 32 | iterative32 | 67,747 | 20,768 | 2,484 | 72 | 4,877,784 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 32 | iterative32 | 67,747 | 20,988 | 2,484 | 72 | 4,877,784 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 8 | iterative32 | 85,813 | 18,616 | 2,183 | 57 | 4,891,341 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 32 | iterative32 | 68,185 | 16,598 | 1,460 | 72 | 4,909,320 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 32 | iterative32 | 68,185 | 16,857 | 1,460 | 72 | 4,909,320 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 32 | iterative32 | 68,185 | 16,945 | 1,460 | 72 | 4,909,320 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 32 | iterative32 | 68,185 | 17,211 | 1,460 | 72 | 4,909,320 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 32 | iterative32 | 68,185 | 20,829 | 2,484 | 72 | 4,909,320 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 32 | iterative32 | 68,185 | 21,025 | 2,484 | 72 | 4,909,320 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 8 | iterative32 | 83,640 | 16,583 | 1,192 | 59 | 4,934,760 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 8 | iterative32 | 83,640 | 16,585 | 1,192 | 59 | 4,934,760 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 8 | iterative32 | 86,908 | 18,736 | 2,183 | 57 | 4,953,756 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 8 | iterative32 | 84,735 | 16,703 | 1,192 | 59 | 4,999,365 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 8 | iterative32 | 84,735 | 16,705 | 1,192 | 59 | 4,999,365 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 8 | iterative32 | 83,640 | 20,756 | 2,216 | 60 | 5,018,400 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 8 | iterative32 | 84,735 | 20,876 | 2,216 | 60 | 5,084,100 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 8 | iterative32 | 75,037 | 15,766 | 1,264 | 69 | 5,177,553 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 8 | iterative32 | 75,037 | 15,768 | 1,264 | 69 | 5,177,553 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 8 | iterative32 | 75,037 | 19,939 | 2,288 | 69 | 5,177,553 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 8 | iterative32 | 76,789 | 15,889 | 1,264 | 69 | 5,298,441 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 8 | iterative32 | 76,789 | 15,890 | 1,264 | 69 | 5,298,441 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 8 | iterative32 | 76,789 | 20,067 | 2,288 | 69 | 5,298,441 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 8 | iterative32 | 73,796 | 16,696 | 1,495 | 73 | 5,387,108 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 8 | iterative32 | 73,796 | 16,698 | 1,495 | 73 | 5,387,108 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 8 | iterative32 | 73,796 | 20,869 | 2,519 | 73 | 5,387,108 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 8 | iterative32 | 75,548 | 16,878 | 1,495 | 73 | 5,515,004 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 8 | iterative32 | 75,548 | 18,953 | 1,495 | 73 | 5,515,004 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 8 | iterative32 | 75,548 | 21,053 | 2,519 | 73 | 5,515,004 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 8 | iterative32 | 80,428 | 15,547 | 1,264 | 70 | 5,629,960 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 8 | iterative32 | 80,428 | 15,549 | 1,264 | 70 | 5,629,960 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 8 | iterative32 | 80,428 | 19,720 | 2,288 | 70 | 5,629,960 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 8 | iterative32 | 81,523 | 15,670 | 1,264 | 70 | 5,706,610 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 8 | iterative32 | 81,523 | 15,671 | 1,264 | 70 | 5,706,610 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 8 | iterative32 | 81,523 | 19,842 | 2,288 | 70 | 5,706,610 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 8 | iterative32 | 79,187 | 16,477 | 1,495 | 74 | 5,859,838 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 8 | iterative32 | 79,187 | 16,479 | 1,495 | 74 | 5,859,838 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 8 | iterative32 | 79,187 | 20,650 | 2,519 | 74 | 5,859,838 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 8 | iterative32 | 80,282 | 16,659 | 1,495 | 74 | 5,940,868 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 8 | iterative32 | 80,282 | 16,660 | 1,495 | 74 | 5,940,868 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 8 | iterative32 | 80,282 | 20,831 | 2,519 | 74 | 5,940,868 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 8 | iterative32 | 108,245 | 15,145 | 1,192 | 56 | 6,061,720 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 8 | iterative32 | 108,245 | 15,147 | 1,192 | 56 | 6,061,720 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 8 | iterative32 | 109,997 | 15,265 | 1,192 | 56 | 6,159,832 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 8 | iterative32 | 109,997 | 15,267 | 1,192 | 56 | 6,159,832 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 8 | iterative32 | 108,245 | 19,318 | 2,216 | 57 | 6,169,965 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 8 | iterative32 | 109,997 | 19,438 | 2,216 | 57 | 6,269,829 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 8 | iterative32 | 112,623 | 14,457 | 1,159 | 56 | 6,306,888 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 8 | iterative32 | 112,623 | 14,459 | 1,159 | 56 | 6,306,888 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 8 | iterative32 | 114,375 | 14,577 | 1,159 | 56 | 6,405,000 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 8 | iterative32 | 114,375 | 14,579 | 1,159 | 56 | 6,405,000 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 8 | iterative32 | 112,623 | 18,630 | 2,183 | 57 | 6,419,511 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 8 | iterative32 | 114,375 | 18,750 | 2,183 | 57 | 6,519,375 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 8 | iterative32 | 120,024 | 14,238 | 1,159 | 56 | 6,721,344 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 8 | iterative32 | 120,024 | 14,240 | 1,159 | 56 | 6,721,344 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 8 | iterative32 | 121,119 | 14,358 | 1,159 | 56 | 6,782,664 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 8 | iterative32 | 121,119 | 14,360 | 1,159 | 56 | 6,782,664 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 8 | iterative32 | 120,024 | 18,411 | 2,183 | 57 | 6,841,368 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 8 | iterative32 | 121,119 | 18,531 | 2,183 | 57 | 6,903,783 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 8 | iterative32 | 117,851 | 14,926 | 1,192 | 59 | 6,953,209 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 8 | iterative32 | 117,851 | 14,928 | 1,192 | 59 | 6,953,209 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 8 | iterative32 | 118,946 | 15,046 | 1,192 | 59 | 7,017,814 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 8 | iterative32 | 118,946 | 15,048 | 1,192 | 59 | 7,017,814 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 8 | iterative32 | 117,851 | 19,099 | 2,216 | 60 | 7,071,060 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 8 | iterative32 | 118,946 | 19,219 | 2,216 | 60 | 7,136,760 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 8 | iterative32 | 109,248 | 15,570 | 1,264 | 69 | 7,538,112 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 8 | iterative32 | 109,248 | 15,580 | 1,264 | 69 | 7,538,112 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 8 | iterative32 | 109,248 | 19,741 | 2,288 | 69 | 7,538,112 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 8 | iterative32 | 111,000 | 15,689 | 1,264 | 69 | 7,659,000 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 8 | iterative32 | 111,000 | 15,692 | 1,264 | 69 | 7,659,000 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 8 | iterative32 | 111,000 | 19,863 | 2,288 | 69 | 7,659,000 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 8 | iterative32 | 108,007 | 16,510 | 1,495 | 73 | 7,884,511 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 8 | iterative32 | 108,007 | 17,038 | 1,495 | 73 | 7,884,511 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 8 | iterative32 | 108,007 | 20,671 | 2,519 | 73 | 7,884,511 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 8 | iterative32 | 109,759 | 16,675 | 1,495 | 73 | 8,012,407 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 8 | iterative32 | 109,759 | 16,678 | 1,495 | 73 | 8,012,407 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 8 | iterative32 | 109,759 | 20,849 | 2,519 | 73 | 8,012,407 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 8 | iterative32 | 114,639 | 15,351 | 1,264 | 70 | 8,024,730 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 8 | iterative32 | 114,639 | 15,360 | 1,264 | 70 | 8,024,730 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 8 | iterative32 | 114,639 | 19,522 | 2,288 | 70 | 8,024,730 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 8 | iterative32 | 115,734 | 15,470 | 1,264 | 70 | 8,101,380 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 8 | iterative32 | 115,734 | 15,473 | 1,264 | 70 | 8,101,380 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 8 | iterative32 | 115,734 | 19,644 | 2,288 | 70 | 8,101,380 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 8 | iterative32 | 113,398 | 16,281 | 1,495 | 74 | 8,391,452 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 8 | iterative32 | 113,398 | 16,290 | 1,495 | 74 | 8,391,452 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 8 | iterative32 | 113,398 | 20,452 | 2,519 | 74 | 8,391,452 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 8 | iterative32 | 114,493 | 16,456 | 1,495 | 74 | 8,472,482 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 8 | iterative32 | 114,493 | 16,459 | 1,495 | 74 | 8,472,482 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 8 | iterative32 | 114,493 | 20,630 | 2,519 | 74 | 8,472,482 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 32 | combinational | 48,406 | 21,900 | 1,056 | 577 | 27,930,262 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 32 | combinational | 48,406 | 21,902 | 1,056 | 577 | 27,930,262 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 32 | combinational | 48,406 | 22,120 | 1,056 | 577 | 27,930,262 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 32 | combinational | 48,406 | 22,122 | 1,056 | 577 | 27,930,262 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 32 | combinational | 48,434 | 26,247 | 1,392 | 577 | 27,946,418 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 32 | combinational | 48,434 | 26,249 | 1,392 | 577 | 27,946,418 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 32 | combinational | 48,434 | 26,250 | 1,392 | 577 | 27,946,418 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 32 | combinational | 48,434 | 26,252 | 1,392 | 577 | 27,946,418 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 32 | combinational | 48,406 | 26,073 | 2,080 | 578 | 27,978,668 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 32 | combinational | 48,406 | 26,293 | 2,080 | 578 | 27,978,668 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 32 | combinational | 48,434 | 30,415 | 2,416 | 578 | 27,994,852 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 32 | combinational | 48,434 | 30,849 | 2,416 | 578 | 27,994,852 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 32 | combinational | 48,844 | 22,021 | 1,056 | 577 | 28,182,988 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 32 | combinational | 48,844 | 22,023 | 1,056 | 577 | 28,182,988 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 32 | combinational | 48,844 | 22,241 | 1,056 | 577 | 28,182,988 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 32 | combinational | 48,844 | 22,243 | 1,056 | 577 | 28,182,988 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 32 | combinational | 48,844 | 26,194 | 2,080 | 578 | 28,231,832 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 32 | combinational | 48,844 | 26,414 | 2,080 | 578 | 28,231,832 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 32 | combinational | 48,872 | 26,417 | 1,392 | 578 | 28,248,016 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 32 | combinational | 48,872 | 26,421 | 1,392 | 578 | 28,248,016 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 32 | combinational | 48,872 | 26,426 | 1,392 | 578 | 28,248,016 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 32 | combinational | 48,872 | 26,429 | 1,392 | 578 | 28,248,016 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 32 | combinational | 48,872 | 29,847 | 2,416 | 579 | 28,296,888 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 32 | combinational | 48,872 | 30,577 | 2,416 | 579 | 28,296,888 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 32 | combinational | 49,173 | 24,026 | 1,089 | 577 | 28,372,821 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 32 | combinational | 49,173 | 24,028 | 1,089 | 577 | 28,372,821 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 32 | combinational | 49,173 | 24,246 | 1,089 | 577 | 28,372,821 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 32 | combinational | 49,173 | 24,248 | 1,089 | 577 | 28,372,821 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 32 | combinational | 49,173 | 28,199 | 2,113 | 578 | 28,421,994 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 32 | combinational | 49,173 | 28,419 | 2,113 | 578 | 28,421,994 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 32 | combinational | 49,611 | 24,146 | 1,089 | 577 | 28,625,547 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 32 | combinational | 49,611 | 24,148 | 1,089 | 577 | 28,625,547 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 32 | combinational | 49,611 | 24,366 | 1,089 | 577 | 28,625,547 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 32 | combinational | 49,611 | 24,368 | 1,089 | 577 | 28,625,547 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 32 | combinational | 49,675 | 25,320 | 1,161 | 577 | 28,662,475 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 32 | combinational | 49,675 | 25,501 | 1,161 | 577 | 28,662,475 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 32 | combinational | 49,675 | 25,680 | 1,161 | 577 | 28,662,475 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 32 | combinational | 49,675 | 25,755 | 1,161 | 577 | 28,662,475 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 32 | combinational | 49,611 | 28,319 | 2,113 | 578 | 28,675,158 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 32 | combinational | 49,611 | 28,539 | 2,113 | 578 | 28,675,158 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 32 | combinational | 49,675 | 29,486 | 2,185 | 578 | 28,712,150 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 32 | combinational | 49,675 | 29,762 | 2,185 | 578 | 28,712,150 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 32 | combinational | 50,113 | 25,438 | 1,161 | 577 | 28,915,201 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 32 | combinational | 50,113 | 25,697 | 1,161 | 577 | 28,915,201 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 32 | combinational | 50,113 | 25,754 | 1,161 | 577 | 28,915,201 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 32 | combinational | 50,113 | 25,965 | 1,161 | 577 | 28,915,201 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 32 | combinational | 50,113 | 29,612 | 2,185 | 578 | 28,965,314 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 32 | combinational | 50,113 | 29,814 | 2,185 | 578 | 28,965,314 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 32 | combinational | 66,510 | 21,700 | 1,056 | 577 | 38,376,270 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 32 | combinational | 66,510 | 21,702 | 1,056 | 577 | 38,376,270 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 32 | combinational | 66,510 | 21,920 | 1,056 | 577 | 38,376,270 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 32 | combinational | 66,510 | 21,922 | 1,056 | 577 | 38,376,270 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 32 | combinational | 66,538 | 24,037 | 1,392 | 577 | 38,392,426 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 32 | combinational | 66,538 | 24,039 | 1,392 | 577 | 38,392,426 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 32 | combinational | 66,538 | 24,257 | 1,392 | 577 | 38,392,426 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 32 | combinational | 66,538 | 24,259 | 1,392 | 577 | 38,392,426 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 32 | combinational | 66,510 | 25,873 | 2,080 | 578 | 38,442,780 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 32 | combinational | 66,510 | 26,093 | 2,080 | 578 | 38,442,780 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 32 | combinational | 66,538 | 28,430 | 2,416 | 578 | 38,458,964 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 32 | combinational | 66,538 | 28,440 | 2,416 | 578 | 38,458,964 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 32 | combinational | 66,948 | 21,818 | 1,056 | 577 | 38,628,996 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 32 | combinational | 66,948 | 21,820 | 1,056 | 577 | 38,628,996 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 32 | combinational | 66,948 | 22,038 | 1,056 | 577 | 38,628,996 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 32 | combinational | 66,948 | 22,040 | 1,056 | 577 | 38,628,996 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 32 | combinational | 66,976 | 24,209 | 1,392 | 577 | 38,645,152 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 32 | combinational | 66,976 | 24,217 | 1,392 | 577 | 38,645,152 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 32 | combinational | 66,976 | 24,429 | 1,392 | 577 | 38,645,152 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 32 | combinational | 66,976 | 24,437 | 1,392 | 577 | 38,645,152 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 32 | combinational | 66,948 | 25,991 | 2,080 | 578 | 38,695,944 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 32 | combinational | 66,948 | 26,211 | 2,080 | 578 | 38,695,944 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 32 | combinational | 66,976 | 28,388 | 2,416 | 578 | 38,712,128 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 32 | combinational | 66,976 | 28,733 | 2,416 | 578 | 38,712,128 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 32 | combinational | 67,277 | 22,404 | 1,089 | 577 | 38,818,829 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 32 | combinational | 67,277 | 22,406 | 1,089 | 577 | 38,818,829 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 32 | combinational | 67,277 | 22,624 | 1,089 | 577 | 38,818,829 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 32 | combinational | 67,277 | 22,626 | 1,089 | 577 | 38,818,829 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 32 | combinational | 67,277 | 26,577 | 2,113 | 578 | 38,886,106 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 32 | combinational | 67,277 | 26,797 | 2,113 | 578 | 38,886,106 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 32 | combinational | 67,715 | 22,521 | 1,089 | 577 | 39,071,555 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 32 | combinational | 67,715 | 22,523 | 1,089 | 577 | 39,071,555 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 32 | combinational | 67,715 | 22,741 | 1,089 | 577 | 39,071,555 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 32 | combinational | 67,715 | 22,743 | 1,089 | 577 | 39,071,555 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 32 | combinational | 67,779 | 23,110 | 1,161 | 577 | 39,108,483 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 32 | combinational | 67,779 | 23,511 | 1,161 | 577 | 39,108,483 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 32 | combinational | 67,779 | 23,627 | 1,161 | 577 | 39,108,483 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 32 | combinational | 67,779 | 23,823 | 1,161 | 577 | 39,108,483 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 32 | combinational | 67,715 | 26,694 | 2,113 | 578 | 39,139,270 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 32 | combinational | 67,715 | 26,914 | 2,113 | 578 | 39,139,270 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 32 | combinational | 67,779 | 27,397 | 2,185 | 578 | 39,176,262 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 32 | combinational | 67,779 | 27,501 | 2,185 | 578 | 39,176,262 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 32 | combinational | 68,217 | 23,228 | 1,161 | 577 | 39,361,209 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 32 | combinational | 68,217 | 23,876 | 1,161 | 577 | 39,361,209 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 32 | combinational | 68,217 | 24,037 | 1,161 | 577 | 39,361,209 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 32 | combinational | 68,217 | 24,257 | 1,161 | 577 | 39,361,209 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 32 | combinational | 68,217 | 27,618 | 2,185 | 578 | 39,429,426 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 32 | combinational | 68,217 | 27,712 | 2,185 | 578 | 39,429,426 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | dedicated | 8 | combinational | 72,587 | 24,306 | 1,427 | 577 | 41,882,699 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | dedicated | 8 | combinational | 72,587 | 24,308 | 1,427 | 577 | 41,882,699 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | dedicated | 8 | combinational | 72,587 | 28,484 | 2,451 | 578 | 41,955,286 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | dedicated | 8 | combinational | 72,825 | 22,944 | 1,124 | 577 | 42,020,025 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | dedicated | 8 | combinational | 72,825 | 22,946 | 1,124 | 577 | 42,020,025 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | dedicated | 8 | combinational | 72,825 | 27,117 | 2,148 | 578 | 42,092,850 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | dedicated | 8 | combinational | 73,828 | 25,461 | 1,196 | 577 | 42,598,756 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | dedicated | 8 | combinational | 73,828 | 25,463 | 1,196 | 577 | 42,598,756 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | dedicated | 8 | combinational | 73,828 | 29,476 | 2,220 | 578 | 42,672,584 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | dedicated | 8 | combinational | 74,339 | 24,473 | 1,427 | 578 | 42,967,942 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | dedicated | 8 | combinational | 74,339 | 24,485 | 1,427 | 578 | 42,967,942 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | dedicated | 8 | combinational | 74,577 | 23,067 | 1,124 | 577 | 43,030,929 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | dedicated | 8 | combinational | 74,577 | 23,069 | 1,124 | 577 | 43,030,929 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | dedicated | 8 | combinational | 74,339 | 28,644 | 2,451 | 579 | 43,042,281 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | dedicated | 8 | combinational | 74,577 | 27,240 | 2,148 | 578 | 43,105,506 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | dedicated | 8 | combinational | 75,580 | 25,574 | 1,196 | 577 | 43,609,660 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | dedicated | 8 | combinational | 75,580 | 25,581 | 1,196 | 577 | 43,609,660 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | dedicated | 8 | combinational | 75,580 | 29,477 | 2,220 | 578 | 43,685,240 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | dedicated | 8 | combinational | 77,203 | 22,255 | 1,091 | 577 | 44,546,131 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | dedicated | 8 | combinational | 77,203 | 22,257 | 1,091 | 577 | 44,546,131 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | dedicated | 8 | combinational | 77,203 | 26,428 | 2,115 | 578 | 44,623,334 |
+| [32b-28r-30i-Virginia-Clara · 1024 B](#cpu-4) | shared | 8 | combinational | 77,978 | 24,087 | 1,427 | 577 | 44,993,306 |
+| [32b-30r-30i-Virginia-Clara · 1024 B](#cpu-5) | shared | 8 | combinational | 77,978 | 24,089 | 1,427 | 577 | 44,993,306 |
+| [32b-32r-30i-Virginia-Clara · 1024 B](#cpu-6) | shared | 8 | combinational | 77,978 | 28,260 | 2,451 | 578 | 45,071,284 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | dedicated | 8 | combinational | 78,955 | 22,379 | 1,091 | 577 | 45,557,035 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | dedicated | 8 | combinational | 78,955 | 22,381 | 1,091 | 577 | 45,557,035 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | dedicated | 8 | combinational | 78,955 | 26,552 | 2,115 | 578 | 45,635,990 |
+| [32b-30r-32i-Zoe-Clara · 1024 B](#cpu-11) | shared | 8 | combinational | 79,073 | 24,254 | 1,427 | 578 | 45,704,194 |
+| [32b-28r-32i-Zoe-Clara · 1024 B](#cpu-10) | shared | 8 | combinational | 79,073 | 24,266 | 1,427 | 578 | 45,704,194 |
+| [32b-28r-30i-Virginia-Lucia · 1024 B](#cpu-19) | shared | 8 | combinational | 79,219 | 23,156 | 1,196 | 577 | 45,709,363 |
+| [32b-30r-30i-Virginia-Lucia · 1024 B](#cpu-20) | shared | 8 | combinational | 79,219 | 23,158 | 1,196 | 577 | 45,709,363 |
+| [32b-32r-32i-Zoe-Clara · 1024 B](#cpu-12) | shared | 8 | combinational | 79,073 | 28,425 | 2,451 | 579 | 45,783,267 |
+| [32b-32r-30i-Virginia-Lucia · 1024 B](#cpu-21) | shared | 8 | combinational | 79,219 | 27,329 | 2,220 | 578 | 45,788,582 |
+| [32b-30r-32i-Zoe-Lucia · 1024 B](#cpu-23) | shared | 8 | combinational | 80,314 | 23,269 | 1,196 | 577 | 46,341,178 |
+| [32b-28r-32i-Zoe-Lucia · 1024 B](#cpu-22) | shared | 8 | combinational | 80,314 | 23,276 | 1,196 | 577 | 46,341,178 |
+| [32b-32r-32i-Zoe-Lucia · 1024 B](#cpu-24) | shared | 8 | combinational | 80,314 | 27,440 | 2,220 | 578 | 46,421,492 |
+| [32b-28r-26i-Virginia-Elena · 1024 B](#cpu-13) | shared | 8 | combinational | 82,431 | 22,725 | 1,124 | 577 | 47,562,687 |
+| [32b-30r-26i-Virginia-Elena · 1024 B](#cpu-14) | shared | 8 | combinational | 82,431 | 22,727 | 1,124 | 577 | 47,562,687 |
+| [32b-32r-26i-Virginia-Elena · 1024 B](#cpu-15) | shared | 8 | combinational | 82,431 | 26,898 | 2,148 | 578 | 47,645,118 |
+| [32b-28r-28i-Zoe-Elena · 1024 B](#cpu-16) | shared | 8 | combinational | 83,526 | 22,848 | 1,124 | 577 | 48,194,502 |
+| [32b-30r-28i-Zoe-Elena · 1024 B](#cpu-17) | shared | 8 | combinational | 83,526 | 22,850 | 1,124 | 577 | 48,194,502 |
+| [32b-32r-28i-Zoe-Elena · 1024 B](#cpu-18) | shared | 8 | combinational | 83,526 | 27,021 | 2,148 | 578 | 48,278,028 |
+| [32b-28r-25i-Virginia · 1024 B](#cpu-1) | shared | 8 | combinational | 84,604 | 22,036 | 1,091 | 577 | 48,816,508 |
+| [32b-30r-25i-Virginia · 1024 B](#cpu-2) | shared | 8 | combinational | 84,604 | 22,038 | 1,091 | 577 | 48,816,508 |
+| [32b-32r-25i-Virginia · 1024 B](#cpu-3) | shared | 8 | combinational | 84,604 | 26,209 | 2,115 | 578 | 48,901,112 |
+| [32b-28r-27i-Zoe · 1024 B](#cpu-7) | shared | 8 | combinational | 85,699 | 22,160 | 1,091 | 577 | 49,448,323 |
+| [32b-30r-27i-Zoe · 1024 B](#cpu-8) | shared | 8 | combinational | 85,699 | 22,162 | 1,091 | 577 | 49,448,323 |
+| [32b-32r-27i-Zoe · 1024 B](#cpu-9) | shared | 8 | combinational | 85,699 | 26,333 | 2,115 | 578 | 49,534,022 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | dedicated | 8 | combinational | 106,798 | 24,107 | 1,427 | 577 | 61,622,446 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | dedicated | 8 | combinational | 106,798 | 24,110 | 1,427 | 577 | 61,622,446 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | dedicated | 8 | combinational | 106,798 | 28,278 | 2,451 | 578 | 61,729,244 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | dedicated | 8 | combinational | 107,036 | 22,744 | 1,124 | 577 | 61,759,772 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | dedicated | 8 | combinational | 107,036 | 22,746 | 1,124 | 577 | 61,759,772 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | dedicated | 8 | combinational | 107,036 | 26,917 | 2,148 | 578 | 61,866,808 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | dedicated | 8 | combinational | 108,039 | 23,472 | 1,196 | 577 | 62,338,503 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | dedicated | 8 | combinational | 108,039 | 23,475 | 1,196 | 577 | 62,338,503 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | dedicated | 8 | combinational | 108,039 | 28,083 | 2,220 | 578 | 62,446,542 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | dedicated | 8 | combinational | 108,550 | 24,289 | 1,427 | 577 | 62,633,350 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | dedicated | 8 | combinational | 108,550 | 24,290 | 1,427 | 577 | 62,633,350 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | dedicated | 8 | combinational | 108,550 | 28,448 | 2,451 | 578 | 62,741,900 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | dedicated | 8 | combinational | 108,788 | 22,864 | 1,124 | 577 | 62,770,676 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | dedicated | 8 | combinational | 108,788 | 22,866 | 1,124 | 577 | 62,770,676 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | dedicated | 8 | combinational | 108,788 | 27,037 | 2,148 | 578 | 62,879,464 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | dedicated | 8 | combinational | 109,791 | 23,598 | 1,196 | 577 | 63,349,407 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | dedicated | 8 | combinational | 109,791 | 23,598 | 1,196 | 577 | 63,349,407 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | dedicated | 8 | combinational | 109,791 | 28,044 | 2,220 | 578 | 63,459,198 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | dedicated | 8 | combinational | 111,414 | 22,057 | 1,091 | 577 | 64,285,878 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | dedicated | 8 | combinational | 111,414 | 22,059 | 1,091 | 577 | 64,285,878 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | dedicated | 8 | combinational | 111,414 | 26,230 | 2,115 | 578 | 64,397,292 |
+| [32b-30r-29i-Valeria-Clara · 1024 B](#cpu-29) | shared | 8 | combinational | 112,189 | 23,888 | 1,427 | 577 | 64,733,053 |
+| [32b-28r-29i-Valeria-Clara · 1024 B](#cpu-28) | shared | 8 | combinational | 112,189 | 23,892 | 1,427 | 577 | 64,733,053 |
+| [32b-32r-29i-Valeria-Clara · 1024 B](#cpu-30) | shared | 8 | combinational | 112,189 | 28,059 | 2,451 | 578 | 64,845,242 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | dedicated | 8 | combinational | 113,166 | 22,176 | 1,091 | 577 | 65,296,782 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | dedicated | 8 | combinational | 113,166 | 22,178 | 1,091 | 577 | 65,296,782 |
+| [32b-28r-31i-Vera-Clara · 1024 B](#cpu-34) | shared | 8 | combinational | 113,284 | 24,070 | 1,427 | 577 | 65,364,868 |
+| [32b-30r-31i-Vera-Clara · 1024 B](#cpu-35) | shared | 8 | combinational | 113,284 | 24,071 | 1,427 | 577 | 65,364,868 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | dedicated | 8 | combinational | 113,166 | 26,349 | 2,115 | 578 | 65,409,948 |
+| [32b-30r-29i-Valeria-Lucia · 1024 B](#cpu-44) | shared | 8 | combinational | 113,430 | 22,957 | 1,196 | 577 | 65,449,110 |
+| [32b-28r-29i-Valeria-Lucia · 1024 B](#cpu-43) | shared | 8 | combinational | 113,430 | 22,961 | 1,196 | 577 | 65,449,110 |
+| [32b-32r-31i-Vera-Clara · 1024 B](#cpu-36) | shared | 8 | combinational | 113,284 | 28,229 | 2,451 | 578 | 65,478,152 |
+| [32b-32r-29i-Valeria-Lucia · 1024 B](#cpu-45) | shared | 8 | combinational | 113,430 | 27,128 | 2,220 | 578 | 65,562,540 |
+| [32b-28r-31i-Vera-Lucia · 1024 B](#cpu-46) | shared | 8 | combinational | 114,525 | 23,083 | 1,196 | 577 | 66,080,925 |
+| [32b-30r-31i-Vera-Lucia · 1024 B](#cpu-47) | shared | 8 | combinational | 114,525 | 23,083 | 1,196 | 577 | 66,080,925 |
+| [32b-32r-31i-Vera-Lucia · 1024 B](#cpu-48) | shared | 8 | combinational | 114,525 | 27,239 | 2,220 | 578 | 66,195,450 |
+| [32b-28r-25i-Valeria-Elena · 1024 B](#cpu-37) | shared | 8 | combinational | 116,642 | 22,525 | 1,124 | 577 | 67,302,434 |
+| [32b-30r-25i-Valeria-Elena · 1024 B](#cpu-38) | shared | 8 | combinational | 116,642 | 22,527 | 1,124 | 577 | 67,302,434 |
+| [32b-32r-25i-Valeria-Elena · 1024 B](#cpu-39) | shared | 8 | combinational | 116,642 | 26,698 | 2,148 | 578 | 67,419,076 |
+| [32b-28r-27i-Vera-Elena · 1024 B](#cpu-40) | shared | 8 | combinational | 117,737 | 22,645 | 1,124 | 577 | 67,934,249 |
+| [32b-30r-27i-Vera-Elena · 1024 B](#cpu-41) | shared | 8 | combinational | 117,737 | 22,647 | 1,124 | 577 | 67,934,249 |
+| [32b-32r-27i-Vera-Elena · 1024 B](#cpu-42) | shared | 8 | combinational | 117,737 | 26,818 | 2,148 | 578 | 68,051,986 |
+| [32b-28r-24i-Valeria · 1024 B](#cpu-25) | shared | 8 | combinational | 118,815 | 21,838 | 1,091 | 577 | 68,556,255 |
+| [32b-30r-24i-Valeria · 1024 B](#cpu-26) | shared | 8 | combinational | 118,815 | 21,840 | 1,091 | 577 | 68,556,255 |
+| [32b-32r-24i-Valeria · 1024 B](#cpu-27) | shared | 8 | combinational | 118,815 | 26,011 | 2,115 | 578 | 68,675,070 |
+| [32b-28r-26i-Vera · 1024 B](#cpu-31) | shared | 8 | combinational | 119,910 | 21,957 | 1,091 | 577 | 69,188,070 |
+| [32b-30r-26i-Vera · 1024 B](#cpu-32) | shared | 8 | combinational | 119,910 | 21,959 | 1,091 | 577 | 69,188,070 |
+| [32b-32r-26i-Vera · 1024 B](#cpu-33) | shared | 8 | combinational | 119,910 | 26,130 | 2,115 | 578 | 69,307,980 |
 
 ## Timing assumptions
 

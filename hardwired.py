@@ -20,13 +20,14 @@ ALU = {
 }
 
 
-def decoder(cpu):
+def decoder(cpu, *, iterative_division=False):
     bank = "MBIND" in cpu["isa"]
     commands = {"MBIND": 1, "MGET": 2, "MPUT": 3, "MADD": 4, "MFLUSH": 5, "LW": 6, "SW": 7}
     arms = []
     for index, op in enumerate(cpu["isa"]):
         if op in ALU:
-            action = f"write_reg = 1; result = {ALU[op]};"
+            expression = "division_result" if iterative_division and op in ("DIVU", "REMU") else ALU[op]
+            action = f"write_reg = 1; result = {expression};"
         elif op == "BR":
             action = "if ((d != 0) == selector) next_pc = target;"
         elif op == "LINK":
@@ -87,6 +88,8 @@ def decoder(cpu):
     .rd(bank_rd), .wr(bank_wr), .stall(bank_stall), .illegal(bank_illegal));
 """
     prefix = Path(__file__).with_name("bound_control.sv").read_text() if bank else ""
+    if iterative_division:
+        extra_ports += "    input logic [31:0] division_result,\n"
     return prefix + "module control(\n" + extra_ports + """
     input logic [31:0] opcode, pc, d, a, b, immediate, target, bus_data,
     input logic selector,
