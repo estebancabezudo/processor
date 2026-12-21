@@ -157,3 +157,47 @@ class MemoryArithmeticTest(unittest.TestCase):
         self.assertFalse(memory_additions(code + [("BR", 4, 1, 2)], 0))
         self.assertFalse(memory_additions(code[:3] + [("SLLI", 6, 6, 1)], 0))
         self.assertFalse(memory_additions([("LW", 6, 4, 12)] + code[1:], 0))
+
+
+class BoundOperandTest(unittest.TestCase):
+    def test_aliases_rebinding_and_visibility(self):
+        from collections import Counter
+        from bound_words import BoundWords
+
+        for retain in (False, True):
+            ram = [0] * 256
+            bank = BoundWords(ram, retain, Counter())
+            for slot in range(8):
+                bank.execute("MBIND", slot, slot * 4)
+                bank.execute("MPUT", slot, slot + 10)
+            bank.execute("MBIND", 7, 0)
+            self.assertEqual(ram[7], 17)
+            bank.execute("MADD", 7, MASK)
+            self.assertEqual(bank.execute("MGET", 0, 0), 9)
+            self.assertEqual(bank.read(0), 9)
+            bank.execute("MFLUSH", 0, 0)
+            self.assertEqual(ram[0], 9)
+            bank.execute("MPUT", 7, 123)
+            bank.write(0, 5)
+            self.assertEqual(bank.execute("MGET", 7, 0), 5)
+            for invalid in (1, 1024, PORT):
+                with self.assertRaises(ValueError):
+                    bank.execute("MBIND", 0, invalid)
+            self.assertEqual(bank.execute("MGET", 0, 0), 5)
+
+    def test_bound_workloads_and_register_budget(self):
+        from bound_words import experiment
+
+        rows = experiment(DEFAULT_SOURCE.parent.parent / "c-search.json")["candidates"]
+        self.assertEqual(len({r["id"] for r in rows}), 7)
+        self.assertEqual(sum(r["qualified"] for r in rows), 6)
+        by_mode = {r["strategy"]: r for r in rows if r["writable_registers"] == 32}
+        cached = by_mode["retained"]["programs"][-1]["cases"][2]
+        direct = by_mode["address"]["programs"][-1]["cases"][2]
+        self.assertEqual(cached["opcodes"]["MBIND"], 8)
+        self.assertEqual(cached["opcodes"]["MFLUSH"], 8)
+        self.assertEqual(cached["opcodes"]["MADD"], 800)
+        self.assertEqual(cached["ram"], {"reads": 18, "writes": 18})
+        self.assertEqual(direct["ram"], {"reads": 810, "writes": 810})
+        self.assertEqual(cached["result"], direct["result"])
+        self.assertEqual(rows[-1]["failures"][0]["source"], "examples/numeric.c")

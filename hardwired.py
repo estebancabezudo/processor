@@ -21,6 +21,8 @@ ALU = {
 
 
 def decoder(cpu):
+    bank = "MBIND" in cpu["isa"]
+    commands = {"MBIND": 1, "MGET": 2, "MPUT": 3, "MADD": 4, "MFLUSH": 5, "LW": 6, "SW": 7}
     arms = []
     for index, op in enumerate(cpu["isa"]):
         if op in ALU:
@@ -31,9 +33,15 @@ def decoder(cpu):
             action = "write_reg = 1; result = pc + 1; next_pc = target;"
         elif op == "JREG":
             action = "next_pc = d;"
+        elif bank and op in commands:
+            action = ("address = bank_addr; store_data = bank_data; result = bank_result; "
+                      "illegal = bank_illegal; read_bus = bank_rd; write_bus = bank_wr; "
+                      "if (bank_stall || reset) next_pc = pc;")
+            if op in ("MGET", "LW"):
+                action += " write_reg = !reset && !bank_illegal;"
         elif op == "ADDM":
             action = """address = a + immediate;
-        if (address >= 256 || address[1:0] != 0) illegal = 1;
+        if (address >= RAM_BYTES || address[1:0] != 0) illegal = 1;
         else if (reset) next_pc = pc;
         else if (write_phase) begin write_bus = 1; store_data = pending_sum; end
         else begin read_bus = 1; next_pc = pc; end"""
@@ -65,13 +73,27 @@ def decoder(cpu):
     end
   end
 """
-    return "module control(\n" + extra_ports + """
+    if bank:
+        extra_ports = "    input logic clk, reset, input logic [2:0] slot,\n"
+        expr = "".join(f"(opcode == {cpu['isa'].index(op)}) ? 3'd{cmd} : " for op, cmd in commands.items())
+        sequencer = f"""
+  wire [2:0] command = {expr}3'd0;
+  wire [31:0] bank_addr, bank_data, bank_result;
+  wire bank_rd, bank_wr, bank_stall, bank_illegal;
+  bound_control #(.RETAIN(1'b{int(cpu["retained"])})) bank (
+    .clk(clk), .reset(reset), .cmd(command), .slot(slot),
+    .operand(command == 7 ? d : a), .ordinary_address(a + immediate), .bus_data(bus_data),
+    .address(bank_addr), .data_out(bank_data), .result(bank_result),
+    .rd(bank_rd), .wr(bank_wr), .stall(bank_stall), .illegal(bank_illegal));
+"""
+    prefix = Path(__file__).with_name("bound_control.sv").read_text() if bank else ""
+    return prefix + "module control(\n" + extra_ports + """
     input logic [31:0] opcode, pc, d, a, b, immediate, target, bus_data,
     input logic selector,
     output logic [31:0] next_pc, result, address, store_data,
     output logic write_reg, read_bus, write_bus, port_space, illegal
 );
-""" + sequencer + """  wire signed [63:0] signed_product = $signed(a) * $signed(b);
+""" + f"  localparam int RAM_BYTES = {cpu.get('ram_bytes', 256)};\n" + sequencer + """  wire signed [63:0] signed_product = $signed(a) * $signed(b);
   always_comb begin
     next_pc = pc + 1; result = 0; address = 0; store_data = d;
     write_reg = 0; read_bus = 0; write_bus = 0; port_space = 0; illegal = 0;
@@ -91,7 +113,8 @@ if __name__ == "__main__":
     parser.add_argument("--compare-memory", action="store_true")
     args = parser.parse_args()
     grid = memory_grid(args.grid) if args.compare_memory else json.loads(args.grid.read_text())
-    cpu = next((c for c in generate(grid) if args.candidate in (c["id"], c["design_key"])), None)
+    candidates = grid["candidates"] if "candidates" in grid else generate(grid)
+    cpu = next((c for c in candidates if args.candidate in (c["id"], c["design_key"])), None)
     if cpu is None:
         parser.error("Unknown candidate ID")
     print(decoder(cpu), end="")

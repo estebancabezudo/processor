@@ -1,5 +1,7 @@
 # Processor
 
+[Eight preloaded memory operands: comparison with registers and direct RAM addition](docs/verification/bound-words.md)
+
 [Direct memory arithmetic versus register arithmetic: matched C programs, RAM traffic and cycles](docs/verification/memory-arithmetic.md)
 
 [**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)

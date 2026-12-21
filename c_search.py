@@ -124,7 +124,9 @@ def lower(intermediate, cpu):
                 continue
             word, = replacements[pc]
         op, *args = word
-        if op in REGISTER_BINARY:
+        if op in ("MBIND", "MADD", "MPUT", "MGET", "MFLUSH"):
+            used = args[1:] or [0]
+        elif op in REGISTER_BINARY:
             used = args
         elif op in ("LINK", "JREG", "BR"):
             used = args[:1]

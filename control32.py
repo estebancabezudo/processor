@@ -3,7 +3,9 @@ Compile freestanding C via Clang's register allocation and instruction selection
 Translate a small assembly subset to Control32 logical instructions. Execute
 only the resulting candidate program against a separate memory and device bus.
 """
+from collections import Counter
 import argparse
+from bound_words import BoundWords
 from pathlib import Path
 import re
 import subprocess
@@ -17,11 +19,18 @@ REGISTERS = ("zero", "ra", "sp", "s0", "a0", "a1", "a2", "a3", "a4",
 DEFAULT_SOURCE = Path(__file__).with_name("examples") / "power.c"
 
 
-def compile_program(source, mode="mmio", *, pin_to_ram=False):
+def compile_program(source, mode="mmio", *, pin_to_ram=False, operand_strategy="register", eight_lanes=False):
     if mode not in ("mmio", "ports"):
         raise ValueError(f"Unknown I/O mode: {mode}")
     command = ["clang-19", "--target=riscv32", "-march=rv32im", "-mabi=ilp32",
                "-std=c11", "-O1", "-fno-inline", "-fno-optimize-sibling-calls", "-ffreestanding", "-S", str(source), "-o", "-"]
+    define = {"register": None, "direct": "DIRECT", "address": "BOUND", "retained": "BOUND"}[operand_strategy]
+    if operand_strategy == "retained":
+        command.insert(1, "-DRETAIN_WORDS")
+    if eight_lanes:
+        command.insert(1, "-DEIGHT_LANES")
+    if define:
+        command.insert(1, "-D" + define)
     if pin_to_ram:
         command.insert(1, "-DPIN_TO_RAM")
     if mode == "ports":
@@ -78,7 +87,11 @@ def assemble(assembly, mode):
     labels = {}
     instructions = []
     for raw in assembly.splitlines():
-        line = raw.partition("#")[0].strip()
+        line = raw.strip()
+        if line.startswith("# candidate "):
+            line = line.removeprefix("# candidate ")
+        else:
+            line = line.partition("#")[0].strip()
         if not line:
             continue
         if line.endswith(":"):
@@ -99,6 +112,12 @@ def assemble(assembly, mode):
     code = []
     for op, args in instructions:
         match op, args:
+            case ("mbind" | "mput" | "mget" | "madd"), [slot, r]:
+                word = (op.upper(), int(slot), reg(r))
+            case "mflush", [slot]:
+                word = ("MFLUSH", int(slot))
+            case "addm", [r, base, offset]:
+                word = ("ADDM", reg(r), reg(base), int(offset))
             case "lui", [d, n]:
                 word = ("ADDI", reg(d), 0, (int(n, 0) << 12) & MASK)
             case "li", [d, n]:
@@ -142,13 +161,16 @@ def assemble(assembly, mode):
     return code, labels
 
 
-def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None, ram_accesses=None):
+def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers=8, instruction_counts=None, ram_accesses=None,
+        ram_bytes=STACK_BYTES, retain_words=False, bound_costs=None):
     code, pc, mode = image
     regs = [0] * (1 + writable_registers)
-    regs[1:3] = [MASK, STACK_BYTES]
+    regs[1:3] = [MASK, ram_bytes]
     if mode == "mmio":
         regs[4] = PORT
-    ram = [0] * (STACK_BYTES // 4)
+    ram = [0] * (ram_bytes // 4)
+    traffic = ram_accesses if ram_accesses is not None else Counter()
+    bound = BoundWords(ram, retain_words, traffic) if isa and "MBIND" in isa else None
     inputs = (base & MASK, exponent & MASK)
     events = []
     for steps in range(1, step_limit + 1):
@@ -163,9 +185,20 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
             instruction_counts[op] = instruction_counts.get(op, 0) + 1
         pc += 1
         d = args[0]
-        if op == "JREG":
+        if op in ("MBIND", "MADD", "MGET", "MPUT", "MFLUSH"):
+            if bound is None:
+                raise ValueError("No memory operand bank")
+            before = traffic["reads"] + traffic["writes"]
+            value = bound.execute(op, d, regs[args[1]] if len(args) > 1 else 0)
+            if op == "MGET":
+                regs[args[1]] = value
+            if bound_costs is not None:
+                bound_costs[traffic["reads"] + traffic["writes"] - before] += 1
+        elif op == "JREG":
             pc = regs[d]
             if pc == MASK:
+                if bound and any(v is not None for v in bound.values):
+                    raise ValueError("Return with unflushed memory operands")
                 return events, steps
         elif op in ("IN", "OUT") and mode == "ports":
             port = regs[args[1]]
@@ -227,7 +260,16 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
                 regs[d] = (a * regs[n]) & MASK
             elif op in ("LW", "SW", "ADDM"):
                 address = (a + n) & MASK
-                if address < STACK_BYTES and address % 4 == 0:
+                if address < ram_bytes and address % 4 == 0:
+                    if bound:
+                        if op == "LW":
+                            regs[d] = bound.read(address)
+                        elif op == "SW":
+                            bound.write(address, regs[d])
+                        else:
+                            bound.write(address, (bound.read(address) + regs[d]) & MASK)
+                        regs[0] = 0
+                        continue
                     if ram_accesses is not None:
                         if op in ("LW", "ADDM"):
                             ram_accesses["reads"] += 1
