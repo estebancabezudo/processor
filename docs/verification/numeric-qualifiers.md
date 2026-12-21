@@ -28,14 +28,16 @@ In total, 380 candidates were rejected. The four qualifying totals are distinct 
 
 **Read one actual row.** On the first processor, the power program occupies **28** [instruction words](#size) at addresses 0–27. It starts at **16**, where it sets up the call to the power calculation. Across **6** [test cases](#cases) the simulator executed **244** instructions. The [timing model](#cycles) estimates **1,438** [ticks](#cycles) for that work, including 32 [ticks](#cycles) each time it executes a multiply. You can follow those same numbers in the [first processor listing](#mmio-with-mul).
 
-<a id="io"></a><a id="multiply"></a>**Processor names.** [MMIO](#io) means *[memory-mapped input/output](#io)*: the processor communicates with a [peripheral](#io) (an attached [device](#io)) by reading or writing an assigned address. The *[ports](#io)* variants use dedicated input/output instructions and a [port](#io) number. [MUL](#p1-mul) is the instruction that multiplies two values and keeps the low 32 bits. The *[software multiply](#multiply)* variants compute that part of the product with a loop.
+<a id="io"></a><a id="multiply"></a>**I/O and multiplication variants.** [MMIO](#io) means *[memory-mapped input/output](#io)*: the processor communicates with a [peripheral](#io) (an attached [device](#io)) by reading or writing an assigned address. The *[ports](#io)* variants use dedicated input/output instructions and a [port](#io) number. [MUL](#p1-mul) is the instruction that multiplies two values and keeps the low 32 bits. The *[software multiply](#multiply)* variants compute that part of the product with a loop.
 
-| [Rank](#ranking) | Processor | [Writable registers](#regs) | [Available operations](#isa) | [Program size](#size) ([words](#size)) | [Instructions executed in 32 runs](#executed) | [Estimated clock ticks](#cycles) |
-|---:|---|---:|---:|---:|---:|---:|
-| 1 | [MMIO with MUL](#mmio-with-mul) | 32 | 25 | 695 | 35,088 | 40,511 |
-| 2 | [Ports with MUL](#ports-with-mul) | 32 | 27 | 713 | 35,280 | 40,607 |
-| 3 | [MMIO with software multiply](#mmio-with-software-multiply) | 32 | 24 | 758 | 40,213 | 42,505 |
-| 4 | [Ports with software multiply](#ports-with-software-multiply) | 32 | 26 | 776 | 40,405 | 42,601 |
+<a id="candidate-id"></a>**Candidate ID.** Read the fields from left to right: word width in bits, [writable registers](#regs), number of [available instructions](#isa), then a woman’s name. For example, [32b-32r-25i-Virginia](#32b-32r-25i-virginia) has 32-bit words, 32 writable registers and 25 available instructions. The final name distinguishes optional operation and interface combinations within this experiment.
+
+| [Rank](#ranking) | [Candidate ID](#candidate-id) | Processor | [Writable registers](#regs) | [Available operations](#isa) | [Program size](#size) ([words](#size)) | [Instructions executed in 32 runs](#executed) | [Estimated clock ticks](#cycles) |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 1 | [32b-32r-25i-Virginia](#32b-32r-25i-virginia) | [MMIO with MUL](#mmio-with-mul) | 32 | 25 | 695 | 35,088 | 40,511 |
+| 2 | [32b-32r-27i-Zoe](#32b-32r-27i-zoe) | [Ports with MUL](#ports-with-mul) | 32 | 27 | 713 | 35,280 | 40,607 |
+| 3 | [32b-32r-24i-Valeria](#32b-32r-24i-valeria) | [MMIO with software multiply](#mmio-with-software-multiply) | 32 | 24 | 758 | 40,213 | 42,505 |
+| 4 | [32b-32r-26i-Vera](#32b-32r-26i-vera) | [Ports with software multiply](#ports-with-software-multiply) | 32 | 26 | 776 | 40,405 | 42,601 |
 
 <a id="opcode"></a>**Reading a line of compiled code.** At address 16 in the first power listing, the [encoded word](#opcode) `[0, 2, 2, -16]` is shown in *[assembly](#opcode)* (a human-readable instruction) as [ADDI](#p1-addi) [R2](#r2), [R2](#r2), -16. The first number, the *[opcode](#opcode)*, selects the operation. Here 0 selects “add a [constant](#operands).” The other numbers select the destination [register](#regs) [R2](#r2), the source [register](#regs) [R2](#r2) and the [constant](#operands) −16. The instruction subtracts 16 from the [stack pointer](#r2), reserving 16 bytes of temporary memory. The [opcode map](#opcode) above each listing is the key for that processor.
 
@@ -63,7 +65,7 @@ All four machines have the same 32-bit [register layout](#regs). The roles below
 
 ## MMIO with MUL
 
-Candidate ID: `w32-r32-mmio-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
+<a id="32b-32r-25i-virginia"></a>**[32b-32r-25i-Virginia](#candidate-id)**. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
 
 **One [test case](#cases) on this machine.** The [power program](../../examples/power.c) reads 3 and 5, then writes 243. This run takes 40 [executed instructions](#executed) and 239 [estimated clock ticks](#cycles).
 
@@ -824,7 +826,7 @@ Candidate ID: `w32-r32-mmio-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.S
 
 ## Ports with MUL
 
-Candidate ID: `w32-r32-ports-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
+<a id="32b-32r-27i-zoe"></a>**[32b-32r-27i-Zoe](#candidate-id)**. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
 
 **One [test case](#cases) on this machine.** The [power program](../../examples/power.c) reads 3 and 5, then writes 243. This run takes 46 [executed instructions](#executed) and 242 [estimated clock ticks](#cycles).
 
@@ -1605,7 +1607,7 @@ Candidate ID: `w32-r32-ports-ADD-MUL-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.
 
 ## MMIO with software multiply
 
-Candidate ID: `w32-r32-mmio-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
+<a id="32b-32r-24i-valeria"></a>**[32b-32r-24i-Valeria](#candidate-id)**. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
 
 **One [test case](#cases) on this machine.** The [power program](../../examples/power.c) reads 3 and 5, then writes 243. This run takes 178 [executed instructions](#executed) and 191 [estimated clock ticks](#cycles).
 
@@ -2428,7 +2430,7 @@ Candidate ID: `w32-r32-mmio-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.S
 
 ## Ports with software multiply
 
-Candidate ID: `w32-r32-ports-ADD-MULH-DIVU-REMU-SUB.AND.OR.XOR.XORI.ORI.SLL.SRL.SLLI.SLTU.SEQZ.SNEZ`. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
+<a id="32b-32r-26i-vera"></a>**[32b-32r-26i-Vera](#candidate-id)**. All data values are 32 bits wide. The [register layout](#regs) and [hardwired control](../../README.md#hardware-control-contract) apply here.
 
 **One [test case](#cases) on this machine.** The [power program](../../examples/power.c) reads 3 and 5, then writes 243. This run takes 184 [executed instructions](#executed) and 194 [estimated clock ticks](#cycles).
 

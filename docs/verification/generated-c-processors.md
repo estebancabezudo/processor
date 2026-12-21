@@ -1,8 +1,8 @@
 # Generated processors running C
 
-Experiment at revision `00e6cb0` with Clang 19.1.7. All 16 generated machines use 32-bit words. Ten compiled the [same C program](../../examples/power.c) and passed all six [configured cases](../../c-search.json). The program reads two words from a peripheral, computes a power modulo 2³² and writes one result.
+Experiment at revision `00e6cb0` with Clang 19.1.7. All 16 generated machines use 32-bit words. Ten compiled the [same C program](../../examples/power.c) and passed all six [configured cases](../../c-search-power.json). The program reads two words from a peripheral, computes a power modulo 2³² and writes one result.
 
-For definitions of registers, instruction words, opcodes and execution counts, see the [guide to reading processor reports](numeric-qualifiers.md#how-to-read-this-report). This historical ranking uses executed instruction counts.
+For definitions of registers, instruction words, opcodes and execution counts, see the [guide to reading processor reports](numeric-qualifiers.md#how-to-read-this-report). This historical ranking uses executed instruction counts. The [candidate ID format](numeric-qualifiers.md#candidate-id) also applies here.
 
 ## Qualified processors
 
@@ -10,16 +10,16 @@ Select a processor to see its instructions, register roles, entry address, full 
 
 | Rank | Processor and listing | Writable registers | ISA size | Program words | Executed instructions |
 |---:|---|---:|---:|---:|---:|
-| 1 | [w32-r11-mmio-ADD-MUL](#w32-r11-mmio-add-mul) | 11 | 10 | 28 | 244 |
-| 1 | [w32-r11-mmio-MUL](#w32-r11-mmio-mul) | 11 | 9 | 28 | 244 |
-| 1 | [w32-r8-mmio-ADD-MUL](#w32-r8-mmio-add-mul) | 8 | 10 | 28 | 244 |
-| 1 | [w32-r8-mmio-MUL](#w32-r8-mmio-mul) | 8 | 9 | 28 | 244 |
-| 5 | [w32-r11-ports-ADD-MUL](#w32-r11-ports-add-mul) | 11 | 12 | 34 | 280 |
-| 5 | [w32-r11-ports-MUL](#w32-r11-ports-mul) | 11 | 11 | 34 | 280 |
-| 5 | [w32-r8-ports-ADD-MUL](#w32-r8-ports-add-mul) | 8 | 12 | 34 | 280 |
-| 5 | [w32-r8-ports-MUL](#w32-r8-ports-mul) | 8 | 11 | 34 | 280 |
-| 9 | [w32-r11-mmio-ADD](#w32-r11-mmio-add) | 11 | 9 | 46 | 1374 |
-| 10 | [w32-r11-ports-ADD](#w32-r11-ports-add) | 11 | 11 | 52 | 1410 |
+| 1 | [32b-11r-10i-Andrea](#32b-11r-10i-andrea) | 11 | 10 | 28 | 244 |
+| 1 | [32b-11r-9i-Amalia](#32b-11r-9i-amalia) | 11 | 9 | 28 | 244 |
+| 1 | [32b-8r-10i-Andrea](#32b-8r-10i-andrea) | 8 | 10 | 28 | 244 |
+| 1 | [32b-8r-9i-Amalia](#32b-8r-9i-amalia) | 8 | 9 | 28 | 244 |
+| 5 | [32b-11r-12i-Angela](#32b-11r-12i-angela) | 11 | 12 | 34 | 280 |
+| 5 | [32b-11r-11i-Amelia](#32b-11r-11i-amelia) | 11 | 11 | 34 | 280 |
+| 5 | [32b-8r-12i-Angela](#32b-8r-12i-angela) | 8 | 12 | 34 | 280 |
+| 5 | [32b-8r-11i-Amelia](#32b-8r-11i-amelia) | 8 | 11 | 34 | 280 |
+| 9 | [32b-11r-9i-Alicia](#32b-11r-9i-alicia) | 11 | 9 | 46 | 1374 |
+| 10 | [32b-11r-11i-Alma](#32b-11r-11i-alma) | 11 | 11 | 52 | 1410 |
 
 ## Rejected processors
 
@@ -27,18 +27,20 @@ All six stopped at compilation of the multiplication. No executable was emitted.
 
 | Processor | Writable registers | ISA size | Compiler limitation |
 |---|---:|---:|---|
-| [w32-r8-mmio-base](#w32-r8-mmio-base) | 8 | 8 | No native MUL or register-to-register ADD. |
-| [w32-r8-ports-base](#w32-r8-ports-base) | 8 | 10 | No native MUL or register-to-register ADD. |
-| [w32-r11-mmio-base](#w32-r11-mmio-base) | 11 | 8 | No native MUL or register-to-register ADD. |
-| [w32-r11-ports-base](#w32-r11-ports-base) | 11 | 10 | No native MUL or register-to-register ADD. |
-| [w32-r8-mmio-ADD](#w32-r8-mmio-add) | 8 | 9 | ADD available, insufficient scratch registers for this lowering. |
-| [w32-r8-ports-ADD](#w32-r8-ports-add) | 8 | 11 | ADD available, insufficient scratch registers for this lowering. |
+| [32b-8r-8i-Ana](#32b-8r-8i-ana) | 8 | 8 | No native MUL or register-to-register ADD. |
+| [32b-8r-10i-Alba](#32b-8r-10i-alba) | 8 | 10 | No native MUL or register-to-register ADD. |
+| [32b-11r-8i-Ana](#32b-11r-8i-ana) | 11 | 8 | No native MUL or register-to-register ADD. |
+| [32b-11r-10i-Alba](#32b-11r-10i-alba) | 11 | 10 | No native MUL or register-to-register ADD. |
+| [32b-8r-9i-Alicia](#32b-8r-9i-alicia) | 8 | 9 | ADD available, insufficient scratch registers for this lowering. |
+| [32b-8r-11i-Alma](#32b-8r-11i-alma) | 8 | 11 | ADD available, insufficient scratch registers for this lowering. |
 
 ## Reading the listings
 
 The first integer in each encoded word indexes that processor’s opcode map. In assembly, ADD and MUL take destination and two source registers. ADDI, ANDI and SRLI use an immediate for addition, masking and logical right shift. BR takes a register, a zero/nonzero selector (0/1) and an absolute target PC. LINK saves the next PC in its first operand and jumps to its second. JREG jumps to a register. LW and SW load or store one word at a base register plus a byte offset. IN reads a port into a destination register. OUT writes its first register to the port numbered by its second. Program addresses count logical words. The experiment measures neither clock time nor transistor count.
 
-### w32-r11-mmio-ADD-MUL
+<a id="w32-r11-mmio-add-mul"></a>
+
+### 32b-11r-10i-Andrea
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
@@ -112,7 +114,9 @@ PC   Encoded word         Assembly
 27   [5, 1]               JREG R1
 ```
 
-### w32-r11-mmio-MUL
+<a id="w32-r11-mmio-mul"></a>
+
+### 32b-11r-9i-Amalia
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
@@ -185,7 +189,9 @@ PC   Encoded word         Assembly
 27   [5, 1]               JREG R1
 ```
 
-### w32-r8-mmio-ADD-MUL
+<a id="w32-r8-mmio-add-mul"></a>
+
+### 32b-8r-10i-Andrea
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
@@ -256,7 +262,9 @@ PC   Encoded word         Assembly
 27   [5, 1]               JREG R1
 ```
 
-### w32-r8-mmio-MUL
+<a id="w32-r8-mmio-mul"></a>
+
+### 32b-8r-9i-Amalia
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 16.
 
@@ -326,7 +334,9 @@ PC   Encoded word         Assembly
 27   [5, 1]               JREG R1
 ```
 
-### w32-r11-ports-ADD-MUL
+<a id="w32-r11-ports-add-mul"></a>
+
+### 32b-11r-12i-Angela
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
@@ -408,7 +418,9 @@ PC   Encoded word         Assembly
 33   [5, 1]               JREG R1
 ```
 
-### w32-r11-ports-MUL
+<a id="w32-r11-ports-mul"></a>
+
+### 32b-11r-11i-Amelia
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
@@ -489,7 +501,9 @@ PC   Encoded word         Assembly
 33   [5, 1]               JREG R1
 ```
 
-### w32-r8-ports-ADD-MUL
+<a id="w32-r8-ports-add-mul"></a>
+
+### 32b-8r-12i-Angela
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
@@ -568,7 +582,9 @@ PC   Encoded word         Assembly
 33   [5, 1]               JREG R1
 ```
 
-### w32-r8-ports-MUL
+<a id="w32-r8-ports-mul"></a>
+
+### 32b-8r-11i-Amelia
 
 32-bit registers R1–R8 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 16.
 
@@ -646,7 +662,9 @@ PC   Encoded word         Assembly
 33   [5, 1]               JREG R1
 ```
 
-### w32-r11-mmio-ADD
+<a id="w32-r11-mmio-add"></a>
+
+### 32b-11r-9i-Alicia
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses memory-mapped registers. Execution starts at PC 34.
 
@@ -737,7 +755,9 @@ PC   Encoded word         Assembly
 45   [5, 1]               JREG R1
 ```
 
-### w32-r11-ports-ADD
+<a id="w32-r11-ports-add"></a>
+
+### 32b-11r-11i-Alma
 
 32-bit registers R1–R11 are writable. R0 reads as zero. I/O uses dedicated ports. Execution starts at PC 34.
 
@@ -836,7 +856,9 @@ PC   Encoded word         Assembly
 51   [5, 1]               JREG R1
 ```
 
-### w32-r8-mmio-base
+<a id="w32-r8-mmio-base"></a>
+
+### 32b-8r-8i-Ana
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 
@@ -864,7 +886,9 @@ Compilation stopped before execution. Register roles describe the machine and co
 | R8 | a4 | General temporary. |
 | PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
-### w32-r8-ports-base
+<a id="w32-r8-ports-base"></a>
+
+### 32b-8r-10i-Alba
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 
@@ -894,7 +918,9 @@ Compilation stopped before execution. Register roles describe the machine and co
 | R8 | a4 | General temporary. |
 | PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
-### w32-r11-mmio-base
+<a id="w32-r11-mmio-base"></a>
+
+### 32b-11r-8i-Ana
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 
@@ -925,7 +951,9 @@ Compilation stopped before execution. Register roles describe the machine and co
 | R11 | — | Writable temporary available to the compiler. |
 | PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
-### w32-r11-ports-base
+<a id="w32-r11-ports-base"></a>
+
+### 32b-11r-10i-Alba
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 
@@ -958,7 +986,9 @@ Compilation stopped before execution. Register roles describe the machine and co
 | R11 | — | Writable temporary available to the compiler. |
 | PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
-### w32-r8-mmio-ADD
+<a id="w32-r8-mmio-add"></a>
+
+### 32b-8r-9i-Alicia
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 
@@ -987,7 +1017,9 @@ Compilation stopped before execution. Register roles describe the machine and co
 | R8 | a4 | General temporary. |
 | PC | — | Separate program counter. Holds the word address of the next instruction to fetch. |
 
-### w32-r8-ports-ADD
+<a id="w32-r8-ports-add"></a>
+
+### 32b-8r-11i-Alma
 
 Compilation stopped before execution. Register roles describe the machine and compiler conventions.
 

@@ -14,8 +14,30 @@ from control32 import MASK, PORT, compile_program, run
 BASE = ("ADDI", "ANDI", "SRLI", "BR", "LINK", "JREG", "LW", "SW")
 
 
-EXTENSIONS = {"ADD", "MUL", "MULH", "DIVU", "REMU", "SUB", "AND", "OR", "XOR", "XORI", "ORI",
-              "SLL", "SRL", "SLLI", "SLTU", "SEQZ", "SNEZ"}
+# Positions are stable so filtering the experiment does not rename a design.
+OPTION_ORDER = ("ADD", "MUL", "MULH", "DIVU", "REMU", "SUB", "AND", "OR", "XOR", "XORI",
+                "ORI", "SLL", "SRL", "SLLI", "SLTU", "SEQZ", "SNEZ")
+EXTENSIONS = set(OPTION_ORDER)
+NAMES = (
+    "Ana Alba Alicia Alma Amalia Amelia Andrea Angela Aurora Beatriz Blanca Camila "
+    "Carla Carmen Carolina Cecilia Clara Claudia Cristina Daniela Diana Elena Elisa Emma "
+    "Eva Flora Gabriela Gloria Ines Irene Isabel Julia Laura Leonor Lidia Lola Lucia Luisa "
+    "Luna Mara Maria Marina Marta Maya Natalia Nora Olga Paula Pilar Raquel Renata Rita "
+    "Rosa Sara Silvia Sofia Sonia Teresa Valeria Vera Victoria Violeta Virginia Zoe"
+).split()
+
+
+def candidate_name(subset, mode):
+    index = sum(1 << OPTION_ORDER.index(op) for op in subset) * 2 + int(mode == "ports")
+    parts = []
+    while True:
+        index, digit = divmod(index, len(NAMES))
+        parts.append(NAMES[digit])
+        if not index:
+            return "-".join(reversed(parts))
+        index -= 1
+
+
 REGISTER_BINARY = {"ADD", "MUL", "MULH", "SUB", "AND", "OR", "XOR", "SLL", "SRL", "SLTU", "DIVU", "REMU"}
 
 
@@ -42,7 +64,8 @@ def generate(grid):
     for size in range(len(options) + 1):
         for subset, n, mode in product(combinations(options, size), registers, modes):
             isa = BASE + tuple(fixed) + subset + (("IN", "OUT") if mode == "ports" else ())
-            yield {"id": f"w32-r{n}-{mode}-{'-'.join(subset) or 'base'}{profile}",
+            yield {"id": f"{grid['word_bits']}b-{n}r-{len(isa)}i-{candidate_name(subset, mode)}",
+                   "design_key": f"w32-r{n}-{mode}-{'-'.join(subset) or 'base'}{profile}",
                    "control": "hardwired", "word_bits": 32, "writable_registers": n, "io": mode, "isa": isa}
 
 
@@ -177,7 +200,7 @@ def search(path):
             row["eligible"] = True
     qualified = [r for r in rows if r["eligible"]]
     rankings = {name: [r["id"] for r in sorted(qualified, key=lambda r: (
-        r["cycles"][name], r["program_words"], r["id"]))] for name in profiles}
+        r["cycles"][name], r["program_words"], r["design_key"]))] for name in profiles}
     return {"primary_clock_model": primary, "clock_models": profiles, "rankings": rankings,
             "ranking": rankings[primary], "candidates": rows}
 

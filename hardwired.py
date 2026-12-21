@@ -68,7 +68,7 @@ if __name__ == "__main__":
     parser.add_argument("grid", type=Path)
     parser.add_argument("candidate")
     args = parser.parse_args()
-    cpu = next((c for c in generate(json.loads(args.grid.read_text())) if c["id"] == args.candidate), None)
+    cpu = next((c for c in generate(json.loads(args.grid.read_text())) if args.candidate in (c["id"], c["design_key"])), None)
     if cpu is None:
         parser.error("Unknown candidate ID")
     print(decoder(cpu), end="")

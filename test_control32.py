@@ -34,10 +34,11 @@ class GeneratedProcessorTest(unittest.TestCase):
         self.assertEqual(len(rows), 16)
         self.assertEqual(len(report["ranking"]), 10)
         self.assertEqual(set(report["ranking"]), {key for key, row in rows.items() if row["eligible"]})
-        soft = rows["w32-r11-mmio-ADD"]
+        by_design = {r["design_key"]: r for r in rows.values()}
+        soft = by_design["w32-r11-mmio-ADD"]
         self.assertTrue(soft["eligible"])
         self.assertNotIn("MUL", soft["isa"])
-        self.assertFalse(rows["w32-r8-mmio-ADD"]["eligible"])
+        self.assertFalse(by_design["w32-r8-mmio-ADD"]["eligible"])
         program, = soft["programs"]
         rng = random.Random(104)
         for _ in range(50):
@@ -58,6 +59,9 @@ class ExpandedSearchTest(unittest.TestCase):
         self.assertEqual(len(report["ranking"]), 4)
         self.assertEqual(len({row["id"] for row in rows}), len(rows))
         for row in rows:
+            prefix = f"{row['word_bits']}b-{row['writable_registers']}r-{len(row['isa'])}i-"
+            self.assertTrue(row["id"].startswith(prefix))
+            self.assertRegex(row["id"][len(prefix):], r"^[A-Z][a-z]+(?:-[A-Z][a-z]+)*$")
             self.assertIn("always_comb", decoder(row))
             for sample in row["measurements"]:
                 self.assertEqual(sample["cycles"]["single_cycle"], sum(sample["instructions"].values()))
@@ -84,8 +88,9 @@ class ExpandedSearchTest(unittest.TestCase):
         rows = {r["id"]: r for r in report["candidates"]}
         self.assertIn("MUL", rows[report["rankings"]["short"][0]]["isa"])
         self.assertNotIn("MUL", rows[report["ranking"][0]]["isa"])
-        native = rows["w32-r11-mmio-MUL"]
-        soft = rows["w32-r11-mmio-ADD"]
+        by_design = {r["design_key"]: r for r in rows.values()}
+        soft = by_design["w32-r11-mmio-ADD"]
+        native = by_design["w32-r11-mmio-MUL"]
         self.assertEqual((native["cycles"]["slow"], soft["cycles"]["slow"]), (1474, 1452))
 
     def test_numeric_runtime_against_native_c(self):
