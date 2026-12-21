@@ -1,4 +1,5 @@
 {
+  "addressing": {"packed_sample_bits": 5, "address_formation": ["dedicated", "multiword"], "memory_word": ["byte", "native"]},
   "hardware": {"adder_bits": [8, 32], "address_adder": ["shared", "dedicated"], "divider": ["combinational", "iterative32"]},
   "grids": [
     "c-search.json",

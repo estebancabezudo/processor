@@ -1,5 +1,6 @@
 {
   "name": "binary logic",
+  "comparison_payload_bits": [5, 32],
   "targets": {"intersection": 8, "union": 14, "difference_bits": 6},
   "max_operations": 5,
   "state_budget": 4096,

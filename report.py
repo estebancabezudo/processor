@@ -9,6 +9,10 @@ import json
 
 def render(snapshot, destination):
     implementations = []
+    address_rows = []
+    payloads = {}
+    native_widths = defaultdict(Counter)
+    c_widths = Counter()
     programs, eligible, coverage, reasons = {}, {}, defaultdict(Counter), Counter()
     with gzip.open(snapshot, "rt") as source:
         for line in source:
@@ -18,6 +22,8 @@ def render(snapshot, destination):
             elif row["type"] == "program":
                 programs[row["id"]] = row
             elif row["type"] == "candidate":
+                if "word_bits" in row["cpu"]:
+                    c_widths[row["cpu"]["word_bits"]] += 1
                 for trial in row["outcomes"]:
                     coverage[trial["workload"]][trial["status"]] += 1
                     if "error" in trial:
@@ -27,6 +33,13 @@ def render(snapshot, destination):
                             reasons[case.get("error", "Unexpected peripheral transactions")] += 1
                 if row["eligible"]:
                     eligible[row["cpu"]["key"]] = row
+            elif row["type"] == "address_experiment":
+                address_rows.append(row)
+            elif row["type"] == "boolean_screen":
+                payloads = {(r["word_bits"], r["payload_bits"]):r for r in row["report"].get("payload_results", [])}
+                for group in row["report"]["cases"]:
+                    native_widths[group["word_bits"]].update(
+                        checked=group["checked"], passed=group["qualified"])
             elif row["type"] == "hardware":
                 implementations.append(row)
             elif row["type"] == "summary":
@@ -50,6 +63,42 @@ def render(snapshot, destination):
         c = coverage[name]
         sections.append(f"| [{name}](#work-{i}) | {len(data['cases'])} | {c['passed']} | "
                         f"{c['compile_rejected']} | {c['execution_rejected']} |")
+    if native_widths:
+        bits_tested = sorted({bits for _,bits in payloads})
+        payload_header = "".join(f" Best steps for {bits}-bit data |" for bits in bits_tested)
+        sections.extend(["", "## Native word widths", "",
+                         "The [configured range](../parameters.json) applies to the Boolean generator and the C backend eligibility check. "
+                         "A Boolean pass means the machine solved all logic targets and matched the scalar oracle on the input probes, "
+                         "including the highest native bit. C machines count designs admitted to compilation; full C qualification also requires execution.",
+                         "", "| Native bits | Boolean machines tested | Boolean passes | C machines tested | C backend |" + payload_header,
+                         "|---:|---:|---:|---:|---|" + "---:|"*len(bits_tested)])
+        for width, totals in sorted(native_widths.items()):
+            reason = manifest.get("c_width_rejections", {}).get(str(width))
+            status = reason or ("Available" if c_widths[width] else "No C machines tested")
+            scores = "".join(f" {payloads.get((width,bits), {}).get('min_instructions', '—')} |" for bits in bits_tested)
+            sections.append(f"| {width} | {totals['checked']} | {totals['passed']} | {c_widths[width]} | {status} |" + scores)
+        if payloads:
+            sections.extend(["", "Best steps counts the fewest native instructions, including STOP, across the complete "
+                             "set of Boolean targets and all input pairs at the stated payload size. A driver splits and rejoins "
+                             "wide inputs. Driver, memory and peripheral costs are excluded. These counts do not measure energy."])
+            for bits in bits_tested:
+                sample = next(v for (_,b),v in payloads.items() if b == bits)
+                sections.append(f"- {bits}-bit application data: {sample['cases_per_target']} identical pairs per target at every native width.")
+    if address_rows:
+        sections.extend(["", "## Address and memory organizations", "",
+                         f"{len(address_rows)} configurations passed a full byte scan, sparse byte updates and a packed sample scan. "
+                         "Each row holds usable capacity fixed. See the [interface contract](../README.md#address-and-memory-organizations). "
+                         "A/D means address commands for scan/update. R/W means external word reads/writes for sparse updates. "
+                         "GPR counts native data registers occupied by one pointer. Packed reads counts external transfers for all complete samples in RAM, without inter-sample buffering.",
+                         "", "| Core bits | Usable bytes | Memory choice (bits) | Physical words | Padding bits | Address formation | Dedicated bits | GPR | A/D | Byte scan reads | Update R/W | Packed sample bits | Samples | Packed reads |",
+                         "|---:|---:|---|---:|---:|---|---:|---:|---|---:|---|---:|---:|---:|"])
+        for r in address_rows:
+            scan, update = r["scan"],r["scatter"]
+            sections.append(f"| {r['native_bits']} | {r['ram_bytes']} | {r['memory_word']} ({r['memory_bits']}) | "
+                            f"{r['physical_words']} | {r['padding_bits']} | {r['formation']} | {r['dedicated_bits']} | "
+                            f"{r['general_registers']} | {scan['address_commands']}/{update['address_commands']} | "
+                            f"{scan['reads']} | {update['reads']}/{update['writes']} | {r['sample_bits']} | "
+                            f"{r['packed_scan']['accesses']} | {r['packed_scan']['reads']} |")
     sections.extend(["", "## Ranking", "",
                      f"Ordered by total [modeled clock cycles](../README.md#reading-the-results) in the {primary} model. "
                      "Equal totals tie. Each row links to its exact implementation and programs.", "",

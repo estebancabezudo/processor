@@ -41,6 +41,10 @@ def candidate_name(subset, mode):
 REGISTER_BINARY = {"ADD", "MUL", "MULH", "SUB", "AND", "OR", "XOR", "SLL", "SRL", "SLTU", "DIVU", "REMU"}
 
 
+class UnsupportedWordWidth(ValueError):
+    """The installed C backend cannot target the requested native width."""
+
+
 def generate(grid):
     registers = grid["writable_registers"]
     options = grid["optional_operations"]
@@ -49,7 +53,7 @@ def generate(grid):
     if grid.get("control", "hardwired") != "hardwired":
         raise ValueError("Only hardwired control is admitted")
     if grid["word_bits"] != 32:
-        raise ValueError("The current C ABI requires 32-bit words")
+        raise UnsupportedWordWidth("The current C ABI requires 32-bit words")
     for values in (registers, options, modes, fixed):
         if len(values) != len(set(values)):
             raise ValueError("Duplicate search parameter")

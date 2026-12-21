@@ -24,6 +24,8 @@ class MatrixTests(unittest.TestCase):
     def test_failed_compile_and_case_do_not_hide_later_results(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            (root/"matrix.json").write_text(json.dumps(dict(ram_bytes=[16],addressing={
+                "address_formation":["dedicated","multiword"], "memory_word":["byte","native"]})))
             (root/"parameters.json").write_text((matrix.ROOT/"parameters.json").read_text())
             (root/"suite.json").write_text((matrix.ROOT/"suite.json").read_text())
             cpu = dict(id="test", key="test", isa=("LINK",), io="mmio", retained=False,
@@ -53,6 +55,18 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual([c["ok"] for c in row["outcomes"][1]["cases"]], [False,True,False])
             self.assertEqual(records[-1]["counts"]["executed_cases"], 3)
             self.assertEqual(records[-1]["rankings"]["single"], [])
+
+    def test_only_unsupported_c_width_still_reports_native_results(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("matrix.json","suite.json","c-search.json","c-search-power.json"):
+                shutil.copy(matrix.ROOT/name, root/name)
+            params = matrix.load(matrix.ROOT/"parameters.json")
+            (root/"parameters.json").write_text(json.dumps(dict(params, word_bits=[5])))
+            matrix.sweep(root,root/"files/run.gz")
+            self.assertIn("| 5 | 42 |", (root/"docs/RESULTS.md").read_text())
+            self.assertIn("requires 32-bit words", (root/"docs/RESULTS.md").read_text())
 
     def test_edit_detection(self):
         with tempfile.TemporaryDirectory() as tmp:

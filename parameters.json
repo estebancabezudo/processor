@@ -1,5 +1,5 @@
 {
-  "word_bits": [8, 16, 32, 64],
+  "word_bits": {"first": 4, "last": 64},
   "registers": [1, 2],
   "instruction_counts": [2, 3],
   "operations": [1, 5, 6, 7, 8, 14],

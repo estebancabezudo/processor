@@ -15,9 +15,10 @@ import sys
 import tempfile
 import time
 
-from c_search import cycle_cost, generate, lower, timing_profiles
+from c_search import UnsupportedWordWidth, cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
 import processor
+from addressing import experiments as address_experiments
 from hardware import qualify
 from report import render
 
@@ -45,7 +46,18 @@ def fingerprint(root):
     return digest.hexdigest()
 
 
-def plan(root):
+def width_candidates(grid, widths, blocked):
+    for width in widths:
+        try:
+            yield from generate(dict(grid, word_bits=width))
+        except UnsupportedWordWidth as exc:
+            blocked[width] = str(exc)
+
+
+def plan(root, blocked=None):
+    widths = processor.word_widths(load(root / "parameters.json"))
+    if blocked is None:
+        blocked = {}
     config = load(root / "matrix.json")
     machines, workloads, profiles = {}, {}, {}
     for grid_path in config["grids"]:
@@ -57,7 +69,7 @@ def plan(root):
             profiles[name] = costs
         grid["writable_registers"] = sorted(set(grid["writable_registers"] + config["additional_writable_registers"]))
         grid["candidate_limit"] = config["candidate_limit"]
-        for base in generate(grid):
+        for base in width_candidates(grid, widths, blocked):
             for strategy in config["operand_strategies"]:
                 extra = {"register": (), "direct": ("ADDM",), "address": BOUND_OPS, "retained": BOUND_OPS}[strategy]
                 isa = base["isa"] + tuple(op for op in extra if op not in base["isa"])
@@ -67,10 +79,10 @@ def plan(root):
                     # The implemented bound-operand RTL has eight-bit RAM-word tags.
                     if extra == BOUND_OPS and ram > 1024:
                         raise ValueError("Bound-operand RTL supports up to 1024 RAM bytes")
-                    identity = (isa, base["io"], base["writable_registers"], ram, strategy)
+                    identity = (base["word_bits"], isa, base["io"], base["writable_registers"], ram, strategy)
                     suffix = {"register": "", "direct": "-Elena", "address": "-Lucia", "retained": "-Clara"}[strategy]
                     name = base["id"].split("i-", 1)[1] + suffix
-                    label = f'32b-{base["writable_registers"]}r-{len(isa)}i-{name}'
+                    label = f'{base["word_bits"]}b-{base["writable_registers"]}r-{len(isa)}i-{name}'
                     key = f"{grid_path}/{ram}/{strategy}/{label}"
                     machines.setdefault(identity, dict(base, id=label, key=key, isa=isa, strategy=strategy,
                                                          ram_bytes=ram, retained=strategy == "retained"))
@@ -84,7 +96,7 @@ def plan(root):
     missing = {str(p.relative_to(root)) for p in (root / "examples").rglob("*.c")} - registered
     if missing:
         raise ValueError(f"Add oracle cases to matrix.json for {sorted(missing)}")
-    if not machines or not workloads:
+    if not workloads or (not machines and not blocked):
         raise ValueError("The matrix must contain machines and workloads")
     for name, changes in config.get("clock_models", {}).items():
         profiles[name] = dict(profiles.get(name, {}), **changes)
@@ -174,7 +186,8 @@ def evaluate(cpu, name, w, root, profiles, frontend):
 
 def sweep(root, output):
     before = fingerprint(root)
-    machines, workloads, profiles = plan(root)
+    blocked_widths = {}
+    machines, workloads, profiles = plan(root, blocked_widths)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         temp = Path(scratch)
@@ -184,7 +197,8 @@ def sweep(root, output):
         print(f"Starting {len(machines)} C machines, {count} compilations, {cases} possible executions",flush=True)
         qualifiers, programs = [], {}
         frontend, images, ranks = {}, set(), {p: [] for p in profiles}
-        summary = Counter(machines=len(machines), planned_workloads=count, planned_cases=cases)
+        summary = Counter(machines=len(machines), planned_workloads=count, planned_cases=cases,
+                          executed_cases=0, compile_blocked_cases=0)
         with gzip.open(temp/"run.gz","wt",compresslevel=1) as stream:
             def emit(record):
                 stream.write(json.dumps(record,separators=(",",":"))+"\n")
@@ -193,7 +207,13 @@ def sweep(root, output):
                 catalog[name] = dict(w)
                 if Path(w["source"]).parent == temp:
                     catalog[name].update(source=name, generated_c=Path(w["source"]).read_text())
-            emit(dict(type="manifest",fingerprint=before,workloads=catalog,clock_models=profiles))
+            emit(dict(type="manifest",fingerprint=before,workloads=catalog,clock_models=profiles,
+                      c_width_rejections=blocked_widths))
+            config = load(root/"matrix.json")
+            for row in address_experiments(processor.word_widths(load(root/"parameters.json")),
+                                           config["ram_bytes"], config["addressing"]):
+                emit(row)
+                summary["address_configurations"] += 1
             for cpu in machines:
                 outcomes = []
                 for name,w in workloads.items():

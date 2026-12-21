@@ -23,8 +23,19 @@ def choices(values, low, high, name):
     return sorted(checked)
 
 
+def word_widths(params):
+    spec = params["word_bits"]
+    if isinstance(spec, dict):
+        if set(spec) != {"first", "last"}:
+            raise ValueError("word_bits range needs first and last")
+        first = integer(spec["first"], 1, 64, "first word width")
+        last = integer(spec["last"], first, 64, "last word width")
+        return list(range(first, last + 1))
+    return choices(spec, 1, 64, "word_bits")
+
+
 def combine(params):
-    widths = choices(params["word_bits"], 1, 64, "word_bits")
+    widths = word_widths(params)
     registers = choices(params["registers"], 0, 32, "registers")
     pool = choices(params["operations"], 0, 15, "operations")
     counts = choices(params["instruction_counts"], 1, len(pool) + 1, "instruction_counts")
@@ -106,6 +117,31 @@ def synthesize(cpu, targets, depth, budget):
     return solutions, limited
 
 
+def payload_cases(bits, examples):
+    mask = (1 << bits) - 1
+    high = 1 << (bits - 1)
+    pairs = {(a & mask, b & mask) for a,b in examples}
+    pairs.update([(high, high), (high, mask ^ high), (mask, 0), (mask, mask)])
+    return sorted(pairs)
+
+
+def check_payload(cpu, programs, bits, pairs):
+    """Run the same useful data on every width, charging each program invocation."""
+    width = cpu["word_bits"]
+    mask = (1 << bits) - 1
+    instructions = 0
+    for sig, code in programs.items():
+        for a,b in pairs:
+            result = 0
+            for shift in range(0, bits, width):
+                result |= execute(cpu, code, a >> shift, b >> shift) << shift
+                instructions += len(code)
+            expected = sum(((sig >> (((a >> i) & 1) + 2*((b >> i) & 1))) & 1) << i for i in range(bits))
+            if result & mask != expected:
+                raise RuntimeError(f"Payload mismatch for {cpu['id']} on {bits} bits")
+    return instructions
+
+
 def test(machines, suite):
     names = suite["targets"]
     if not isinstance(names, dict) or not names:
@@ -116,6 +152,9 @@ def test(machines, suite):
     examples = suite["examples"]
     if not examples or any(len(pair)!=2 or any(type(x) is not int for x in pair) for pair in examples):
         raise ValueError("examples must contain integer input pairs")
+    payloads = {bits:payload_cases(bits, examples) for bits in
+                choices(suite["comparison_payload_bits"], 1, 64, "comparison payload bits")} if "comparison_payload_bits" in suite else {}
+    payload_results = {}
     groups = {}
     checked = 0
     for cpu in machines:
@@ -125,12 +164,23 @@ def test(machines, suite):
             raise ValueError("invalid generated processor description")
         programs, limited = synthesize(cpu, targets, depth, budget)
         width = cpu["word_bits"]
+        high = 1 << (width - 1)
+        mask = 2 * high - 1
+        probes = [(high, high), (high, 0), (0, high), (mask, mask ^ high)]
         for sig, code in programs.items():
-            for a,b in examples:
+            for a,b in [*examples, *probes]:
                 expected = sum(((sig >> (((a>>bit)&1) + 2*((b>>bit)&1))) & 1) << bit for bit in range(width))
                 if execute(cpu, code, a, b) != expected:
                     raise RuntimeError(f"emulation mismatch: {cpu['id']}")
         solved = [name for name, sig in names.items() if sig in programs]
+        if len(solved) == len(names):
+            for bits, pairs in payloads.items():
+                steps = check_payload(cpu, programs, bits, pairs)
+                key = (width, bits)
+                row = payload_results.setdefault(key, {"word_bits":width, "payload_bits":bits,
+                    "cases_per_target":len(pairs), "qualified":0, "min_instructions":steps})
+                row["qualified"] += 1
+                row["min_instructions"] = min(row["min_instructions"], steps)
         instructions = sum(len(programs[names[name]]) for name in solved)
         key = (width, cpu["registers"], len(cpu["isa"]))
         group = groups.setdefault(key, {"checked": 0, "qualified": 0, "budget_limited": 0,
@@ -155,7 +205,7 @@ def test(machines, suite):
         solved, negative_length = group.pop("best_score")
         cases.append({"word_bits":width, "registers":regs, "instruction_count":count,
                       "best_tasks_solved":solved, "best_executed_words":-negative_length, **group})
-    return {"suite":suite, "checked":checked, "cases":cases}
+    return {"suite":suite, "checked":checked, "cases":cases, "payload_results":list(payload_results.values())}
 
 
 def records(path):
