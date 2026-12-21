@@ -281,5 +281,7 @@ if __name__ == "__main__":
     parser.add_argument("grid", type=Path)
     parser.add_argument("--compare-memory", action="store_true", help="run the paired accumulator experiment")
     args = parser.parse_args()
+    from matrix import full_before_focus
+    full_before_focus()
     report = search(args.grid, memory_grid(args.grid) if args.compare_memory else None)
     print(json.dumps(report, indent=2))

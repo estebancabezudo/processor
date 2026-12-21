@@ -80,7 +80,7 @@ def decoder(cpu):
   wire [2:0] command = {expr}3'd0;
   wire [31:0] bank_addr, bank_data, bank_result;
   wire bank_rd, bank_wr, bank_stall, bank_illegal;
-  bound_control #(.RETAIN(1'b{int(cpu["retained"])})) bank (
+  bound_control #(.RETAIN(1'b{int(cpu["retained"])}), .RAM_BYTES({cpu.get("ram_bytes", 1024)})) bank (
     .clk(clk), .reset(reset), .cmd(command), .slot(slot),
     .operand(command == 7 ? d : a), .ordinary_address(a + immediate), .bus_data(bus_data),
     .address(bank_addr), .data_out(bank_data), .result(bank_result),

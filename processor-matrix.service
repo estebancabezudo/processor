@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the local processor matrix after experiment inputs change
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/projects/processor
+ExecStart=/usr/bin/python3 -B %h/Documents/projects/processor/matrix.py --watch
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

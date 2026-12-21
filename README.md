@@ -1,10 +1,18 @@
 # Processor
 
+## Full qualification matrix
+
+Run `python3 -B matrix.py` from this directory with Python 3.11+ and Clang 19. The [matrix configuration](matrix.json) combines the listed instruction grids, register budgets, memory capacities and operand strategies. Every distinct supported processor is checked against every registered C workload and every compiled program runs every input case, including cases after an earlier failure. A new C source under `examples/` requires expected outputs in a listed grid or the matrix configuration. The [Boolean suite](suite.json) also runs on the C processors and on its original [primitive machines](parameters.json).
+
+For automatic local execution run `python3 -B matrix.py --watch`. On the project workstation, `systemctl --user enable --now "$PWD/processor-matrix.service"` starts the monitor for the user session. The monitor groups nearby saves and reruns the entire matrix when Python, JSON, C, header or SystemVerilog inputs change. It skips generated evidence under `files/`. A configuration error preserves the previous complete result. The historical search commands below also launch full qualification before producing their focused output.
+
+The latest local evidence is `files/matrix/latest.jsonl.gz`. Read it with `gzip -dc`. It contains the tested inputs and expected outputs, exact processor definitions, compiled images, individual outcomes and eligible rankings for each [clock model](#clock-cycle-scoring). A program record is shared by all outcomes citing its content identifier. The candidate key includes the grid, RAM capacity and operand strategy. For the verified run, see the [coverage and results](docs/verification/full-matrix.md).
+
 [Eight preloaded memory operands: comparison with registers and direct RAM addition](docs/verification/bound-words.md)
 
 [Direct memory arithmetic versus register arithmetic: matched C programs, RAM traffic and cycles](docs/verification/memory-arithmetic.md)
 
-[**Current ranking and compiled listings for the four qualifying processors**](docs/verification/numeric-qualifiers.md)
+[Historical three-workload ranking and compiled listings for its four qualifying processors](docs/verification/numeric-qualifiers.md)
 
 [Instruction descriptions and register roles](docs/verification/numeric-qualifiers.md#instruction-and-register-reference) · [Report checklist](DOCUMENTATION.md)
 
@@ -14,7 +22,7 @@
 
 The primary search compares **generated processors executing compiled C**. A candidate qualifies only after the compiler emits a program using its declared ISA and register budget and its emulator produces the required results and peripheral transactions for every configured workload. Record rejected models for diagnosis and exclude them from the ranking.
 
-## Run the C search
+## Reproduce the historical C search
 
 From the repository root with Python 3.11+ and Clang 19:
 
@@ -25,9 +33,9 @@ python3 c_search.py c-search.json > files/c-search/results.json
 
 The [grid](c-search.json) defines the optional instruction catalogue, writable register counts, I/O interfaces and C workloads with expected results. The current device contract reads two unsigned words and writes one. Use paths relative to the grid for additional C sources following the entry points and I/O contract in [power.c](examples/power.c). The C compiler uses a shared Clang front end and a separate lowering step for each generated ISA. Inspect each result's ISA array (index = opcode), entry address and numeric instruction listing. The emulator decodes each word through that candidate's table. Multiplication can lower to a target-side shift-and-add loop when ADD and three scratch registers are available. An unsupported lowering, failed execution or wrong I/O trace disqualifies the candidate. Missing tools are experiment setup errors.
 
-### Expanded search and qualification
+### Historical three-workload search and qualification
 
-The current grid generates 384 machines (6 register budgets × 32 optional ISA subsets × 2 I/O interfaces). Budgets range over 8, 11, 16, 21, 24 and 32 writable registers. Five independently optional operations are ADD, MUL, MULH (signed high product), DIVU and REMU. Twelve common bitwise, compare, shift and subtract extensions supplement the original eight base operations. Edit the fixed and optional sets to explore different families. The ABI and application precision in this experiment remain 32 bits. Front-end output is reused only for the same source and interface. The grid limit is 400. Screening stops each candidate at its first failure.
+The historical grid generates 384 machines (6 register budgets × 32 optional ISA subsets × 2 I/O interfaces). Budgets range over 8, 11, 16, 21, 24 and 32 writable registers. Five independently optional operations are ADD, MUL, MULH (signed high product), DIVU and REMU. Twelve common bitwise, compare, shift and subtract extensions supplement the original eight base operations. Edit the fixed and optional sets to explore different families. The ABI and application precision in this experiment remain 32 bits. Front-end output is reused only for the same source and interface. The grid limit is 400. Screening stops each candidate at its first failure.
 
 | Mandatory workload in order | Cases per candidate | Candidates passing this stage and all earlier stages |
 |---|---:|---:|
@@ -37,7 +45,7 @@ The current grid generates 384 machines (6 register budgets × 32 optional ISA s
 
 **Four candidates qualified.** All use the 32-register budget. Both I/O interfaces qualified with and without native low-word MUL. Each qualifier provides MULH. Of the 24 machines entering the numeric stage, 16 exceeded their compiler register budget and four lacked a lowering for MULH. These failures describe this compiler and grid. The search did not test budgets between 24 and 32.
 
-Clang now compiles the [integer-only numerical runtime](numeric_runtime.c) into the target program when it emits a call to one of the six supported helpers. The linker uses the RV32 ILP32 soft-float register convention. The runtime implements signed multiword division, unsigned integer to binary32 conversion, binary32 division, binary32 to binary64 extension, binary64 addition and binary64 to unsigned integer conversion. Every expanded instruction, call, return and stack access is executed and charged on the candidate. Floating-point rounding is nearest, ties to even. Floating-point exception flags and alternate rounding modes are outside the runtime contract. The [current catalogue](docs/verification/numeric-qualifiers.md) records exact instruction listings, per-workload costs and the MUL latency crossover for the complete suite.
+Clang now compiles the [integer-only numerical runtime](numeric_runtime.c) into the target program when it emits a call to one of the six supported helpers. The linker uses the RV32 ILP32 soft-float register convention. The runtime implements signed multiword division, unsigned integer to binary32 conversion, binary32 division, binary32 to binary64 extension, binary64 addition and binary64 to unsigned integer conversion. Every expanded instruction, call, return and stack access is executed and charged on the candidate. Floating-point rounding is nearest, ties to even. Floating-point exception flags and alternate rounding modes are outside the runtime contract. The [three-workload catalogue](docs/verification/numeric-qualifiers.md) records exact instruction listings, per-workload costs and the MUL latency crossover for the complete suite.
 
 The operator probe covers the C11 expression operator families, including all compound assignments, prefix/postfix increments and decrements, address and indirection, subscripts, calls, member access, cast, comma, conditional, and short-circuit logic. It also uses a compound literal, generic selection, sizeof and alignment. Inputs vary at runtime. Some source operations are resolved or combined during compilation. The separate numeric probe exercises signed 64-bit and float/double expressions with bounded, defined inputs. The pinned outputs were cross-checked using host GCC. This is an executable freestanding benchmark contract. Exhaustive type combinations, library services, concurrency and all possible C programs are outside its evidence. [WG14 expression specification, section 6.5](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
 

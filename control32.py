@@ -188,12 +188,12 @@ def run(image, base, exponent, step_limit=10000, *, isa=None, writable_registers
         if op in ("MBIND", "MADD", "MGET", "MPUT", "MFLUSH"):
             if bound is None:
                 raise ValueError("No memory operand bank")
-            before = traffic["reads"] + traffic["writes"]
+            reads_before, writes_before = traffic["reads"], traffic["writes"]
             value = bound.execute(op, d, regs[args[1]] if len(args) > 1 else 0)
             if op == "MGET":
                 regs[args[1]] = value
             if bound_costs is not None:
-                bound_costs[traffic["reads"] + traffic["writes"] - before] += 1
+                bound_costs[traffic["reads"] - reads_before, traffic["writes"] - writes_before] += 1
         elif op == "JREG":
             pc = regs[d]
             if pc == MASK:

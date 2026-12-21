@@ -20,9 +20,21 @@ static uint32_t accumulate(uint32_t seed, uint32_t count)
     return sum;
 }
 
+#ifndef EXPLICIT_PORT_IO
 void power_device(volatile uint32_t *port)
 {
     uint32_t seed = port[0];
     uint32_t count = port[1];
     port[2] = accumulate(seed, count);
 }
+
+#else
+extern uint32_t input_word(uint32_t port);
+extern void output_word(uint32_t port, uint32_t value);
+void power_ports(void)
+{
+    uint32_t seed = input_word(0);
+    uint32_t count = input_word(1);
+    output_word(2, accumulate(seed, count));
+}
+#endif

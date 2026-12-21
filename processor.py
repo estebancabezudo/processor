@@ -181,6 +181,8 @@ def main():
     elif args.stage == "build":
         rows = map(build, records(args.input))
     else:
+        from matrix import full_before_focus
+        full_before_focus()
         rows = [test(records(args.input), json.loads(args.suite.read_text()))]
     # Stage intermediate files beside the destination; never publish partial output.
     from tempfile import NamedTemporaryFile

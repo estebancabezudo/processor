@@ -11,3 +11,5 @@
 - [PROCESSOR-006] In operator reports, define metrics, units, acronyms and processor terms at first use or beside the table. State what each total covers and illustrate unfamiliar counts with a verified example.
 
 - [PROCESSOR-007] Before creating, regenerating or editing processor documentation, read [DOCUMENTATION.md](DOCUMENTATION.md) and check the finished report against it before publication.
+
+- [PROCESSOR-008] Run the complete [qualification matrix](matrix.json) after every change to experiment tests or parameters. Attempt every workload for every configured machine and every runnable case, including after failures. Preserve the latest complete evidence and report coverage.

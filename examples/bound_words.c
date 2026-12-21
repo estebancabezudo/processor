@@ -81,9 +81,21 @@ static uint32_t experiment(uint32_t seed, uint32_t streaming)
 
 #endif
 
+#ifndef EXPLICIT_PORT_IO
 void power_device(volatile uint32_t *port)
 {
     uint32_t seed = port[0];
     uint32_t streaming = port[1];
     port[2] = experiment(seed, streaming);
 }
+
+#else
+extern uint32_t input_word(uint32_t port);
+extern void output_word(uint32_t port, uint32_t value);
+void power_ports(void)
+{
+    uint32_t seed = input_word(0);
+    uint32_t streaming = input_word(1);
+    output_word(2, experiment(seed, streaming));
+}
+#endif

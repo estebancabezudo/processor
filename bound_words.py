@@ -136,7 +136,7 @@ def experiment(path):
                 for profile, settings in profiles.items():
                     # Bound operations already cost one issue tick. Replace that
                     # tick by the bus service time when transfers take longer.
-                    extra = sum(count * max(0, n * settings["LW"] - 1) for n, count in transfers.items())
+                    extra = sum(count * max(0, reads * settings.get("LW", 1) + writes * settings.get("SW", 1) - 1) for (reads, writes), count in transfers.items())
                     cycles[profile] = cycle_cost(instructions, len(events), settings) + extra
                 program["cases"].append(dict(inputs=[a,b], result=expected, steps=steps,
                                              opcodes=dict(instructions), ram=dict(traffic), cycles=cycles))
@@ -160,4 +160,7 @@ if __name__ == "__main__":
     from pathlib import Path
     parser = argparse.ArgumentParser(description="Compare preloaded memory operands on matched C workloads")
     parser.add_argument("grid", type=Path)
-    print(json.dumps(experiment(parser.parse_args().grid), indent=2))
+    args = parser.parse_args()
+    from matrix import full_before_focus
+    full_before_focus()
+    print(json.dumps(experiment(args.grid), indent=2))

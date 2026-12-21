@@ -1,7 +1,7 @@
 // Architecture and design
 // Operand bank for a 1 KiB aligned RAM and ready single-transfer bus.
 // cmd: idle, bind, get, put, add, flush, ordinary load, ordinary store.
-module bound_control #(parameter bit RETAIN = 0) (
+module bound_control #(parameter bit RETAIN = 0, parameter int RAM_BYTES = 1024) (
     input logic clk, reset,
     input logic [2:0] cmd, slot,
     input logic [31:0] operand, ordinary_address, bus_data,
@@ -32,7 +32,7 @@ module bound_control #(parameter bit RETAIN = 0) (
         address = selected; data_out = operand; result = hit ? saved[owner] : bus_data;
         if (!reset && cmd != 0) begin
             if (cmd == 1) begin
-                if (operand >= 1024 || operand[1:0] != 0) illegal = 1;
+                if (operand >= RAM_BYTES || operand[1:0] != 0) illegal = 1;
                 else if (RETAIN && dirty[slot]) begin wr = 1; data_out = saved[slot]; end
             end else if (!ordinary && !valid[slot]) illegal = 1;
             else case (cmd)

@@ -1,0 +1,66 @@
+"""Architecture and design
+Exercise cross-product completeness and independent execution after failures.
+"""
+import gzip
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import matrix
+
+
+class MatrixTests(unittest.TestCase):
+    def test_full_cartesian_product(self):
+        rows, workloads, profiles = matrix.plan(matrix.ROOT)
+        self.assertEqual(len(rows), 4352)
+        self.assertEqual(len({r["key"] for r in rows}), len(rows))
+        self.assertEqual({r["ram_bytes"] for r in rows}, {256, 1024})
+        self.assertEqual({r["strategy"] for r in rows}, {"register","direct","address","retained"})
+        self.assertEqual(len(workloads), 7)
+        self.assertIn("slow_ram", profiles)
+
+    def test_failed_compile_and_case_do_not_hide_later_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"parameters.json").write_text((matrix.ROOT/"parameters.json").read_text())
+            (root/"suite.json").write_text((matrix.ROOT/"suite.json").read_text())
+            cpu = dict(id="test", key="test", isa=("LINK",), io="mmio", retained=False,
+                       strategy="register", writable_registers=8, ram_bytes=256)
+            workloads = {"first": dict(source="first.c", cases=[[1,2,3]]),
+                         "later": dict(source="later.c", cases=[[1,2,99],[1,2,3],[2,3,5]])}
+            def compile_one(source, *args, **kwargs):
+                if source.name == "first.c":
+                    raise ValueError("unsupported operation")
+                return [], 0, "mmio"
+
+            def execute(image, a, b, *args, **kwargs):
+                if b == 3:
+                    raise ValueError("bad address")
+                return [("read",matrix.PORT,a),("read",matrix.PORT+4,b),("write",matrix.PORT+8,a+b)], 3
+
+            output = root/"files/latest.gz"
+            with patch.object(matrix,"plan",return_value=([cpu],workloads,{"single":{}})), \
+                 patch.object(matrix,"boolean_workloads"), patch.object(matrix,"compile_program",side_effect=compile_one), \
+                 patch.object(matrix,"lower",side_effect=lambda ir,cpu:ir), patch.object(matrix,"run",side_effect=execute):
+                matrix.sweep(root,output)
+            with gzip.open(output,"rt") as stream:
+                records = [json.loads(line) for line in stream]
+            row = next(r for r in records if r["type"]=="candidate")
+            self.assertFalse(row["eligible"])
+            self.assertEqual(row["outcomes"][0]["status"], "compile_rejected")
+            self.assertEqual([c["ok"] for c in row["outcomes"][1]["cases"]], [False,True,False])
+            self.assertEqual(records[-1]["counts"]["executed_cases"], 3)
+            self.assertEqual(records[-1]["rankings"]["single"], [])
+
+    def test_edit_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before = matrix.fingerprint(root)
+            (root/"cases.json").write_text("{}")
+            self.assertNotEqual(before,matrix.fingerprint(root))
+            before = matrix.fingerprint(root)
+            (root/"files").mkdir()
+            (root/"files/output.json").write_text("{}")
+            self.assertEqual(before,matrix.fingerprint(root))

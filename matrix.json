@@ -1,0 +1,157 @@
+{
+  "grids": [
+    "c-search.json",
+    "c-search-power.json"
+  ],
+  "additional_writable_registers": [
+    28,
+    30
+  ],
+  "ram_bytes": [
+    256,
+    1024
+  ],
+  "operand_strategies": [
+    "register",
+    "direct",
+    "address",
+    "retained"
+  ],
+  "clock_models": {
+    "sequential": {"ADDM": 4},
+    "slow_ram": {"LW": 4, "SW": 4, "ADDM": 8, "MUL": 32, "MULH": 32, "DIVU": 32, "REMU": 32, "io_wait": 2}
+  },
+  "candidate_limit": 6000,
+  "workloads": [
+    {
+      "source": "examples/accumulate.c",
+      "pin_to_ram": false,
+      "cases": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          1,
+          7
+        ],
+        [
+          7,
+          10,
+          5664
+        ],
+        [
+          4294967295,
+          32,
+          3009636032
+        ],
+        [
+          2882400001,
+          128,
+          4189494016
+        ]
+      ],
+      "id": "accumulator-register"
+    },
+    {
+      "source": "examples/accumulate.c",
+      "pin_to_ram": true,
+      "cases": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          1,
+          7
+        ],
+        [
+          7,
+          10,
+          5664
+        ],
+        [
+          4294967295,
+          32,
+          3009636032
+        ],
+        [
+          2882400001,
+          128,
+          4189494016
+        ]
+      ],
+      "id": "accumulator-ram"
+    },
+    {
+      "id": "stream-and-reuse",
+      "source": "examples/bound_words.c",
+      "strategy_sensitive": true,
+      "eight_lanes": false,
+      "cases": [
+        [
+          1,
+          0,
+          438973528
+        ],
+        [
+          7,
+          0,
+          1316920600
+        ],
+        [
+          4294967295,
+          0,
+          438973512
+        ],
+        [
+          1,
+          1,
+          1167066102
+        ],
+        [
+          7,
+          1,
+          1133562978
+        ],
+        [
+          4294967295,
+          1,
+          1606038114
+        ]
+      ]
+    },
+    {
+      "id": "eight-operands",
+      "source": "examples/bound_words.c",
+      "strategy_sensitive": true,
+      "eight_lanes": true,
+      "cases": [
+        [
+          7,
+          1,
+          672
+        ],
+        [
+          7,
+          10,
+          204324
+        ],
+        [
+          7,
+          100,
+          164501764
+        ],
+        [
+          4294967295,
+          11,
+          52656
+        ]
+      ]
+    }
+  ]
+}
