@@ -97,3 +97,34 @@ class NativeProbeTests(unittest.TestCase):
                     self.assertEqual(events, [("read", x) for x in samples] + [("write", sum(samples))])
                     self.assertEqual(sum(x << (bus*i) for i,x in enumerate(ram)), int.from_bytes(bytes(samples),"little"))
                     self.assertEqual(steps, len(image[0]))
+
+    def test_runtime_control_and_c_semantics(self):
+        import shutil
+        from collections import Counter
+        import stream_loop
+        source = matrix.ROOT/"benchmarks/stream_loop.c"
+        with tempfile.TemporaryDirectory() as tmp:
+            variant = Path(tmp)/source.name
+            shutil.copy(source, variant)
+            variant.write_text(variant.read_text().replace("total = 0", "total = 65530"))
+            ops = stream_loop.frontend(variant)
+        for width, bus, mode in ((4, 4, "multiword"), (5, 8, "dedicated"), (37, 37, "multiword")):
+            image = stream_loop.compile_image(ops, width, 256, bus, mode)
+            self.assertTrue(any(op[0] == "BNE" and op[-1] < pc for pc, op in enumerate(image[0])))
+            for length in (0, 1, 100, 255):
+                counts = Counter()
+                events, ram, steps = matrix.native_probe.execute(image, width, 256, bus, [length]+[255]*length, counts=counts)
+                self.assertEqual(events, [("read", length)]+[("read", 255)]*length+[("write", (65530+255*length) % 65536)])
+                self.assertEqual(sum(w << (bus*i) for i,w in enumerate(ram)), (1 << (8*length))-1)
+                self.assertEqual(steps, sum(counts.values()))
+                if length == 100:
+                    self.assertGreater(steps, len(image[0]))
+
+    def test_native_branch_budget_and_encoding(self):
+        probe = matrix.native_probe
+        code = [("JMP", 300), ("BNE", 3, 5, 512), ("STOP",)]
+        self.assertEqual(probe.decode(b"".join(map(probe.encode, code))), code)
+        with self.assertRaisesRegex(ValueError, "Truncated"):
+            probe.decode(bytes([probe.OPCODES["JMP"], 128]))
+        with self.assertRaisesRegex(ValueError, "budget"):
+            probe.execute(([("JMP", 0)], 0, 0), 5, 256, 8, [], step_limit=8)

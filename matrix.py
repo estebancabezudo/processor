@@ -17,6 +17,7 @@ import time
 
 from c_search import UnsupportedWordWidth, cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
+import stream_loop
 import native_probe
 import processor
 from addressing import experiments as address_experiments
@@ -220,6 +221,12 @@ def sweep(root, output):
                                                     config["ram_bytes"], config["addressing"]):
                     emit(row)
                     summary["native_probe_configurations"] += 1
+            if "loop_probe" in config:
+                for row in stream_loop.experiments(root/config["loop_probe"], processor.word_widths(load(root/"parameters.json")),
+                                                   config["ram_bytes"], config["addressing"]):
+                    emit(row)
+                    summary["loop_probe_configurations"] += 1
+                    summary["loop_probe_cases"] += len(row["cases"])
             for cpu in machines:
                 outcomes = []
                 for name,w in workloads.items():

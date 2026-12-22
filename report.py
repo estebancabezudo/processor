@@ -6,10 +6,13 @@ from collections import Counter, defaultdict
 import gzip
 import json
 
+from native_probe import encode
+
 
 def render(snapshot, destination):
     implementations = []
     probes = []
+    loops = []
     address_rows = []
     payloads = {}
     native_widths = defaultdict(Counter)
@@ -35,8 +38,11 @@ def render(snapshot, destination):
                 if row["eligible"]:
                     eligible[row["cpu"]["key"]] = row
             elif row["type"] == "native_probe":
-                del row["code"]
+                row["encoded_bytes"] = sum(len(encode(op)) for op in row.pop("code"))
                 probes.append(row)
+            elif row["type"] == "loop_probe":
+                row["stored"] = len(row.pop("code"))
+                loops.append(row)
             elif row["type"] == "address_experiment":
                 address_rows.append(row)
             elif row["type"] == "boolean_screen":
@@ -101,6 +107,30 @@ def render(snapshot, destination):
         for r in probes:
             sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
                             f"{r['registers']} ({r['pointer']}) | {r['steps']} | {r['reads']} | {r['writes']} |")
+    if loops:
+        def identity(row):
+            return row["width"], row["capacity"], row["memory"], row["mode"]
+        fixed = {identity(r): r for r in probes}
+        sections.extend(["", "## Runtime-count stream loops", "",
+                         f"{len(loops)} images executed {sum(len(r['cases']) for r in loops):,} cases of the "
+                         "[runtime-count C program](../benchmarks/stream_loop.c). "
+                         "The first peripheral byte specifies how many samples follow. "
+                         "Input events, the returned sum, every RAM byte and padding were checked for every case. "
+                         "For each length, sample i equals (13 × i + floor(i / 7)) modulo 32. "
+                         "Length → verified output: " + ", ".join(f"{c['length']} → {c['output']}" for c in loops[0]["cases"]) + ".",
+                         "", "Each row compares the fixed program and runtime loop on the same 100 samples. "
+                         "The loop additionally reads one length byte. Stored instructions and encoded bytes describe program storage. "
+                         "Cycles count executed instructions at one assumed tick each. R/W counts external RAM word reads/writes. "
+                         "See the [ISA, register roles, encoding and listing command](../README.md#runtime-count-stream-loops).",
+                         "", "| Core bits | RAM bytes | Memory (bits) | Pointer | Loop registers (pointer subset) | Stored instructions fixed / loop | Encoded bytes fixed / loop | Cycles fixed / loop | Loop R/W |",
+                         "|---:|---:|---|---|---|---|---|---|---|"])
+        for r in loops:
+            baseline = fixed[identity(r)]
+            c = next(c for c in r["cases"] if c["length"] == 100)
+            sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
+                            f"{r['registers']} ({r['pointer']}) | {baseline['steps']} / {r['stored']} | "
+                            f"{baseline['encoded_bytes']} / {r['encoded_bytes']} | {baseline['steps']} / {c['steps']} | "
+                            f"{c['reads']} / {c['writes']} |")
     if address_rows:
         sections.extend(["", "## Address and memory organizations", "",
                          f"{len(address_rows)} configurations passed a full byte scan, sparse byte updates and a packed sample scan. "

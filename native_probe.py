@@ -1,8 +1,55 @@
-"""Compile straight-line Clang IR to a native limb machine with explicit bus operations."""
+"""Architecture and design
+Compile the fixed probe and execute native word instructions with explicit bus transfers.
+"""
 from collections import Counter
 from itertools import product
 import re
 import subprocess
+
+
+# The index is the opcode byte. All operands are unsigned base-128 integers.
+FORMAT = (("LI", 2), ("MOV", 2), ("ASET", 2), ("AINC", 0), ("INC", 1),
+          ("READ", 0), ("WRITE", 0), ("INSERT", 4), ("EXTRACT", 4), ("IN", 0),
+          ("GET", 3), ("ADD", 3), ("ADC", 3), ("AND", 2), ("PUT", 3), ("OUT", 0),
+          ("STOP", 0), ("INCC", 1), ("BNE", 3), ("JMP", 1))
+OPCODES = {name: i for i, (name, _) in enumerate(FORMAT)}
+
+
+def encode(instruction):
+    name, *operands = instruction
+    opcode = OPCODES[name]
+    if len(operands) != FORMAT[opcode][1] or any(value < 0 for value in operands):
+        raise ValueError("Invalid native instruction operands")
+    result = bytearray([opcode])
+    for value in operands:
+        while value >= 128:
+            result.append(128 | (value & 127))
+            value >>= 7
+        result.append(value)
+    return bytes(result)
+
+
+def decode(binary):
+    result = []
+    source = iter(binary)
+    for opcode in source:
+        if opcode >= len(FORMAT):
+            raise ValueError("Unknown native opcode")
+        name, arity = FORMAT[opcode]
+        instruction = [name]
+        for _ in range(arity):
+            value = shift = 0
+            while True:
+                digit = next(source, None)
+                if digit is None:
+                    raise ValueError("Truncated native operand")
+                value |= (digit & 127) << shift
+                if digit < 128:
+                    break
+                shift += 7
+            instruction.append(value)
+        result.append(tuple(instruction))
+    return result
 
 
 def frontend(source):
@@ -12,6 +59,23 @@ def frontend(source):
     if not body:
         raise ValueError("Missing sample_sum entry")
     return [line.strip() for line in body[1].splitlines() if line.strip()]
+
+
+def byte_fields(offset, width, bus):
+    """Split a C byte into physical words and native register fields, low bits first."""
+    bit = 0
+    while bit < 8:
+        address, start = divmod(offset * 8 + bit, bus)
+        length = min(bus - start, 8 - bit)
+        fields = []
+        done = 0
+        while done < length:
+            limb, pos = divmod(bit + done, width)
+            size = min(width - pos, length - done)
+            fields.append((limb, pos, start + done, size))
+            done += size
+        yield address, length, fields
+        bit += length
 
 
 def compile_image(lines, width, capacity, bus, mode):
@@ -57,22 +121,14 @@ def compile_image(lines, width, capacity, bus, mode):
         previous = address
 
     def transfer(offset, regs, store):
-        bit = 0
-        while bit < 8:
-            address, start = divmod(offset * 8 + bit, bus)
-            length = min(bus - start, 8 - bit)
+        for address, length, fields in byte_fields(offset, width, bus):
             select(address)
             if not store or length < bus:
                 emit("READ")
-            done = 0
-            while done < length:
-                limb, pos = divmod(bit + done, width)
-                size = min(width - pos, length - done)
-                emit("INSERT" if store else "EXTRACT", regs[limb], pos, start + done, size)
-                done += size
+            for limb, pos, start, size in fields:
+                emit("INSERT" if store else "EXTRACT", regs[limb], pos, start, size)
             if store:
                 emit("WRITE")
-            bit += length
 
     for line in lines:
         dest, sep, rhs = line.partition(" = ")
@@ -123,14 +179,21 @@ def compile_image(lines, width, capacity, bus, mode):
     return code, peak, pointer
 
 
-def execute(image, width, capacity, bus, samples):
+def execute(image, width, capacity, bus, samples, *, counts=None, step_limit=100000):
     code, count, pointer = image
     regs = [0] * count
     mask = (1 << width) - 1
     ram = [0] * ((capacity * 8 + bus - 1) // bus)
     address = carry = latch = incoming = outgoing = 0
     events = []
-    for pc, (op, *args) in enumerate(code):
+    pc = 0
+    for steps in range(1, step_limit + 1):
+        if not 0 <= pc < len(code):
+            raise ValueError("Program counter outside image")
+        op, *args = code[pc]
+        pc += 1
+        if counts is not None:
+            counts[op] += 1
         if op in ("READ", "WRITE"):
             index = sum(regs[i] << (width*i) for i in range(pointer)) if pointer else address
             if op == "READ":
@@ -142,8 +205,15 @@ def execute(image, width, capacity, bus, samples):
             address = (address & ~(mask << (i*width))) | (chunk << (i*width))
         elif op == "AINC":
             address += 1
-        elif op == "INC":
-            regs[args[0]] = (regs[args[0]] + 1) & mask
+        elif op in ("INC", "INCC"):
+            value = regs[args[0]] + (1 if op == "INC" else carry)
+            regs[args[0]], carry = value & mask, value >> width
+        elif op == "BNE":
+            a, b, target = args
+            if regs[a] != regs[b]:
+                pc = target
+        elif op == "JMP":
+            pc = args[0]
         elif op == "IN":
             incoming = samples[len(events)]
             events.append(("read", incoming))
@@ -174,10 +244,10 @@ def execute(image, width, capacity, bus, samples):
         elif op == "AND":
             regs[args[0]] &= args[1]
         elif op == "STOP":
-            return events, ram, pc + 1
+            return events, ram, steps
         else:
             raise ValueError(op)
-    raise ValueError("Missing STOP")
+    raise ValueError("Native instruction budget exhausted")
 
 
 def experiments(source, widths, capacities, options):
@@ -211,14 +281,19 @@ if __name__ == "__main__":
     parser.add_argument("capacity", type=int)
     parser.add_argument("memory", choices=["native", "byte"])
     parser.add_argument("mode", choices=["multiword", "dedicated"])
+    parser.add_argument("--encoded", action="store_true", help="Include instruction bytes in hexadecimal")
+    parser.add_argument("--loop", action="store_true", help="Select the runtime-count program")
     parser.add_argument("--snapshot", type=Path, default=Path(__file__).parent/"files/matrix/latest.jsonl.gz")
     args = parser.parse_args()
     with gzip.open(args.snapshot, "rt") as stream:
         for line in stream:
             row = json.loads(line)
-            if row["type"] == "native_probe" and all(row[k] == getattr(args, k) for k in ("width","capacity","memory","mode")):
+            if row["type"] == ("loop_probe" if args.loop else "native_probe") and all(row[k] == getattr(args, k) for k in ("width","capacity","memory","mode")):
                 for pc, instruction in enumerate(row["code"]):
-                    print(pc, *instruction)
+                    if args.encoded:
+                        print(pc, encode(instruction).hex(" "), "|", *instruction)
+                    else:
+                        print(pc, *instruction)
                 break
         else:
             parser.error("Configuration absent from this snapshot")

@@ -89,7 +89,7 @@ Each general register holds one native word. Multiword pointers occupy the first
 | PUT / OUT | Copy the low bits of a register to a selected field of the output latch, or send the completed latch to the peripheral. |
 | STOP | End execution. |
 
-For the 5-bit core, 256-byte RAM, native memory and dedicated pointer, display every executed instruction with `python3 -B native_probe.py 5 256 native dedicated`. The latest [matrix](matrix.json) stores symbolic instruction images. This probe assumes hardwired field selection, one cycle per listed instruction, zero memory or peripheral wait states and separate program storage. The unrolled image length in instructions equals the dynamic instruction count on each input. Binary encoding, instruction-fetch bandwidth, achievable clock frequency, energy and transistor count have not been established for this machine. These timings apply only to the stated model.
+For the 5-bit core, 256-byte RAM, native memory and dedicated pointer, display every executed instruction with `python3 -B native_probe.py 5 256 native dedicated`. The latest [matrix](matrix.json) stores symbolic instruction images. This probe assumes hardwired field selection, one cycle per listed instruction, zero memory or peripheral wait states and separate program storage. The unrolled image length in instructions equals the dynamic instruction count on each input. The [runtime-loop comparison](#runtime-count-stream-loops) defines a shared image encoding. Instruction-fetch bandwidth, achievable clock frequency, energy and transistor count remain unmeasured. These timings apply only to the stated model.
 
 For example, with a 5-bit core, 256 bytes of eight-bit RAM and a dedicated pointer, the first sample takes eight instructions. Instruction 0 reads the peripheral. Instructions 1 and 2 split the byte into its five low bits and three high bits in registers 0 and 1. Instructions 3 and 4 initialize the two address chunks to zero. Instructions 5 and 6 copy the register fields to the memory latch. Instruction 7 writes the assembled byte. Subsequent sequential addresses use one pointer increment. Even when every sample is at most 31, the C input contract returns an eight-bit value and the compiler preserves all eight bits.
 
@@ -109,4 +109,29 @@ EXAMPLE
 
 A 16-bit register holds the exact C accumulator type. The backend currently emits a mask after each 16-bit addition on wider registers, even when a value-range proof could eliminate it. A winner under this compiler and one-cycle memory model can change with compiler optimization or RAM latency. Compare the separate read and write counts when interpreting cycle ties.
 
-Next compare a loop-preserving backend and a hardware implementation of the memory interface, including the cost of field selection and program storage.
+The [runtime-count experiment](#runtime-count-stream-loops) measures the cost of keeping the loops. A hardware implementation of the memory interface would allow evaluation of field selection, instruction fetch and program storage.
+
+## Runtime-count stream loops
+
+In the [loop program](benchmarks/stream_loop.c) the peripheral sends an unsigned length from 0 through 255, followed by exactly that many bytes. A zero length produces one output of zero. Both passes use the same volatile byte array. The [loop compiler](stream_loop.py) lowers counted loops from Clang's typed C syntax tree. Its supported subset covers byte induction variables, a byte bound, sequential loads and stores, a 16-bit accumulator and the two peripheral functions. The fixed-size comparison uses the [existing unrolled compiler](native_probe.py). Compiler strategy contributes to the reported differences.
+
+The loop image is compiled once per configuration and executed unchanged for every length. The core increments a native-register counter and compares its limbs with the received length. Since the loop starts at zero and advances by one, reaching equality ends it. For RAM words whose width does not divide a byte, field locations repeat every memory-word-width / gcd(memory-word-width, 8) samples. The compiler emits one body per alignment and branches back to the first. For example, loading 100 bytes from 5-bit RAM visits five alignment phases twenty times. Repeating these bodies trades program storage for constant field positions. Both loops run on the [same simulated datapath](#native-stream-probe) as the fixed probe, with these additional control effects.
+
+| Operation | Operands and effect |
+|---|---|
+| INC | Increment a native register and set carry on wraparound. |
+| INCC | Add the carry bit to one register, updating carry for the next limb. |
+| BNE | Compare two native registers. If they differ, jump to the instruction index in the third operand. Otherwise continue at the next instruction. |
+| JMP | Set the program counter to the target instruction index. |
+
+Register order starts with any multiword pointer limbs, followed by the index, sample, zero register, length and accumulator in the provided program. The zero register is initialized by software. The program counter starts at instruction zero. For a concrete listing of every instruction, operand and encoded byte of a 5-bit core with 256 application bytes, run:
+
+```sh
+python3 -B native_probe.py 5 256 byte dedicated --loop --encoded
+```
+
+Omit `--loop` for the unrolled comparison. The first column is the instruction index. The [encoding table](native_probe.py) assigns opcode bytes in order from zero; operands are unsigned little-endian base-128 integers with a continuation bit. Branches target instruction indices. Encoded bytes count the serialized instruction payload. Fetch, the mapping from instruction indices to byte offsets, decoder circuitry and electrical delay are outside the one-cycle instruction model. Each loop image is encoded, decoded and executed from the decoded instructions.
+
+The [comparison](docs/RESULTS.md#runtime-count-stream-loops) gives program sizes and the cycles for the common mixed 100-sample case. Test lengths cover empty input, counter boundaries, adjacent lengths around 100 and the maximum byte count. Every case checks all peripheral events and the complete RAM image. These native probes qualify the two stream programs; the general-purpose [Control32 rankings](docs/RESULTS.md) use their own suite.
+
+For example, with a 16-bit core, 256 bytes of eight-bit RAM and a dedicated pointer, the loop program occupies 31 instructions (83 encoded bytes). It executes 1,415 instructions for the mixed 100-sample case and returns 1,527. The fixed image for the same sample data occupies 1,102 instructions (2,906 bytes) and executes each instruction once. The different instruction and byte totals reflect variable-length encoding as well as loop reuse.
