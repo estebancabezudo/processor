@@ -69,3 +69,44 @@ All interfaces scan identical byte arrays, update identical sparse byte offsets,
 For the first selection or a jump, both pointer implementations load the physical word address in native-width chunks. Incrementing a dedicated address register uses one address command. A pointer split over general registers increments the low digit and propagates carries through additional digits. Repeating the same selected address costs no command. The driver supplies the physical word index and bit slice for each byte access. Counts cover pointer updates and external transfers; byte-to-word translation, packing logic, instruction fetch, cycle time, power and component price are unmeasured. These are address-unit experiments, independent of full C qualification. [Results](docs/RESULTS.md#address-and-memory-organizations).
 
 For a sequential stream with perfect reuse, the lower bound is the number of distinct physical words covering the useful bits. For example, 409 five-bit samples occupy 2,045 bits, covering 256 eight-bit words or 409 five-bit words. The measured unbuffered transfer counts can be higher when adjacent samples touch the same word. Compare both the number of transfers and the bits carried; neither quantity alone gives energy.
+
+## Native stream probe
+
+The [sample program](benchmarks/sample_sum.c) reads 100 unsigned samples from a peripheral, saves each in a volatile C byte, then reloads and sums the bytes and sends one unsigned 16-bit result. Clang 19 unrolls both fixed loops. The [native backend](native_probe.py) translates its straight-line intermediate representation into explicit instructions for each core width. All listings begin at instruction zero. This backend supports the operations of this program. General Control32 qualification and synthesized hardware have separate [results](docs/RESULTS.md).
+
+Each general register holds one native word. Multiword pointers occupy the first registers, least significant chunk first. Dedicated pointers use separate storage wide enough to select a physical RAM word. Remaining registers hold temporary values and limbs of C integers. The machine also has one carry bit, a bus-width memory latch, an eight-bit input latch and a 16-bit output latch. Constant byte addresses and field positions are resolved at compile time. Physical RAM words are read and written whole, including read-modify-write when a byte shares a word with other data.
+
+| Instruction | Effect (operands in listing order) |
+|---|---|
+| LI / MOV | Load an immediate into a register, or copy a source register to a destination. |
+| ASET / AINC | Load one native-width chunk of a dedicated pointer, or increment the complete pointer. |
+| INC | Increment one general register modulo the native word size. The compiler emits increments for higher pointer chunks at known boundaries. |
+| READ / WRITE | Transfer a physical RAM word between the selected address and the memory latch. |
+| INSERT / EXTRACT | Copy a bit field between a general register and the memory latch. Operands give register, register bit offset, latch bit offset and length. |
+| IN / GET | Read one peripheral byte into the input latch, or copy a selected field from it into a register. |
+| ADD / ADC | Add two native register values into a destination and set carry on overflow. ADC also includes the incoming carry. |
+| AND | Mask a register with an immediate to preserve the C result width. |
+| PUT / OUT | Copy the low bits of a register to a selected field of the output latch, or send the completed latch to the peripheral. |
+| STOP | End execution. |
+
+For the 5-bit core, 256-byte RAM, native memory and dedicated pointer, display every executed instruction with `python3 -B native_probe.py 5 256 native dedicated`. The latest [matrix](matrix.json) stores symbolic instruction images. This probe assumes hardwired field selection, one cycle per listed instruction, zero memory or peripheral wait states and separate program storage. The unrolled image length in instructions equals the dynamic instruction count on each input. Binary encoding, instruction-fetch bandwidth, achievable clock frequency, energy and transistor count have not been established for this machine. These timings apply only to the stated model.
+
+For example, with a 5-bit core, 256 bytes of eight-bit RAM and a dedicated pointer, the first sample takes eight instructions. Instruction 0 reads the peripheral. Instructions 1 and 2 split the byte into its five low bits and three high bits in registers 0 and 1. Instructions 3 and 4 initialize the two address chunks to zero. Instructions 5 and 6 copy the register fields to the memory latch. Instruction 7 writes the assembled byte. Subsequent sequential addresses use one pointer increment. Even when every sample is at most 31, the C input contract returns an eight-bit value and the compiler preserves all eight bits.
+
+On a fresh checkout, reproduce a listing directly from the [C source](benchmarks/sample_sum.c) without waiting for the hardware matrix. The following example selects a five-bit core, 256 application bytes, an eight-bit external word and a dedicated address register.
+
+```sh
+python3 -B - <<'EXAMPLE'
+from pathlib import Path
+from native_probe import compile_image, frontend
+
+ir = frontend(Path("benchmarks/sample_sum.c"))
+code, registers, pointer_registers = compile_image(ir, 5, 256, 8, "dedicated")
+for address, instruction in enumerate(code):
+    print(address, *instruction)
+EXAMPLE
+```
+
+A 16-bit register holds the exact C accumulator type. The backend currently emits a mask after each 16-bit addition on wider registers, even when a value-range proof could eliminate it. A winner under this compiler and one-cycle memory model can change with compiler optimization or RAM latency. Compare the separate read and write counts when interpreting cycle ties.
+
+Next compare a loop-preserving backend and a hardware implementation of the memory interface, including the cost of field selection and program storage.

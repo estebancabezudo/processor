@@ -9,6 +9,7 @@ import json
 
 def render(snapshot, destination):
     implementations = []
+    probes = []
     address_rows = []
     payloads = {}
     native_widths = defaultdict(Counter)
@@ -33,6 +34,9 @@ def render(snapshot, destination):
                             reasons[case.get("error", "Unexpected peripheral transactions")] += 1
                 if row["eligible"]:
                     eligible[row["cpu"]["key"]] = row
+            elif row["type"] == "native_probe":
+                del row["code"]
+                probes.append(row)
             elif row["type"] == "address_experiment":
                 address_rows.append(row)
             elif row["type"] == "boolean_screen":
@@ -84,6 +88,19 @@ def render(snapshot, destination):
             for bits in bits_tested:
                 sample = next(v for (_,b),v in payloads.items() if b == bits)
                 sections.append(f"- {bits}-bit application data: {sample['cases_per_target']} identical pairs per target at every native width.")
+    if probes:
+        sections.extend(["", "## Compiled native sample sum", "",
+                         f"{len(probes)} configurations executed the same [C program](../benchmarks/sample_sum.c). "
+                         "Each reads 100 five-bit values, stores each as a C byte, reloads them and sends one 16-bit sum. "
+                         f"Zero, maximum and mixed inputs returned {probes[0]['outputs']} respectively. "
+                         "Every input event, output event and final RAM byte was checked. "
+                         "See the [machine, registers, instruction effects and listing command](../README.md#native-stream-probe). "
+                         "The Control32 qualification suite above uses a separate backend.", "",
+                         "| Core bits | RAM bytes | Memory (bits) | Pointer | Registers (pointer subset) | Instructions / cycles per case | RAM reads | RAM writes |",
+                         "|---:|---:|---|---|---|---:|---:|---:|"])
+        for r in probes:
+            sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
+                            f"{r['registers']} ({r['pointer']}) | {r['steps']} | {r['reads']} | {r['writes']} |")
     if address_rows:
         sections.extend(["", "## Address and memory organizations", "",
                          f"{len(address_rows)} configurations passed a full byte scan, sparse byte updates and a packed sample scan. "

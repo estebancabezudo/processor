@@ -62,6 +62,7 @@ class MatrixTests(unittest.TestCase):
             root = Path(tmp)
             for name in ("matrix.json","suite.json","c-search.json","c-search-power.json"):
                 shutil.copy(matrix.ROOT/name, root/name)
+            shutil.copytree(matrix.ROOT/"benchmarks", root/"benchmarks")
             params = matrix.load(matrix.ROOT/"parameters.json")
             (root/"parameters.json").write_text(json.dumps(dict(params, word_bits=[5])))
             matrix.sweep(root,root/"files/run.gz")
@@ -78,3 +79,21 @@ class MatrixTests(unittest.TestCase):
             (root/"files").mkdir()
             (root/"files/output.json").write_text("{}")
             self.assertEqual(before,matrix.fingerprint(root))
+
+class NativeProbeTests(unittest.TestCase):
+    def test_compiler_rejects_unknown_ir(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported native IR"):
+            matrix.native_probe.compile_image(["%1 = mul i16 %2, %3"], 5, 256, 8, "dedicated")
+
+    def test_high_inputs_and_neighbor_preservation(self):
+        probe = matrix.native_probe
+        lines = probe.frontend(matrix.ROOT/"benchmarks/sample_sum.c")
+        samples = [(255-i) for i in range(100)]
+        for width in (4, 5, 8, 37, 64):
+            for bus in {width, 8}:
+                for mode in ("dedicated", "multiword"):
+                    image = probe.compile_image(lines, width, 256, bus, mode)
+                    events, ram, steps = probe.execute(image, width, 256, bus, samples)
+                    self.assertEqual(events, [("read", x) for x in samples] + [("write", sum(samples))])
+                    self.assertEqual(sum(x << (bus*i) for i,x in enumerate(ram)), int.from_bytes(bytes(samples),"little"))
+                    self.assertEqual(steps, len(image[0]))
