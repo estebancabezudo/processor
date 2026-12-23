@@ -10,7 +10,7 @@ from math import gcd
 import re
 import subprocess
 
-from native_probe import byte_fields, decode, encode, execute
+from native_probe import byte_fields, decode, encode, execute, link_bytes
 
 
 def children(node):
@@ -217,6 +217,7 @@ def experiments(source, widths, capacities, options):
         if decoded != image[0]:
             raise ValueError("Native program did not survive encoding")
         image = decoded, image[1], image[2]
+        rom = link_bytes(decoded)
         cases = []
         for length in (0, 1, 16, 31, 32, 99, 100, 101, 255):
             samples = [(i*13 + i//7) % 32 for i in range(length)]
@@ -227,7 +228,12 @@ def experiments(source, widths, capacities, options):
             if (packed != int.from_bytes(bytes(samples), "little")
                     or events != [("read", v) for v in stream] + [("write", sum(samples))]):
                 raise ValueError(f"Loop probe mismatch: {width}, {memory}, {mode}, {length}")
-            cases.append(dict(length=length, output=events[-1][1], steps=steps, reads=counts["READ"],
+            transfers = Counter()
+            actual = execute((rom, image[1], image[2]), width, capacity, bus, stream, counts=transfers)
+            reads = transfers.pop("rom_reads")
+            if actual != (events, ram, steps) or transfers != counts:
+                raise ValueError("Byte-addressed execution diverged from the instruction-index oracle")
+            cases.append(dict(rom_reads=reads, total_cycles=reads+steps, length=length, output=events[-1][1], steps=steps, reads=counts["READ"],
                               writes=counts["WRITE"]))
         yield dict(type="loop_probe", width=width, capacity=capacity, bus=bus, memory=memory,
-                   mode=mode, encoded_bytes=len(binary), registers=image[1], pointer=image[2], code=image[0], cases=cases)
+                   mode=mode, rom_bytes=len(rom), encoded_bytes=len(binary), registers=image[1], pointer=image[2], code=image[0], cases=cases)

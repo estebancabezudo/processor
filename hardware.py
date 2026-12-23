@@ -222,3 +222,55 @@ def qualify(scratch, machines, images, workloads, config, root):
     print(f"Starting {len(jobs)} RTL simulations and syntheses",flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
         yield from pool.map(trial,jobs)
+
+
+def stream_hardware(rows, scratch, root):
+    """Synthesize representatives of the cycle, storage and data-traffic minima per RAM organization."""
+    from native_probe import link_bytes
+    selected = {}
+    for memory in sorted({r["memory"] for r in rows}):
+        group = [r for r in rows if r["memory"] == memory]
+        trials = [(r, next(c for c in r["cases"] if c["length"] == 100)) for r in group]
+        for metric in ("cycles", "storage", "traffic"):
+            def score(item):
+                r, c = item
+                cost = {"cycles": c["total_cycles"], "storage": r["rom_bytes"],
+                        "traffic": c["reads"] + c["writes"]}[metric]
+                return cost, r["width"], r["capacity"], r["mode"]
+            row, _ = min(trials, key=score)
+            key = (row["width"], row["capacity"], memory, row["mode"])
+            selected.setdefault(key, (row, []))[1].append(metric)
+    for index, (row, reasons) in enumerate(selected.values()):
+        folder = scratch/f"stream-{index}"
+        folder.mkdir()
+        rom = link_bytes(row["code"])
+        (folder/"rom.hex").write_text("".join(f"{b:02x}\n" for b in rom))
+        fields = ("length", "output", "total_cycles", "rom_reads", "steps", "reads", "writes")
+        (folder/"cases").write_text("".join(" ".join(str(c[k]) for k in fields)+"\n" for c in row["cases"]))
+        words = (row["capacity"]*8 + row["bus"]-1)//row["bus"]
+        params = dict(W=row["width"], B=row["bus"], R=row["registers"], P=row["pointer"],
+                      A=max(1,(words-1).bit_length()), PC_BITS=max(1,(len(rom)-1).bit_length()))
+        compiler = tool("iverilog", root)
+        library = compiler.parent.parent/"lib/x86_64-linux-gnu/ivl"
+        cmd = [compiler, "-g2012", "-s", "bench"]
+        if library.exists():
+            cmd.extend(["-B", library])
+        design = Path(__file__).with_name("stream_cpu.sv")
+        bench = design.with_name("stream_fetch_tb.sv")
+        settings = dict(params, ROM=len(rom), CAP=row["capacity"])
+        execute(cmd + [f"-Pbench.{k}={v}" for k,v in settings.items()] + ["-o","sim",design,bench], folder)
+        output = execute([tool("vvp",root),"sim"], folder)
+        if [int(x) for x in re.findall(r"^PASS (\d+)$",output,re.M)] != [c["length"] for c in row["cases"]]:
+            raise ValueError("Incomplete native fetch RTL verification")
+        changes = " ".join(f"-set {k} {v}" for k,v in params.items())
+        script = (f'read_verilog -sv "{design}"; chparam {changes} stream_cpu; '
+                  'synth -top stream_cpu -flatten -noabc; stat; ltp -noff')
+        log = execute([tool("yosys",root),"-Q","-T","-p",script], folder)
+        stats = log.rsplit("=== stream_cpu ===",1)[-1]
+        cells = {k:int(n) for k,n in re.findall(r"^\s*(\$_\w+_)\s+(\d+)\s*$",stats,re.M)}
+        depth = re.search(r"Longest topological path in stream_cpu \(length=(\d+)\)",stats)
+        if not cells or not depth:
+            raise ValueError("Unrecognized native fetch synthesis statistics")
+        yield dict(type="stream_hardware", width=row["width"], capacity=row["capacity"], memory=row["memory"],
+                   bus=row["bus"], mode=row["mode"], reasons=reasons, cells=cells, depth=int(depth[1]),
+                   pc_bits=params["PC_BITS"], rtl_cases=len(row["cases"]))

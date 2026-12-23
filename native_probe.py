@@ -52,6 +52,51 @@ def decode(binary):
     return result
 
 
+def link_bytes(code):
+    """Replace instruction-index branch labels with absolute ROM byte addresses."""
+    targets = {i: op[-1] for i, op in enumerate(code) if op[0] in ("BNE", "JMP")}
+    if any(t < 0 or t >= len(code) for t in targets.values()):
+        raise ValueError("Branch label outside program")
+    # Start with one-byte relocations. Each widening can only move labels forward.
+    linked = [(*op[:-1], 0) if i in targets else op for i, op in enumerate(code)]
+    while True:
+        offsets = []
+        binary = bytearray()
+        for op in linked:
+            offsets.append(len(binary))
+            binary.extend(encode(op))
+        changed = False
+        for i, target in targets.items():
+            if linked[i][-1] != offsets[target]:
+                linked[i] = (*code[i][:-1], offsets[target])
+                changed = True
+        if not changed:
+            return bytes(binary)
+
+
+def fetch(binary, pc):
+    """Read one instruction directly from its byte address, including each operand digit."""
+    opcode = binary[pc]
+    if opcode >= len(FORMAT):
+        raise ValueError("Unknown native opcode")
+    name, arity = FORMAT[opcode]
+    pc += 1
+    args = []
+    for _ in range(arity):
+        value = shift = 0
+        while True:
+            if pc >= len(binary):
+                raise ValueError("Truncated native operand")
+            digit = binary[pc]
+            pc += 1
+            value |= (digit & 127) << shift
+            if digit < 128:
+                break
+            shift += 7
+        args.append(value)
+    return name, args, pc
+
+
 def frontend(source):
     ir = subprocess.check_output(["clang-19", "--target=riscv32", "-ffreestanding", "-Os",
                                   "-S", "-emit-llvm", str(source), "-o", "-"], text=True)
@@ -187,11 +232,18 @@ def execute(image, width, capacity, bus, samples, *, counts=None, step_limit=100
     address = carry = latch = incoming = outgoing = 0
     events = []
     pc = 0
+    from_rom = isinstance(code, bytes)
     for steps in range(1, step_limit + 1):
         if not 0 <= pc < len(code):
             raise ValueError("Program counter outside image")
-        op, *args = code[pc]
-        pc += 1
+        if from_rom:
+            start = pc
+            op, args, pc = fetch(code, pc)
+            if counts is not None:
+                counts["rom_reads"] += pc - start
+        else:
+            op, *args = code[pc]
+            pc += 1
         if counts is not None:
             counts[op] += 1
         if op in ("READ", "WRITE"):
@@ -281,6 +333,7 @@ if __name__ == "__main__":
     parser.add_argument("capacity", type=int)
     parser.add_argument("memory", choices=["native", "byte"])
     parser.add_argument("mode", choices=["multiword", "dedicated"])
+    parser.add_argument("--rom", action="store_true", help="List linked program bytes at physical byte addresses")
     parser.add_argument("--encoded", action="store_true", help="Include instruction bytes in hexadecimal")
     parser.add_argument("--loop", action="store_true", help="Select the runtime-count program")
     parser.add_argument("--snapshot", type=Path, default=Path(__file__).parent/"files/matrix/latest.jsonl.gz")
@@ -289,6 +342,14 @@ if __name__ == "__main__":
         for line in stream:
             row = json.loads(line)
             if row["type"] == ("loop_probe" if args.loop else "native_probe") and all(row[k] == getattr(args, k) for k in ("width","capacity","memory","mode")):
+                if args.rom:
+                    binary = link_bytes(row["code"])
+                    pc = 0
+                    while pc < len(binary):
+                        name, operands, end = fetch(binary, pc)
+                        print(pc, binary[pc:end].hex(" "), "|", name, *operands)
+                        pc = end
+                    break
                 for pc, instruction in enumerate(row["code"]):
                     if args.encoded:
                         print(pc, encode(instruction).hex(" "), "|", *instruction)

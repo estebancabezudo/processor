@@ -13,6 +13,7 @@ def render(snapshot, destination):
     implementations = []
     probes = []
     loops = []
+    fetch_hardware = []
     address_rows = []
     payloads = {}
     native_widths = defaultdict(Counter)
@@ -40,6 +41,8 @@ def render(snapshot, destination):
             elif row["type"] == "native_probe":
                 row["encoded_bytes"] = sum(len(encode(op)) for op in row.pop("code"))
                 probes.append(row)
+            elif row["type"] == "stream_hardware":
+                fetch_hardware.append(row)
             elif row["type"] == "loop_probe":
                 row["stored"] = len(row.pop("code"))
                 loops.append(row)
@@ -131,6 +134,29 @@ def render(snapshot, destination):
                             f"{r['registers']} ({r['pointer']}) | {baseline['steps']} / {r['stored']} | "
                             f"{baseline['encoded_bytes']} / {r['encoded_bytes']} | {baseline['steps']} / {c['steps']} | "
                             f"{c['reads']} / {c['writes']} |")
+    if loops:
+        sections.extend(["", "## Byte-addressed instruction fetch", "",
+                         "The [byte-fetch model and hardwired core](../README.md#byte-addressed-instruction-fetch) run the "
+                         "[runtime-count C program](../benchmarks/stream_loop.c) from linked bytes. All nine lengths per machine "
+                         "matched the instruction-index oracle, including the complete RAM and peripheral trace. "
+                         "Below, each row covers one 100-sample execution. Total ticks = program byte reads + retired instructions. "
+                         "Each data read/write occurs during its instruction retirement tick.", "",
+                         "| Core bits | RAM bytes | Data memory (bits) | Pointer | Linked bytes | Program byte reads | Instructions | Total ticks | Data reads | Data writes |",
+                         "|---:|---:|---|---|---:|---:|---:|---:|---:|---:|"])
+        for r in loops:
+            c = next(c for c in r["cases"] if c["length"] == 100)
+            sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
+                            f"{r['rom_bytes']} | {c['rom_reads']} | {c['steps']} | {c['total_cycles']} | {c['reads']} | {c['writes']} |")
+        sections.extend(["", "### Hardwired byte-fetch implementations", "",
+                         "Within each memory choice we synthesize the configurations minimizing total ticks, "
+                         "linked image bytes or combined data transfers. Ties select the smallest core width, then capacity and pointer mode in alphabetical order. "
+                         "Each row passed all nine input lengths in Icarus Verilog. Yosys generic cells cover the core and decoder; "
+                         "both memories are external. Depth counts logic elements along the longest combinational path.", "",
+                         "| Core bits | RAM bytes | Data memory (bits) | Pointer | Selected for | Program counter bits | Generic cells | Logic depth |",
+                         "|---:|---:|---|---|---|---:|---:|---:|"])
+        for r in fetch_hardware:
+            sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
+                            f"{', '.join(r['reasons'])} | {r['pc_bits']} | {sum(r['cells'].values())} | {r['depth']} |")
     if address_rows:
         sections.extend(["", "## Address and memory organizations", "",
                          f"{len(address_rows)} configurations passed a full byte scan, sparse byte updates and a packed sample scan. "

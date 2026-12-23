@@ -1,6 +1,7 @@
 """Architecture and design
 Exercise cross-product completeness and independent execution after failures.
 """
+from collections import Counter
 import gzip
 import json
 from pathlib import Path
@@ -128,3 +129,16 @@ class NativeProbeTests(unittest.TestCase):
             probe.decode(bytes([probe.OPCODES["JMP"], 128]))
         with self.assertRaisesRegex(ValueError, "budget"):
             probe.execute(([("JMP", 0)], 0, 0), 5, 256, 8, [], step_limit=8)
+
+    def test_byte_linker_and_runtime_fetch(self):
+        probe = matrix.native_probe
+        # A forward target crosses a base-128 boundary; the jump itself widens.
+        code = [("JMP",130)] + [("STOP",)]*129 + [("LI",0,511),("STOP",)]
+        binary = probe.link_bytes(code)
+        _, (target,), end = probe.fetch(binary,0)
+        self.assertEqual((target,end), (132,3))
+        counts = Counter()
+        _, _, steps = probe.execute((binary,1,0),16,256,8,[],counts=counts)
+        self.assertEqual((steps,counts["rom_reads"]), (3,8))
+        with self.assertRaisesRegex(ValueError,"Branch label"):
+            probe.link_bytes([("JMP",1)])
