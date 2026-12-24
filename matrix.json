@@ -1,4 +1,5 @@
 {
+  "discrete": {"technologies": ["mosfet", "bipolar"], "supply_v": 5, "pullup_ohm": 2200, "load_pf": 20, "rom_access_ns": 150, "ram_access_ns": 55},
   "loop_probe": "benchmarks/stream_loop.c",
   "native_probe": "benchmarks/sample_sum.c",
   "addressing": {"packed_sample_bits": 5, "address_formation": ["dedicated", "multiword"], "memory_word": ["byte", "native"]},

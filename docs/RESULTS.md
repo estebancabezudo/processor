@@ -1589,6 +1589,36 @@ Within each memory choice we synthesize the configurations minimizing total tick
 | 16 | 256 | native (16) | dedicated | cycles | 7 | 2363 | 29 |
 | 8 | 256 | native (8) | dedicated | storage, traffic | 7 | 1783 | 30 |
 
+## Discrete transistor technologies
+
+976 physical configurations share the verified native traces. Each configuration crosses a processor and memory organization with one [technology and electrical fixture](../README.md#discrete-technology-comparison). The same nine workload lengths apply to each technology. Timing scenarios are available only for configurations with synthesized depth.
+
+| Technology | Inverters in series | Input rising delay (ns) | Input falling delay (ns) | Output low / high (V) |
+|---|---:|---:|---:|---|
+| mosfet | 1 | 0.80 | 39.66 | 0.03 / 5.00 |
+| mosfet | 28 | 938.79 | 961.98 | 0.03 / 5.00 |
+| mosfet | 29 | 962.65 | 1007.14 | 0.03 / 5.00 |
+| mosfet | 30 | 1007.82 | 1031.00 | 0.03 / 5.00 |
+| mosfet | 31 | 1031.67 | 1076.16 | 0.03 / 5.00 |
+| bipolar | 1 | 163.51 | 333.73 | 0.09 / 5.00 |
+| bipolar | 28 | 8293.79 | 8222.98 | 0.09 / 5.00 |
+| bipolar | 29 | 8454.09 | 8657.21 | 0.09 / 5.00 |
+| bipolar | 30 | 8888.32 | 8817.50 | 0.09 / 5.00 |
+| bipolar | 31 | 9048.61 | 9251.73 | 0.09 / 5.00 |
+
+Estimates below use a synthetic inverter chain plus the assumed memory access budget. The 100-sample duration uses the observed tick count. Actual processor clock periods remain uncharacterized.
+
+| Core bits | RAM bytes | Data memory (bits) | Pointer | Technology | Proxy tick (ns) | 100-sample scenario (µs) |
+|---:|---:|---|---|---|---:|---:|
+| 4 | 256 | byte (8) | dedicated | mosfet | 1111.98 | 10647.17 |
+| 4 | 256 | byte (8) | dedicated | bipolar | 8443.79 | 80849.33 |
+| 8 | 256 | native (8) | dedicated | mosfet | 1181.00 | 6808.45 |
+| 8 | 256 | native (8) | dedicated | bipolar | 9038.32 | 52105.89 |
+| 16 | 256 | byte (8) | dedicated | mosfet | 1226.16 | 6444.70 |
+| 16 | 256 | byte (8) | dedicated | bipolar | 9401.73 | 49415.49 |
+| 16 | 256 | native (16) | dedicated | mosfet | 1157.14 | 6081.92 |
+| 16 | 256 | native (16) | dedicated | bipolar | 8807.21 | 46290.69 |
+
 ## Address and memory organizations
 
 488 configurations passed a full byte scan, sparse byte updates and a packed sample scan. Each row holds usable capacity fixed. See the [interface contract](../README.md#address-and-memory-organizations). A/D means address commands for scan/update. R/W means external word reads/writes for sparse updates. GPR counts native data registers occupied by one pointer. Packed reads counts external transfers for all complete samples in RAM, without inter-sample buffering.

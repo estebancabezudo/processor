@@ -17,6 +17,7 @@ import time
 
 from c_search import UnsupportedWordWidth, cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
+import discrete
 import stream_loop
 import native_probe
 import processor
@@ -229,9 +230,15 @@ def sweep(root, output):
                     summary["loop_probe_configurations"] += 1
                     summary["loop_probe_cases"] += len(row["cases"])
                     fetch_rows.append(row)
+                implementations = []
                 for implementation in stream_hardware(fetch_rows, temp, ROOT):
                     emit(implementation)
                     summary["stream_hardware_variants"] += 1
+                    implementations.append(implementation)
+                if "discrete" in config:
+                    for record in discrete.experiments(config["discrete"], fetch_rows, implementations, temp, ROOT):
+                        emit(record)
+                        summary[record["type"]] += 1
             for cpu in machines:
                 outcomes = []
                 for name,w in workloads.items():

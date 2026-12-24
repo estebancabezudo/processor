@@ -142,3 +142,18 @@ class NativeProbeTests(unittest.TestCase):
         self.assertEqual((steps,counts["rom_reads"]), (3,8))
         with self.assertRaisesRegex(ValueError,"Branch label"):
             probe.link_bytes([("JMP",1)])
+
+    def test_technology_selection_and_coverage(self):
+        from discrete import experiments, families
+        config = matrix.load(matrix.ROOT/"matrix.json")["discrete"]
+        row = dict(width=5,capacity=256,memory="native",bus=5,mode="dedicated",
+                   cases=[dict(length=100,total_cycles=50)])
+        with tempfile.TemporaryDirectory() as tmp:
+            for selection in (["mosfet"], ["bipolar"], ["bipolar","mosfet"]):
+                records = list(experiments(dict(config,technologies=selection),[row],[],Path(tmp),matrix.ROOT))
+                candidates = [r for r in records if r["type"]=="discrete_candidate"]
+                self.assertEqual([r["technology"] for r in candidates],selection)
+                self.assertTrue(all(r["cases"][0]["scenario_us"] is None for r in candidates))
+        for bad in ([], ["mosfet","mosfet"], ["unknown"]):
+            with self.assertRaises(ValueError):
+                families(dict(config,technologies=bad))

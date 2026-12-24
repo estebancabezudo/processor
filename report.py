@@ -14,6 +14,8 @@ def render(snapshot, destination):
     probes = []
     loops = []
     fetch_hardware = []
+    discrete_rows = []
+    fixtures = []
     address_rows = []
     payloads = {}
     native_widths = defaultdict(Counter)
@@ -41,6 +43,10 @@ def render(snapshot, destination):
             elif row["type"] == "native_probe":
                 row["encoded_bytes"] = sum(len(encode(op)) for op in row.pop("code"))
                 probes.append(row)
+            elif row["type"] == "discrete_candidate":
+                discrete_rows.append(row)
+            elif row["type"] == "discrete_fixture":
+                fixtures.append(row)
             elif row["type"] == "stream_hardware":
                 fetch_hardware.append(row)
             elif row["type"] == "loop_probe":
@@ -157,6 +163,27 @@ def render(snapshot, destination):
         for r in fetch_hardware:
             sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
                             f"{', '.join(r['reasons'])} | {r['pc_bits']} | {sum(r['cells'].values())} | {r['depth']} |")
+    if discrete_rows:
+        sections.extend(["", "## Discrete transistor technologies", "",
+                         f"{len(discrete_rows)} physical configurations share the verified native traces. "
+                         "Each configuration crosses a processor and memory organization with one "
+                         "[technology and electrical fixture](../README.md#discrete-technology-comparison). "
+                         "The same nine workload lengths apply to each technology. "
+                         "Timing scenarios are available only for configurations with synthesized depth.", "",
+                         "| Technology | Inverters in series | Input rising delay (ns) | Input falling delay (ns) | Output low / high (V) |",
+                         "|---|---:|---:|---:|---|"])
+        for f in fixtures:
+            sections.append(f"| {f['technology']} | {f['depth']} | {f['input_rise_ns']:.2f} | {f['input_fall_ns']:.2f} | "
+                            f"{f['low_v']:.2f} / {f['high_v']:.2f} |")
+        sections.extend(["", "Estimates below use a synthetic inverter chain plus the assumed memory access budget. "
+                         "The 100-sample duration uses the observed tick count. Actual processor clock periods remain uncharacterized.", "",
+                         "| Core bits | RAM bytes | Data memory (bits) | Pointer | Technology | Proxy tick (ns) | 100-sample scenario (µs) |",
+                         "|---:|---:|---|---|---|---:|---:|"])
+        for r in discrete_rows:
+            if r["budget_ns"] is not None:
+                c = next(c for c in r["cases"] if c["length"] == 100)
+                sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
+                                f"{r['technology']} | {r['budget_ns']:.2f} | {c['scenario_us']:.2f} |")
     if address_rows:
         sections.extend(["", "## Address and memory organizations", "",
                          f"{len(address_rows)} configurations passed a full byte scan, sparse byte updates and a packed sample scan. "
