@@ -1,5 +1,763 @@
 # Current processor results
 
+## Fabrication candidate ranking
+
+488 configurations ran the same [C stream workload](../benchmarks/stream_loop.c) and passed all nine input lengths. This ranking compares the 100-sample case (sum 1,527). General-purpose C qualification has a [separate ranking](#ranking).
+
+| Objective | Minimum | Configurations tied |
+|---|---:|---:|
+| Execution ticks | 5,256 | 4 |
+| Linked program bytes | 83 | 2 |
+| Data RAM transfers | 200 | 248 |
+
+**Logical frontier (2 configurations).** A design is dominated if another is at least as good on all three objectives and better on at least one. Identical scores retain every configuration.
+
+- [16b-5r-20i-Iris · 256 B · byte · dedicated](#fabrication-3)
+- [16b-5r-20i-Iris · 1024 B · byte · dedicated](#fabrication-5)
+
+### Fabrication estimates
+
+Fastest timing scenario: **6.082 ms**. Fewest estimated logic components: **22,240**. Lowest estimated logic parts subtotal: **USD 1,428.10**. These extrema cover the synthesized frontier members and engineering controls only. Extra time is relative to the fastest of these scenarios. See the [component mapping, price assumptions and exclusions](../README.md#fabrication-ranking).
+
+| Processor and program | Role | Technology | Transistors | Resistors | Total parts | Logic USD | Scenario ms | Extra time |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| [4b-11r-20i-Iris · 256 B · byte · dedicated](#fabrication-1) | Control | bipolar | 13,926 | 22,240 | 36,166 | 1,428.10 | 80.849 | 1229.34% |
+| [8b-6r-20i-Iris · 256 B · native · dedicated](#fabrication-2) | Control | bipolar | 14,459 | 23,087 | 37,546 | 1,482.71 | 52.106 | 756.73% |
+| [16b-5r-20i-Iris · 256 B · native · dedicated](#fabrication-4) | Control | bipolar | 19,648 | 31,356 | 51,004 | 2,014.60 | 46.291 | 661.12% |
+| [16b-5r-20i-Iris · 256 B · byte · dedicated](#fabrication-3) | Frontier | bipolar | 20,346 | 32,447 | 52,793 | 2,085.88 | 49.415 | 712.50% |
+| [16b-5r-20i-Iris · 1024 B · byte · dedicated](#fabrication-5) | Frontier | bipolar | 20,468 | 32,645 | 53,113 | 2,098.43 | 49.415 | 712.50% |
+| [4b-11r-20i-Iris · 256 B · byte · dedicated](#fabrication-1) | Control | mosfet | 13,926 | 8,314 | 22,240 | 2,670.44 | 10.647 | 75.06% |
+| [8b-6r-20i-Iris · 256 B · native · dedicated](#fabrication-2) | Control | mosfet | 14,459 | 8,628 | 23,087 | 2,772.59 | 6.808 | 11.95% |
+| [16b-5r-20i-Iris · 256 B · native · dedicated](#fabrication-4) | Control | mosfet | 19,648 | 11,708 | 31,356 | 3,767.40 | 6.082 | 0.00% |
+| [16b-5r-20i-Iris · 256 B · byte · dedicated](#fabrication-3) | Frontier | mosfet | 20,346 | 12,101 | 32,447 | 3,900.94 | 6.445 | 5.96% |
+| [16b-5r-20i-Iris · 1024 B · byte · dedicated](#fabrication-5) | Frontier | mosfet | 20,468 | 12,177 | 32,645 | 3,924.38 | 6.445 | 5.96% |
+
+<details><summary>All logical candidates and their independent ranks</summary>
+
+Equal values share a place in each column. Transfers include data reads and writes. Program fetches count toward ticks.
+
+| Processor | Ticks (place) | Program bytes (place) | Transfers (place) | Frontier |
+|---|---:|---:|---:|---|
+| [16b-5r-20i-Iris · 256 B · byte · dedicated](#fabrication-3) | 5,256 (1) | 83 (1) | 200 (1) | Yes |
+| [16b-5r-20i-Iris · 1024 B · byte · dedicated](#fabrication-5) | 5,256 (1) | 83 (1) | 200 (1) | Yes |
+| [16b-5r-20i-Iris · 256 B · native · dedicated](#fabrication-4) | 5,256 (1) | 125 (233) | 300 (249) |  |
+| 16b-5r-20i-Iris · 1024 B · native · dedicated | 5,256 (1) | 125 (233) | 300 (249) |  |
+| 16b-6r-20i-Iris · 256 B · native · multiword | 5,356 (5) | 127 (235) | 300 (249) |  |
+| 16b-6r-20i-Iris · 1024 B · native · multiword | 5,356 (5) | 127 (235) | 300 (249) |  |
+| 16b-6r-20i-Iris · 256 B · byte · multiword | 5,456 (7) | 85 (3) | 200 (1) |  |
+| 16b-6r-20i-Iris · 1024 B · byte · multiword | 5,456 (7) | 85 (3) | 200 (1) |  |
+| 8b-6r-20i-Iris · 256 B · byte · dedicated | 5,765 (9) | 94 (197) | 200 (1) |  |
+| [8b-6r-20i-Iris · 256 B · native · dedicated](#fabrication-2) | 5,765 (9) | 94 (197) | 200 (1) |  |
+| 8b-6r-20i-Iris · 1024 B · byte · dedicated | 5,773 (11) | 100 (227) | 200 (1) |  |
+| 8b-6r-20i-Iris · 1024 B · native · dedicated | 5,773 (11) | 100 (227) | 200 (1) |  |
+| 24b-5r-20i-Iris · 256 B · native · dedicated | 5,822 (13) | 186 (254) | 300 (249) |  |
+| 24b-5r-20i-Iris · 1024 B · native · dedicated | 5,822 (13) | 186 (254) | 300 (249) |  |
+| 48b-5r-20i-Iris · 256 B · native · dedicated | 5,823 (15) | 340 (277) | 300 (249) |  |
+| 48b-5r-20i-Iris · 1024 B · native · dedicated | 5,823 (15) | 340 (277) | 300 (249) |  |
+| 56b-5r-20i-Iris · 256 B · native · dedicated | 5,829 (17) | 390 (287) | 300 (249) |  |
+| 56b-5r-20i-Iris · 1024 B · native · dedicated | 5,829 (17) | 390 (287) | 300 (249) |  |
+| 64b-5r-20i-Iris · 256 B · native · dedicated | 5,831 (19) | 440 (297) | 300 (249) |  |
+| 64b-5r-20i-Iris · 1024 B · native · dedicated | 5,831 (19) | 440 (297) | 300 (249) |  |
+| 32b-5r-20i-Iris · 256 B · native · dedicated | 5,832 (21) | 235 (265) | 300 (249) |  |
+| 32b-5r-20i-Iris · 1024 B · native · dedicated | 5,832 (21) | 235 (265) | 300 (249) |  |
+| 40b-5r-20i-Iris · 256 B · native · dedicated | 5,838 (23) | 285 (269) | 300 (249) |  |
+| 40b-5r-20i-Iris · 1024 B · native · dedicated | 5,838 (23) | 285 (269) | 300 (249) |  |
+| 48b-6r-20i-Iris · 256 B · native · multiword | 5,855 (25) | 342 (279) | 300 (249) |  |
+| 48b-6r-20i-Iris · 1024 B · native · multiword | 5,855 (25) | 342 (279) | 300 (249) |  |
+| 64b-6r-20i-Iris · 256 B · native · multiword | 5,855 (25) | 442 (299) | 300 (249) |  |
+| 64b-6r-20i-Iris · 1024 B · native · multiword | 5,855 (25) | 442 (299) | 300 (249) |  |
+| 17b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 17b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 18b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 18b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 19b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 19b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 20b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 20b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 21b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 21b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 22b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 22b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 23b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 23b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 24b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 24b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 25b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 25b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 26b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 26b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 27b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 27b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 28b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 28b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 29b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 29b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 30b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 30b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 31b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 31b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 32b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 32b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 33b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 33b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 34b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 34b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 35b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 35b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 36b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 36b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 37b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 37b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 38b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 38b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 39b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 39b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 40b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 40b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 41b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 41b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 42b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 42b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 43b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 43b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 44b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 44b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 45b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 45b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 46b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 46b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 47b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 47b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 48b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 48b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 49b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 49b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 50b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 50b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 51b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 51b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 52b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 52b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 53b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 53b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 54b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 54b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 55b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 55b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 56b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 56b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 57b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 57b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 58b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 58b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 59b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 59b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 60b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 60b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 61b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 61b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 62b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 62b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 63b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 63b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 64b-5r-20i-Iris · 256 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 64b-5r-20i-Iris · 1024 B · byte · dedicated | 5,856 (29) | 88 (5) | 200 (1) |  |
+| 56b-6r-20i-Iris · 256 B · native · multiword | 5,857 (125) | 392 (289) | 300 (249) |  |
+| 56b-6r-20i-Iris · 1024 B · native · multiword | 5,857 (125) | 392 (289) | 300 (249) |  |
+| 40b-6r-20i-Iris · 256 B · native · multiword | 5,878 (127) | 287 (271) | 300 (249) |  |
+| 40b-6r-20i-Iris · 1024 B · native · multiword | 5,878 (127) | 287 (271) | 300 (249) |  |
+| 32b-6r-20i-Iris · 256 B · native · multiword | 5,882 (129) | 237 (267) | 300 (249) |  |
+| 32b-6r-20i-Iris · 1024 B · native · multiword | 5,882 (129) | 237 (267) | 300 (249) |  |
+| 24b-6r-20i-Iris · 256 B · native · multiword | 5,888 (131) | 188 (257) | 300 (249) |  |
+| 24b-6r-20i-Iris · 1024 B · native · multiword | 5,888 (131) | 188 (257) | 300 (249) |  |
+| 8b-7r-20i-Iris · 256 B · byte · multiword | 5,965 (133) | 96 (199) | 200 (1) |  |
+| 8b-7r-20i-Iris · 256 B · native · multiword | 5,965 (133) | 96 (199) | 200 (1) |  |
+| 60b-5r-20i-Iris · 256 B · native · dedicated | 5,996 (135) | 805 (343) | 321 (277) |  |
+| 60b-5r-20i-Iris · 1024 B · native · dedicated | 5,996 (135) | 805 (343) | 321 (277) |  |
+| 52b-5r-20i-Iris · 256 B · native · dedicated | 6,016 (137) | 705 (328) | 324 (281) |  |
+| 52b-5r-20i-Iris · 1024 B · native · dedicated | 6,016 (137) | 705 (328) | 324 (281) |  |
+| 60b-6r-20i-Iris · 256 B · native · multiword | 6,022 (139) | 809 (345) | 321 (277) |  |
+| 60b-6r-20i-Iris · 1024 B · native · multiword | 6,022 (139) | 809 (345) | 321 (277) |  |
+| 44b-5r-20i-Iris · 256 B · native · dedicated | 6,038 (141) | 605 (313) | 327 (285) |  |
+| 44b-5r-20i-Iris · 1024 B · native · dedicated | 6,038 (141) | 605 (313) | 327 (285) |  |
+| 52b-6r-20i-Iris · 256 B · native · multiword | 6,046 (143) | 709 (330) | 324 (281) |  |
+| 52b-6r-20i-Iris · 1024 B · native · multiword | 6,046 (143) | 709 (330) | 324 (281) |  |
+| 62b-5r-20i-Iris · 256 B · native · dedicated | 6,046 (143) | 1,635 (417) | 327 (285) |  |
+| 62b-5r-20i-Iris · 1024 B · native · dedicated | 6,046 (143) | 1,635 (417) | 327 (285) |  |
+| 17b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 17b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 18b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 18b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 19b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 19b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 20b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 20b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 21b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 21b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 22b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 22b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 23b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 23b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 24b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 24b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 25b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 25b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 26b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 26b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 27b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 27b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 28b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 28b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 29b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 29b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 30b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 30b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 31b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 31b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 32b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 32b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 33b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 33b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 34b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 34b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 35b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 35b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 36b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 36b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 37b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 37b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 38b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 38b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 39b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 39b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 40b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 40b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 41b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 41b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 42b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 42b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 43b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 43b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 44b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 44b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 45b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 45b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 46b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 46b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 47b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 47b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 48b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 48b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 49b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 49b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 50b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 50b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 51b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 51b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 52b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 52b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 53b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 53b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 54b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 54b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 55b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 55b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 56b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 56b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 57b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 57b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 58b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 58b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 59b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 59b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 60b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 60b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 61b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 61b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 62b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 62b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 63b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 63b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 64b-6r-20i-Iris · 256 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 64b-6r-20i-Iris · 1024 B · byte · multiword | 6,056 (147) | 90 (101) | 200 (1) |  |
+| 58b-5r-20i-Iris · 256 B · native · dedicated | 6,068 (243) | 1,535 (409) | 330 (293) |  |
+| 58b-5r-20i-Iris · 1024 B · native · dedicated | 6,068 (243) | 1,535 (409) | 330 (293) |  |
+| 62b-6r-20i-Iris · 256 B · native · multiword | 6,070 (245) | 1,643 (419) | 327 (285) |  |
+| 62b-6r-20i-Iris · 1024 B · native · multiword | 6,070 (245) | 1,643 (419) | 327 (285) |  |
+| 44b-6r-20i-Iris · 256 B · native · multiword | 6,074 (247) | 609 (315) | 327 (285) |  |
+| 44b-6r-20i-Iris · 1024 B · native · multiword | 6,074 (247) | 609 (315) | 327 (285) |  |
+| 36b-5r-20i-Iris · 256 B · native · dedicated | 6,089 (249) | 506 (305) | 333 (297) |  |
+| 36b-5r-20i-Iris · 1024 B · native · dedicated | 6,089 (249) | 506 (305) | 333 (297) |  |
+| 54b-5r-20i-Iris · 256 B · native · dedicated | 6,090 (251) | 1,435 (401) | 333 (297) |  |
+| 54b-5r-20i-Iris · 1024 B · native · dedicated | 6,090 (251) | 1,435 (401) | 333 (297) |  |
+| 58b-6r-20i-Iris · 256 B · native · multiword | 6,094 (253) | 1,543 (411) | 330 (293) |  |
+| 58b-6r-20i-Iris · 1024 B · native · multiword | 6,094 (253) | 1,543 (411) | 330 (293) |  |
+| 63b-5r-20i-Iris · 256 B · native · dedicated | 6,094 (253) | 3,295 (485) | 333 (297) |  |
+| 63b-5r-20i-Iris · 1024 B · native · dedicated | 6,094 (253) | 3,295 (485) | 333 (297) |  |
+| 50b-5r-20i-Iris · 256 B · native · dedicated | 6,115 (257) | 1,335 (393) | 336 (309) |  |
+| 50b-5r-20i-Iris · 1024 B · native · dedicated | 6,115 (257) | 1,335 (393) | 336 (309) |  |
+| 59b-5r-20i-Iris · 256 B · native · dedicated | 6,116 (259) | 3,095 (477) | 336 (309) |  |
+| 59b-5r-20i-Iris · 1024 B · native · dedicated | 6,116 (259) | 3,095 (477) | 336 (309) |  |
+| 61b-5r-20i-Iris · 256 B · native · dedicated | 6,116 (259) | 3,195 (481) | 336 (309) |  |
+| 61b-5r-20i-Iris · 1024 B · native · dedicated | 6,116 (259) | 3,195 (481) | 336 (309) |  |
+| 54b-6r-20i-Iris · 256 B · native · multiword | 6,118 (263) | 1,443 (403) | 333 (297) |  |
+| 54b-6r-20i-Iris · 1024 B · native · multiword | 6,118 (263) | 1,443 (403) | 333 (297) |  |
+| 63b-6r-20i-Iris · 256 B · native · multiword | 6,118 (263) | 3,311 (487) | 333 (297) |  |
+| 63b-6r-20i-Iris · 1024 B · native · multiword | 6,118 (263) | 3,311 (487) | 333 (297) |  |
+| 46b-5r-20i-Iris · 256 B · native · dedicated | 6,132 (267) | 1,235 (385) | 339 (321) |  |
+| 46b-5r-20i-Iris · 1024 B · native · dedicated | 6,132 (267) | 1,235 (385) | 339 (321) |  |
+| 36b-6r-20i-Iris · 256 B · native · multiword | 6,133 (269) | 510 (307) | 333 (297) |  |
+| 36b-6r-20i-Iris · 1024 B · native · multiword | 6,133 (269) | 510 (307) | 333 (297) |  |
+| 55b-5r-20i-Iris · 256 B · native · dedicated | 6,138 (271) | 2,895 (469) | 339 (321) |  |
+| 55b-5r-20i-Iris · 1024 B · native · dedicated | 6,138 (271) | 2,895 (469) | 339 (321) |  |
+| 57b-5r-20i-Iris · 256 B · native · dedicated | 6,138 (271) | 2,995 (473) | 339 (321) |  |
+| 57b-5r-20i-Iris · 1024 B · native · dedicated | 6,138 (271) | 2,995 (473) | 339 (321) |  |
+| 59b-6r-20i-Iris · 256 B · native · multiword | 6,142 (275) | 3,111 (479) | 336 (309) |  |
+| 59b-6r-20i-Iris · 1024 B · native · multiword | 6,142 (275) | 3,111 (479) | 336 (309) |  |
+| 61b-6r-20i-Iris · 256 B · native · multiword | 6,142 (275) | 3,211 (483) | 336 (309) |  |
+| 61b-6r-20i-Iris · 1024 B · native · multiword | 6,142 (275) | 3,211 (483) | 336 (309) |  |
+| 50b-6r-20i-Iris · 256 B · native · multiword | 6,147 (279) | 1,343 (395) | 336 (309) |  |
+| 50b-6r-20i-Iris · 1024 B · native · multiword | 6,147 (279) | 1,343 (395) | 336 (309) |  |
+| 28b-5r-20i-Iris · 256 B · native · dedicated | 6,151 (281) | 406 (293) | 342 (333) |  |
+| 28b-5r-20i-Iris · 1024 B · native · dedicated | 6,151 (281) | 406 (293) | 342 (333) |  |
+| 51b-5r-20i-Iris · 256 B · native · dedicated | 6,160 (283) | 2,695 (461) | 342 (333) |  |
+| 51b-5r-20i-Iris · 1024 B · native · dedicated | 6,160 (283) | 2,695 (461) | 342 (333) |  |
+| 53b-5r-20i-Iris · 256 B · native · dedicated | 6,160 (283) | 2,795 (465) | 342 (333) |  |
+| 53b-5r-20i-Iris · 1024 B · native · dedicated | 6,160 (283) | 2,795 (465) | 342 (333) |  |
+| 49b-5r-20i-Iris · 256 B · native · dedicated | 6,161 (287) | 2,595 (457) | 342 (333) |  |
+| 49b-5r-20i-Iris · 1024 B · native · dedicated | 6,161 (287) | 2,595 (457) | 342 (333) |  |
+| 9b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 10b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 10b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 11b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 11b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 12b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 12b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 13b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 13b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 14b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 14b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 15b-6r-20i-Iris · 256 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 15b-6r-20i-Iris · 1024 B · byte · dedicated | 6,165 (289) | 97 (201) | 200 (1) |  |
+| 46b-6r-20i-Iris · 256 B · native · multiword | 6,166 (302) | 1,243 (387) | 339 (321) |  |
+| 46b-6r-20i-Iris · 1024 B · native · multiword | 6,166 (302) | 1,243 (387) | 339 (321) |  |
+| 55b-6r-20i-Iris · 256 B · native · multiword | 6,166 (302) | 2,911 (471) | 339 (321) |  |
+| 55b-6r-20i-Iris · 1024 B · native · multiword | 6,166 (302) | 2,911 (471) | 339 (321) |  |
+| 57b-6r-20i-Iris · 256 B · native · multiword | 6,166 (302) | 3,011 (475) | 339 (321) |  |
+| 57b-6r-20i-Iris · 1024 B · native · multiword | 6,166 (302) | 3,011 (475) | 339 (321) |  |
+| 9b-6r-20i-Iris · 1024 B · byte · dedicated | 6,173 (308) | 103 (229) | 200 (1) |  |
+| 42b-5r-20i-Iris · 256 B · native · dedicated | 6,176 (309) | 1,135 (377) | 345 (349) |  |
+| 42b-5r-20i-Iris · 1024 B · native · dedicated | 6,176 (309) | 1,135 (377) | 345 (349) |  |
+| 45b-5r-20i-Iris · 256 B · native · dedicated | 6,180 (311) | 2,395 (449) | 345 (349) |  |
+| 45b-5r-20i-Iris · 1024 B · native · dedicated | 6,180 (311) | 2,395 (449) | 345 (349) |  |
+| 47b-5r-20i-Iris · 256 B · native · dedicated | 6,180 (311) | 2,495 (453) | 345 (349) |  |
+| 47b-5r-20i-Iris · 1024 B · native · dedicated | 6,180 (311) | 2,495 (453) | 345 (349) |  |
+| 51b-6r-20i-Iris · 256 B · native · multiword | 6,190 (315) | 2,711 (463) | 342 (333) |  |
+| 51b-6r-20i-Iris · 1024 B · native · multiword | 6,190 (315) | 2,711 (463) | 342 (333) |  |
+| 53b-6r-20i-Iris · 256 B · native · multiword | 6,190 (315) | 2,811 (467) | 342 (333) |  |
+| 53b-6r-20i-Iris · 1024 B · native · multiword | 6,190 (315) | 2,811 (467) | 342 (333) |  |
+| 49b-6r-20i-Iris · 256 B · native · multiword | 6,193 (319) | 2,611 (459) | 342 (333) |  |
+| 49b-6r-20i-Iris · 1024 B · native · multiword | 6,193 (319) | 2,611 (459) | 342 (333) |  |
+| 38b-5r-20i-Iris · 256 B · native · dedicated | 6,202 (321) | 1,036 (369) | 348 (361) |  |
+| 38b-5r-20i-Iris · 1024 B · native · dedicated | 6,202 (321) | 1,036 (369) | 348 (361) |  |
+| 43b-5r-20i-Iris · 256 B · native · dedicated | 6,202 (321) | 2,295 (445) | 348 (361) |  |
+| 43b-5r-20i-Iris · 1024 B · native · dedicated | 6,202 (321) | 2,295 (445) | 348 (361) |  |
+| 28b-6r-20i-Iris · 256 B · native · multiword | 6,207 (325) | 410 (295) | 342 (333) |  |
+| 28b-6r-20i-Iris · 1024 B · native · multiword | 6,207 (325) | 410 (295) | 342 (333) |  |
+| 42b-6r-20i-Iris · 256 B · native · multiword | 6,214 (327) | 1,143 (379) | 345 (349) |  |
+| 42b-6r-20i-Iris · 1024 B · native · multiword | 6,214 (327) | 1,143 (379) | 345 (349) |  |
+| 45b-6r-20i-Iris · 256 B · native · multiword | 6,214 (327) | 2,411 (451) | 345 (349) |  |
+| 45b-6r-20i-Iris · 1024 B · native · multiword | 6,214 (327) | 2,411 (451) | 345 (349) |  |
+| 47b-6r-20i-Iris · 256 B · native · multiword | 6,214 (327) | 2,511 (455) | 345 (349) |  |
+| 47b-6r-20i-Iris · 1024 B · native · multiword | 6,214 (327) | 2,511 (455) | 345 (349) |  |
+| 41b-5r-20i-Iris · 256 B · native · dedicated | 6,224 (333) | 2,195 (441) | 351 (369) |  |
+| 41b-5r-20i-Iris · 1024 B · native · dedicated | 6,224 (333) | 2,195 (441) | 351 (369) |  |
+| 43b-6r-20i-Iris · 256 B · native · multiword | 6,238 (335) | 2,311 (447) | 348 (361) |  |
+| 43b-6r-20i-Iris · 1024 B · native · multiword | 6,238 (335) | 2,311 (447) | 348 (361) |  |
+| 38b-6r-20i-Iris · 256 B · native · multiword | 6,244 (337) | 1,044 (371) | 348 (361) |  |
+| 38b-6r-20i-Iris · 1024 B · native · multiword | 6,244 (337) | 1,044 (371) | 348 (361) |  |
+| 34b-5r-20i-Iris · 256 B · native · dedicated | 6,246 (339) | 936 (359) | 354 (373) |  |
+| 34b-5r-20i-Iris · 1024 B · native · dedicated | 6,246 (339) | 936 (359) | 354 (373) |  |
+| 39b-5r-20i-Iris · 256 B · native · dedicated | 6,249 (341) | 2,096 (437) | 354 (373) |  |
+| 39b-5r-20i-Iris · 1024 B · native · dedicated | 6,249 (341) | 2,096 (437) | 354 (373) |  |
+| 41b-6r-20i-Iris · 256 B · native · multiword | 6,262 (343) | 2,211 (443) | 351 (369) |  |
+| 41b-6r-20i-Iris · 1024 B · native · multiword | 6,262 (343) | 2,211 (443) | 351 (369) |  |
+| 37b-5r-20i-Iris · 256 B · native · dedicated | 6,271 (345) | 1,996 (433) | 357 (381) |  |
+| 37b-5r-20i-Iris · 1024 B · native · dedicated | 6,271 (345) | 1,996 (433) | 357 (381) |  |
+| 20b-5r-20i-Iris · 256 B · native · dedicated | 6,279 (347) | 306 (273) | 360 (385) |  |
+| 20b-5r-20i-Iris · 1024 B · native · dedicated | 6,279 (347) | 306 (273) | 360 (385) |  |
+| 30b-5r-20i-Iris · 256 B · native · dedicated | 6,289 (349) | 836 (351) | 360 (385) |  |
+| 30b-5r-20i-Iris · 1024 B · native · dedicated | 6,289 (349) | 836 (351) | 360 (385) |  |
+| 39b-6r-20i-Iris · 256 B · native · multiword | 6,289 (349) | 2,112 (439) | 354 (373) |  |
+| 39b-6r-20i-Iris · 1024 B · native · multiword | 6,289 (349) | 2,112 (439) | 354 (373) |  |
+| 34b-6r-20i-Iris · 256 B · native · multiword | 6,292 (353) | 944 (361) | 354 (373) |  |
+| 34b-6r-20i-Iris · 1024 B · native · multiword | 6,292 (353) | 944 (361) | 354 (373) |  |
+| 35b-5r-20i-Iris · 256 B · native · dedicated | 6,293 (355) | 1,896 (429) | 360 (385) |  |
+| 35b-5r-20i-Iris · 1024 B · native · dedicated | 6,293 (355) | 1,896 (429) | 360 (385) |  |
+| 37b-6r-20i-Iris · 256 B · native · multiword | 6,313 (357) | 2,012 (435) | 357 (381) |  |
+| 37b-6r-20i-Iris · 1024 B · native · multiword | 6,313 (357) | 2,012 (435) | 357 (381) |  |
+| 33b-5r-20i-Iris · 256 B · native · dedicated | 6,317 (359) | 1,796 (425) | 363 (397) |  |
+| 33b-5r-20i-Iris · 1024 B · native · dedicated | 6,317 (359) | 1,796 (425) | 363 (397) |  |
+| 31b-5r-20i-Iris · 256 B · native · dedicated | 6,336 (361) | 1,696 (421) | 366 (401) |  |
+| 31b-5r-20i-Iris · 1024 B · native · dedicated | 6,336 (361) | 1,696 (421) | 366 (401) |  |
+| 35b-6r-20i-Iris · 256 B · native · multiword | 6,337 (363) | 1,912 (431) | 360 (385) |  |
+| 35b-6r-20i-Iris · 1024 B · native · multiword | 6,337 (363) | 1,912 (431) | 360 (385) |  |
+| 30b-6r-20i-Iris · 256 B · native · multiword | 6,341 (365) | 844 (353) | 360 (385) |  |
+| 30b-6r-20i-Iris · 1024 B · native · multiword | 6,341 (365) | 844 (353) | 360 (385) |  |
+| 26b-5r-20i-Iris · 256 B · native · dedicated | 6,354 (367) | 736 (335) | 369 (405) |  |
+| 26b-5r-20i-Iris · 1024 B · native · dedicated | 6,354 (367) | 736 (335) | 369 (405) |  |
+| 20b-6r-20i-Iris · 256 B · native · multiword | 6,359 (369) | 310 (275) | 360 (385) |  |
+| 20b-6r-20i-Iris · 1024 B · native · multiword | 6,359 (369) | 310 (275) | 360 (385) |  |
+| 9b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 10b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 10b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 11b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 11b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 12b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 12b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 13b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 13b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 14b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 14b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 15b-7r-20i-Iris · 256 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 15b-7r-20i-Iris · 1024 B · byte · multiword | 6,365 (371) | 99 (214) | 200 (1) |  |
+| 33b-6r-20i-Iris · 256 B · native · multiword | 6,365 (371) | 1,812 (427) | 363 (397) |  |
+| 33b-6r-20i-Iris · 1024 B · native · multiword | 6,365 (371) | 1,812 (427) | 363 (397) |  |
+| 29b-5r-20i-Iris · 256 B · native · dedicated | 6,380 (386) | 1,596 (413) | 372 (409) |  |
+| 29b-5r-20i-Iris · 1024 B · native · dedicated | 6,380 (386) | 1,596 (413) | 372 (409) |  |
+| 31b-6r-20i-Iris · 256 B · native · multiword | 6,386 (388) | 1,712 (423) | 366 (401) |  |
+| 31b-6r-20i-Iris · 1024 B · native · multiword | 6,386 (388) | 1,712 (423) | 366 (401) |  |
+| 26b-6r-20i-Iris · 256 B · native · multiword | 6,414 (390) | 744 (339) | 369 (405) |  |
+| 26b-6r-20i-Iris · 1024 B · native · multiword | 6,414 (390) | 744 (339) | 369 (405) |  |
+| 27b-5r-20i-Iris · 256 B · native · dedicated | 6,424 (392) | 1,496 (405) | 378 (413) |  |
+| 27b-5r-20i-Iris · 1024 B · native · dedicated | 6,424 (392) | 1,496 (405) | 378 (413) |  |
+| 29b-6r-20i-Iris · 256 B · native · multiword | 6,434 (394) | 1,612 (415) | 372 (409) |  |
+| 29b-6r-20i-Iris · 1024 B · native · multiword | 6,434 (394) | 1,612 (415) | 372 (409) |  |
+| 22b-5r-20i-Iris · 256 B · native · dedicated | 6,443 (396) | 636 (320) | 381 (417) |  |
+| 22b-5r-20i-Iris · 1024 B · native · dedicated | 6,443 (396) | 636 (320) | 381 (417) |  |
+| 25b-5r-20i-Iris · 256 B · native · dedicated | 6,471 (398) | 1,396 (397) | 384 (421) |  |
+| 25b-5r-20i-Iris · 1024 B · native · dedicated | 6,471 (398) | 1,396 (397) | 384 (421) |  |
+| 27b-6r-20i-Iris · 256 B · native · multiword | 6,482 (400) | 1,512 (407) | 378 (413) |  |
+| 27b-6r-20i-Iris · 1024 B · native · multiword | 6,482 (400) | 1,512 (407) | 378 (413) |  |
+| 23b-5r-20i-Iris · 256 B · native · dedicated | 6,511 (402) | 1,296 (389) | 390 (425) |  |
+| 23b-5r-20i-Iris · 1024 B · native · dedicated | 6,511 (402) | 1,296 (389) | 390 (425) |  |
+| 22b-6r-20i-Iris · 256 B · native · multiword | 6,515 (404) | 644 (324) | 381 (417) |  |
+| 22b-6r-20i-Iris · 1024 B · native · multiword | 6,515 (404) | 644 (324) | 381 (417) |  |
+| 25b-6r-20i-Iris · 256 B · native · multiword | 6,535 (406) | 1,412 (399) | 384 (421) |  |
+| 25b-6r-20i-Iris · 1024 B · native · multiword | 6,535 (406) | 1,412 (399) | 384 (421) |  |
+| 8b-8r-20i-Iris · 1024 B · byte · multiword | 6,573 (408) | 106 (230) | 200 (1) |  |
+| 8b-8r-20i-Iris · 1024 B · native · multiword | 6,573 (408) | 106 (230) | 200 (1) |  |
+| 18b-5r-20i-Iris · 256 B · native · dedicated | 6,573 (408) | 536 (309) | 399 (429) |  |
+| 18b-5r-20i-Iris · 1024 B · native · dedicated | 6,573 (408) | 536 (309) | 399 (429) |  |
+| 23b-6r-20i-Iris · 256 B · native · multiword | 6,579 (412) | 1,312 (391) | 390 (425) |  |
+| 23b-6r-20i-Iris · 1024 B · native · multiword | 6,579 (412) | 1,312 (391) | 390 (425) |  |
+| 21b-5r-20i-Iris · 256 B · native · dedicated | 6,599 (414) | 1,196 (381) | 402 (441) |  |
+| 21b-5r-20i-Iris · 1024 B · native · dedicated | 6,599 (414) | 1,196 (381) | 402 (441) |  |
+| 18b-6r-20i-Iris · 256 B · native · multiword | 6,661 (416) | 544 (311) | 399 (429) |  |
+| 18b-6r-20i-Iris · 1024 B · native · multiword | 6,661 (416) | 544 (311) | 399 (429) |  |
+| 19b-5r-20i-Iris · 256 B · native · dedicated | 6,664 (418) | 1,096 (373) | 411 (445) |  |
+| 19b-5r-20i-Iris · 1024 B · native · dedicated | 6,664 (418) | 1,096 (373) | 411 (445) |  |
+| 21b-6r-20i-Iris · 256 B · native · multiword | 6,675 (420) | 1,212 (383) | 402 (441) |  |
+| 21b-6r-20i-Iris · 1024 B · native · multiword | 6,675 (420) | 1,212 (383) | 402 (441) |  |
+| 19b-6r-20i-Iris · 256 B · native · multiword | 6,748 (422) | 1,112 (375) | 411 (445) |  |
+| 19b-6r-20i-Iris · 1024 B · native · multiword | 6,748 (422) | 1,112 (375) | 411 (445) |  |
+| 17b-5r-20i-Iris · 256 B · native · dedicated | 6,774 (424) | 996 (365) | 426 (449) |  |
+| 17b-5r-20i-Iris · 1024 B · native · dedicated | 6,774 (424) | 996 (365) | 426 (449) |  |
+| 17b-6r-20i-Iris · 256 B · native · multiword | 6,868 (426) | 1,012 (367) | 426 (449) |  |
+| 17b-6r-20i-Iris · 1024 B · native · multiword | 6,868 (426) | 1,012 (367) | 426 (449) |  |
+| 12b-6r-20i-Iris · 256 B · native · dedicated | 6,891 (428) | 215 (261) | 399 (429) |  |
+| 12b-6r-20i-Iris · 1024 B · native · dedicated | 6,891 (428) | 215 (261) | 399 (429) |  |
+| 9b-8r-20i-Iris · 1024 B · byte · multiword | 6,973 (430) | 109 (232) | 200 (1) |  |
+| 12b-7r-20i-Iris · 256 B · native · multiword | 7,023 (431) | 219 (263) | 399 (429) |  |
+| 12b-7r-20i-Iris · 1024 B · native · multiword | 7,023 (431) | 219 (263) | 399 (429) |  |
+| 14b-6r-20i-Iris · 256 B · native · dedicated | 7,098 (433) | 457 (301) | 429 (453) |  |
+| 14b-6r-20i-Iris · 1024 B · native · dedicated | 7,098 (433) | 457 (301) | 429 (453) |  |
+| 15b-6r-20i-Iris · 256 B · native · dedicated | 7,192 (435) | 933 (357) | 441 (457) |  |
+| 15b-6r-20i-Iris · 1024 B · native · dedicated | 7,192 (435) | 933 (357) | 441 (457) |  |
+| 14b-7r-20i-Iris · 256 B · native · multiword | 7,212 (437) | 465 (303) | 429 (453) |  |
+| 14b-7r-20i-Iris · 1024 B · native · multiword | 7,212 (437) | 465 (303) | 429 (453) |  |
+| 15b-7r-20i-Iris · 256 B · native · multiword | 7,298 (439) | 949 (363) | 441 (457) |  |
+| 15b-7r-20i-Iris · 1024 B · native · multiword | 7,298 (439) | 949 (363) | 441 (457) |  |
+| 13b-6r-20i-Iris · 256 B · native · dedicated | 7,345 (441) | 829 (347) | 462 (461) |  |
+| 13b-6r-20i-Iris · 1024 B · native · dedicated | 7,345 (441) | 829 (347) | 462 (461) |  |
+| 13b-7r-20i-Iris · 256 B · native · multiword | 7,467 (443) | 845 (355) | 462 (461) |  |
+| 13b-7r-20i-Iris · 1024 B · native · multiword | 7,467 (443) | 845 (355) | 462 (461) |  |
+| 10b-6r-20i-Iris · 256 B · native · dedicated | 7,488 (445) | 354 (281) | 480 (465) |  |
+| 10b-6r-20i-Iris · 1024 B · native · dedicated | 7,488 (445) | 354 (281) | 480 (465) |  |
+| 11b-6r-20i-Iris · 256 B · native · dedicated | 7,544 (447) | 725 (333) | 489 (469) |  |
+| 11b-6r-20i-Iris · 1024 B · native · dedicated | 7,544 (447) | 725 (333) | 489 (469) |  |
+| 10b-7r-20i-Iris · 256 B · native · multiword | 7,648 (449) | 362 (283) | 480 (465) |  |
+| 10b-7r-20i-Iris · 1024 B · native · multiword | 7,648 (449) | 362 (283) | 480 (465) |  |
+| 11b-7r-20i-Iris · 256 B · native · multiword | 7,688 (451) | 741 (337) | 489 (469) |  |
+| 11b-7r-20i-Iris · 1024 B · native · multiword | 7,688 (451) | 741 (337) | 489 (469) |  |
+| 9b-6r-20i-Iris · 256 B · native · dedicated | 7,861 (453) | 622 (317) | 531 (473) |  |
+| 9b-6r-20i-Iris · 1024 B · native · dedicated | 7,869 (454) | 628 (318) | 531 (473) |  |
+| 9b-7r-20i-Iris · 256 B · native · multiword | 8,037 (455) | 638 (322) | 531 (473) |  |
+| 9b-8r-20i-Iris · 1024 B · native · multiword | 8,573 (456) | 676 (326) | 531 (473) |  |
+| 7b-10r-20i-Iris · 256 B · byte · dedicated | 9,406 (457) | 163 (237) | 200 (1) |  |
+| 7b-10r-20i-Iris · 1024 B · byte · dedicated | 9,406 (457) | 163 (237) | 200 (1) |  |
+| 6b-10r-20i-Iris · 256 B · byte · dedicated | 9,416 (459) | 163 (237) | 200 (1) |  |
+| 6b-10r-20i-Iris · 1024 B · byte · dedicated | 9,416 (459) | 163 (237) | 200 (1) |  |
+| [4b-11r-20i-Iris · 256 B · byte · dedicated](#fabrication-1) | 9,575 (461) | 171 (245) | 200 (1) |  |
+| 4b-11r-20i-Iris · 1024 B · byte · dedicated | 9,583 (462) | 177 (248) | 200 (1) |  |
+| 5b-11r-20i-Iris · 256 B · byte · dedicated | 9,945 (463) | 174 (246) | 200 (1) |  |
+| 5b-11r-20i-Iris · 1024 B · byte · dedicated | 9,945 (463) | 174 (246) | 200 (1) |  |
+| 7b-12r-20i-Iris · 256 B · byte · multiword | 10,206 (465) | 169 (241) | 200 (1) |  |
+| 7b-12r-20i-Iris · 1024 B · byte · multiword | 10,206 (465) | 169 (241) | 200 (1) |  |
+| 6b-12r-20i-Iris · 256 B · byte · multiword | 10,216 (467) | 169 (241) | 200 (1) |  |
+| 6b-12r-20i-Iris · 1024 B · byte · multiword | 10,216 (467) | 169 (241) | 200 (1) |  |
+| 4b-13r-20i-Iris · 256 B · byte · multiword | 10,375 (469) | 177 (248) | 200 (1) |  |
+| 4b-11r-20i-Iris · 256 B · native · dedicated | 10,383 (470) | 181 (252) | 400 (437) |  |
+| 4b-11r-20i-Iris · 1024 B · native · dedicated | 10,383 (470) | 181 (252) | 400 (437) |  |
+| 5b-13r-20i-Iris · 256 B · byte · multiword | 10,745 (472) | 180 (250) | 200 (1) |  |
+| 5b-13r-20i-Iris · 1024 B · byte · multiword | 10,745 (472) | 180 (250) | 200 (1) |  |
+| 4b-14r-20i-Iris · 1024 B · byte · multiword | 10,983 (474) | 187 (256) | 200 (1) |  |
+| 6b-10r-20i-Iris · 256 B · native · dedicated | 11,110 (475) | 373 (285) | 533 (477) |  |
+| 6b-10r-20i-Iris · 1024 B · native · dedicated | 11,110 (475) | 373 (285) | 533 (477) |  |
+| 7b-10r-20i-Iris · 256 B · native · dedicated | 11,383 (477) | 781 (341) | 571 (481) |  |
+| 7b-10r-20i-Iris · 1024 B · native · dedicated | 11,383 (477) | 781 (341) | 571 (481) |  |
+| 6b-12r-20i-Iris · 256 B · native · multiword | 12,174 (479) | 397 (291) | 533 (477) |  |
+| 6b-12r-20i-Iris · 1024 B · native · multiword | 12,174 (479) | 397 (291) | 533 (477) |  |
+| 7b-12r-20i-Iris · 256 B · native · multiword | 12,295 (481) | 829 (347) | 571 (481) |  |
+| 7b-12r-20i-Iris · 1024 B · native · multiword | 12,295 (481) | 829 (347) | 571 (481) |  |
+| 5b-11r-20i-Iris · 256 B · native · dedicated | 12,653 (483) | 632 (319) | 640 (485) |  |
+| 5b-11r-20i-Iris · 1024 B · native · dedicated | 12,661 (484) | 638 (322) | 640 (485) |  |
+| 4b-14r-20i-Iris · 256 B · native · multiword | 13,183 (485) | 201 (259) | 400 (437) |  |
+| 4b-14r-20i-Iris · 1024 B · native · multiword | 13,183 (485) | 201 (259) | 400 (437) |  |
+| 5b-13r-20i-Iris · 256 B · native · multiword | 13,953 (487) | 682 (327) | 640 (485) |  |
+| 5b-14r-20i-Iris · 1024 B · native · multiword | 14,921 (488) | 720 (332) | 640 (485) |  |
+
+</details>
+
+### Inspected processors
+
+Each image starts at byte address zero. Entries show byte address, hexadecimal bytes and decoded operands. The common [instruction effects](../README.md#native-stream-probe) and [loop control and register allocation](../README.md#runtime-count-stream-loops) apply to every candidate. Local opcodes in decimal order: 0 LI, 1 MOV, 2 ASET, 3 AINC, 4 INC, 5 READ, 6 WRITE, 7 INSERT, 8 EXTRACT, 9 IN, 10 GET, 11 ADD, 12 ADC, 13 AND, 14 PUT, 15 OUT, 16 STOP, 17 INCC, 18 BNE, 19 JMP.
+
+<a id="fabrication-1"></a>
+#### 4b-11r-20i-Iris · 256 B · byte · dedicated
+
+Native register width 4 bits; 11 writable registers including 0 pointer registers. Data RAM has 256 usable bytes and a 8-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. The [compiled C program](../benchmarks/stream_loop.c) has 171 linked bytes.
+
+<a id="fabrication-1-code"></a>
+<details><summary>Complete linked image</summary>
+
+```text
+   0  00 04 00               LI 4 0
+   3  09                     IN
+   4  0a 05 00 04            GET 5 0 4
+   8  0a 06 04 04            GET 6 4 4
+  12  02 00 00               ASET 0 0
+  15  02 01 00               ASET 1 0
+  18  00 00 00               LI 0 0
+  21  00 01 00               LI 1 0
+  24  12 00 05 22            BNE 0 5 34
+  28  12 01 06 22            BNE 1 6 34
+  32  13 45                  JMP 69
+  34  09                     IN
+  35  0a 02 00 04            GET 2 0 4
+  39  0a 03 04 04            GET 3 4 4
+  43  07 02 00 00 04         INSERT 2 0 0 4
+  48  07 03 00 04 04         INSERT 3 0 4 4
+  53  06                     WRITE
+  54  03                     AINC
+  55  04 00                  INC 0
+  57  11 01                  INCC 1
+  59  12 00 05 22            BNE 0 5 34
+  63  12 01 06 22            BNE 1 6 34
+  67  13 45                  JMP 69
+  69  00 07 00               LI 7 0
+  72  00 08 00               LI 8 0
+  75  00 09 00               LI 9 0
+  78  00 0a 00               LI 10 0
+  81  02 00 00               ASET 0 0
+  84  02 01 00               ASET 1 0
+  87  00 00 00               LI 0 0
+  90  00 01 00               LI 1 0
+  93  12 00 05 68            BNE 0 5 104
+  97  12 01 06 68            BNE 1 6 104
+ 101  13 99 01               JMP 153
+ 104  00 02 00               LI 2 0
+ 107  00 03 00               LI 3 0
+ 110  05                     READ
+ 111  08 02 00 00 04         EXTRACT 2 0 0 4
+ 116  08 03 00 04 04         EXTRACT 3 0 4 4
+ 121  0b 07 07 02            ADD 7 7 2
+ 125  0c 08 08 03            ADC 8 8 3
+ 129  0c 09 09 04            ADC 9 9 4
+ 133  0c 0a 0a 04            ADC 10 10 4
+ 137  03                     AINC
+ 138  04 00                  INC 0
+ 140  11 01                  INCC 1
+ 142  12 00 05 68            BNE 0 5 104
+ 146  12 01 06 68            BNE 1 6 104
+ 150  13 99 01               JMP 153
+ 153  0e 07 00 04            PUT 7 0 4
+ 157  0e 08 04 04            PUT 8 4 4
+ 161  0e 09 08 04            PUT 9 8 4
+ 165  0e 0a 0c 04            PUT 10 12 4
+ 169  0f                     OUT
+ 170  10                     STOP
+```
+
+</details>
+
+<a id="fabrication-2"></a>
+#### 8b-6r-20i-Iris · 256 B · native · dedicated
+
+Native register width 8 bits; 6 writable registers including 0 pointer registers. Data RAM has 256 usable bytes and a 8-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. The [compiled C program](../benchmarks/stream_loop.c) has 94 linked bytes.
+
+<a id="fabrication-2-code"></a>
+<details><summary>Complete linked image</summary>
+
+```text
+   0  00 02 00               LI 2 0
+   3  09                     IN
+   4  0a 03 00 08            GET 3 0 8
+   8  02 00 00               ASET 0 0
+  11  00 00 00               LI 0 0
+  14  12 00 03 14            BNE 0 3 20
+  18  13 28                  JMP 40
+  20  09                     IN
+  21  0a 01 00 08            GET 1 0 8
+  25  07 01 00 00 08         INSERT 1 0 0 8
+  30  06                     WRITE
+  31  03                     AINC
+  32  04 00                  INC 0
+  34  12 00 03 14            BNE 0 3 20
+  38  13 28                  JMP 40
+  40  00 04 00               LI 4 0
+  43  00 05 00               LI 5 0
+  46  02 00 00               ASET 0 0
+  49  00 00 00               LI 0 0
+  52  12 00 03 3a            BNE 0 3 58
+  56  13 54                  JMP 84
+  58  00 01 00               LI 1 0
+  61  05                     READ
+  62  08 01 00 00 08         EXTRACT 1 0 0 8
+  67  0b 04 04 01            ADD 4 4 1
+  71  0c 05 05 02            ADC 5 5 2
+  75  03                     AINC
+  76  04 00                  INC 0
+  78  12 00 03 3a            BNE 0 3 58
+  82  13 54                  JMP 84
+  84  0e 04 00 08            PUT 4 0 8
+  88  0e 05 08 08            PUT 5 8 8
+  92  0f                     OUT
+  93  10                     STOP
+```
+
+</details>
+
+<a id="fabrication-3"></a>
+#### 16b-5r-20i-Iris · 256 B · byte · dedicated
+
+Native register width 16 bits; 5 writable registers including 0 pointer registers. Data RAM has 256 usable bytes and a 8-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. The [compiled C program](../benchmarks/stream_loop.c) has 83 linked bytes.
+
+<a id="fabrication-3-code"></a>
+<details><summary>Complete linked image</summary>
+
+```text
+   0  00 02 00               LI 2 0
+   3  09                     IN
+   4  0a 03 00 08            GET 3 0 8
+   8  02 00 00               ASET 0 0
+  11  00 00 00               LI 0 0
+  14  12 00 03 14            BNE 0 3 20
+  18  13 28                  JMP 40
+  20  09                     IN
+  21  0a 01 00 08            GET 1 0 8
+  25  07 01 00 00 08         INSERT 1 0 0 8
+  30  06                     WRITE
+  31  03                     AINC
+  32  04 00                  INC 0
+  34  12 00 03 14            BNE 0 3 20
+  38  13 28                  JMP 40
+  40  00 04 00               LI 4 0
+  43  02 00 00               ASET 0 0
+  46  00 00 00               LI 0 0
+  49  12 00 03 37            BNE 0 3 55
+  53  13 4d                  JMP 77
+  55  00 01 00               LI 1 0
+  58  05                     READ
+  59  08 01 00 00 08         EXTRACT 1 0 0 8
+  64  0b 04 04 01            ADD 4 4 1
+  68  03                     AINC
+  69  04 00                  INC 0
+  71  12 00 03 37            BNE 0 3 55
+  75  13 4d                  JMP 77
+  77  0e 04 00 10            PUT 4 0 16
+  81  0f                     OUT
+  82  10                     STOP
+```
+
+</details>
+
+<a id="fabrication-4"></a>
+#### 16b-5r-20i-Iris · 256 B · native · dedicated
+
+Native register width 16 bits; 5 writable registers including 0 pointer registers. Data RAM has 256 usable bytes and a 16-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. The [compiled C program](../benchmarks/stream_loop.c) has 125 linked bytes.
+
+<a id="fabrication-4-code"></a>
+<details><summary>Complete linked image</summary>
+
+```text
+   0  00 02 00               LI 2 0
+   3  09                     IN
+   4  0a 03 00 08            GET 3 0 8
+   8  02 00 00               ASET 0 0
+  11  00 00 00               LI 0 0
+  14  12 00 03 14            BNE 0 3 20
+  18  13 3d                  JMP 61
+  20  09                     IN
+  21  0a 01 00 08            GET 1 0 8
+  25  05                     READ
+  26  07 01 00 00 08         INSERT 1 0 0 8
+  31  06                     WRITE
+  32  04 00                  INC 0
+  34  12 00 03 28            BNE 0 3 40
+  38  13 3d                  JMP 61
+  40  09                     IN
+  41  0a 01 00 08            GET 1 0 8
+  45  05                     READ
+  46  07 01 00 08 08         INSERT 1 0 8 8
+  51  06                     WRITE
+  52  03                     AINC
+  53  04 00                  INC 0
+  55  12 00 03 14            BNE 0 3 20
+  59  13 3d                  JMP 61
+  61  00 04 00               LI 4 0
+  64  02 00 00               ASET 0 0
+  67  00 00 00               LI 0 0
+  70  12 00 03 4c            BNE 0 3 76
+  74  13 77                  JMP 119
+  76  00 01 00               LI 1 0
+  79  05                     READ
+  80  08 01 00 00 08         EXTRACT 1 0 0 8
+  85  0b 04 04 01            ADD 4 4 1
+  89  04 00                  INC 0
+  91  12 00 03 61            BNE 0 3 97
+  95  13 77                  JMP 119
+  97  00 01 00               LI 1 0
+ 100  05                     READ
+ 101  08 01 00 08 08         EXTRACT 1 0 8 8
+ 106  0b 04 04 01            ADD 4 4 1
+ 110  03                     AINC
+ 111  04 00                  INC 0
+ 113  12 00 03 4c            BNE 0 3 76
+ 117  13 77                  JMP 119
+ 119  0e 04 00 10            PUT 4 0 16
+ 123  0f                     OUT
+ 124  10                     STOP
+```
+
+</details>
+
+<a id="fabrication-5"></a>
+#### 16b-5r-20i-Iris · 1024 B · byte · dedicated
+
+Native register width 16 bits; 5 writable registers including 0 pointer registers. Data RAM has 1024 usable bytes and a 8-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. The [compiled C program](../benchmarks/stream_loop.c) has 83 linked bytes.
+[Identical program listing](#fabrication-3-code).
+
 48 of 4,352 C processors passed every workload. Of 317,696 input cases, 151,776 ran and 165,920 could not run because compilation failed. The 2562 Boolean-only machines lack a C backend and device interface.
 
 [Generation parameters](../matrix.json) · [Reading guide and register roles](../README.md#reading-the-results) · [Instruction definitions](instructions.md)
@@ -1580,14 +2338,15 @@ The [byte-fetch model and hardwired core](../README.md#byte-addressed-instructio
 
 ### Hardwired byte-fetch implementations
 
-Within each memory choice we synthesize the configurations minimizing total ticks, linked image bytes or combined data transfers. Ties select the smallest core width, then capacity and pointer mode in alphabetical order. Each row passed all nine input lengths in Icarus Verilog. Yosys generic cells cover the core and decoder; both memories are external. Depth counts logic elements along the longest combinational path.
+We synthesize all global frontier configurations plus a reference per memory choice minimizing total ticks, linked image bytes or combined data transfers. Ties select the smallest core width, then capacity and pointer mode in alphabetical order. Each row passed all nine input lengths in Icarus Verilog. Yosys generic cells cover the core and decoder; both memories are external. Depth counts logic elements along the longest combinational path.
 
 | Core bits | RAM bytes | Data memory (bits) | Pointer | Selected for | Program counter bits | Generic cells | Logic depth |
 |---:|---:|---|---|---|---:|---:|---:|
-| 16 | 256 | byte (8) | dedicated | cycles, storage | 7 | 2485 | 31 |
+| 16 | 256 | byte (8) | dedicated | cycles, storage, frontier | 7 | 2485 | 31 |
 | 4 | 256 | byte (8) | dedicated | traffic | 8 | 1704 | 28 |
 | 16 | 256 | native (16) | dedicated | cycles | 7 | 2363 | 29 |
 | 8 | 256 | native (8) | dedicated | storage, traffic | 7 | 1783 | 30 |
+| 16 | 1024 | byte (8) | dedicated | frontier | 7 | 2501 | 31 |
 
 ## Discrete transistor technologies
 
@@ -1618,6 +2377,8 @@ Estimates below use a synthetic inverter chain plus the assumed memory access bu
 | 16 | 256 | byte (8) | dedicated | bipolar | 9401.73 | 49415.49 |
 | 16 | 256 | native (16) | dedicated | mosfet | 1157.14 | 6081.92 |
 | 16 | 256 | native (16) | dedicated | bipolar | 8807.21 | 46290.69 |
+| 16 | 1024 | byte (8) | dedicated | mosfet | 1226.16 | 6444.70 |
+| 16 | 1024 | byte (8) | dedicated | bipolar | 9401.73 | 49415.49 |
 
 ## Address and memory organizations
 

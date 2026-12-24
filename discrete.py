@@ -62,6 +62,27 @@ def characterize(family, depth, config, folder, simulator):
                 low_v=low, high_v=high)
 
 
+def estimate_parts(cells, family, prices):
+    # Each entry counts inverters and two-input NOR gates for one generic cell.
+    # Storage uses two gated SR latches, with local clock inversion.
+    library = {"NOT": (1, 0), "AND": (2, 1), "OR": (1, 1), "XOR": (1, 4),
+               "MUX": (1, 3), "DFF_P": (3, 8), "DFFE_PP": (4, 11),
+               "SDFFCE_PN0P": (6, 12), "SDFFE_PP0P": (5, 12)}
+    inv = nor = 0
+    for cell, number in cells.items():
+        if cell[2:-1] not in library:
+            raise ValueError(f"Missing discrete component mapping for {cell}")
+        i, n = library[cell[2:-1]]
+        inv += i * number
+        nor += n * number
+    transistors = inv + 2 * nor
+    pullups = inv + nor
+    base_resistors = transistors if family == "bipolar" else 0
+    cost = transistors * prices[family] + (base_resistors + pullups) * prices["resistor"]
+    return dict(transistors=transistors, pullups=pullups, base_resistors=base_resistors,
+                parts=transistors+pullups+base_resistors, logic_usd=cost)
+
+
 def experiments(config, rows, implementations, scratch, root):
     selected = families(config)
     simulator = tool("ngspice",root)
@@ -84,6 +105,7 @@ def experiments(config, rows, implementations, scratch, root):
                 # A serial memory-plus-logic scenario, not static timing of the core.
                 budget = timing[family,depth]+max(config["rom_access_ns"],config["ram_access_ns"])
                 result.update(depth=depth,budget_ns=budget)
+                result.update(estimate_parts(implementation["cells"], family, config["unit_usd"]))
             result["cases"] = [dict(length=c["length"],cycles=c["total_cycles"],
                                     scenario_us=c["total_cycles"]*result["budget_ns"]/1000 if implementation else None)
                                for c in row["cases"]]

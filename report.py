@@ -6,7 +6,105 @@ from collections import Counter, defaultdict
 import gzip
 import json
 
-from native_probe import encode
+from native_probe import FORMAT, encode, fetch, link_bytes
+from hardware import pareto_scores, stream_key, stream_score
+
+
+def stream_label(row):
+    return (f"{row['width']}b-{row['registers']}r-{len(FORMAT)}i-Iris · "
+            f"{row['capacity']} B · {row['memory']} · {row['mode']}")
+
+
+def competition_ranks(values):
+    result = {}
+    for index, value in enumerate(sorted(values), 1):
+        result.setdefault(value, index)
+    return result
+
+
+def fabrication_ranking(loops, hardware, technologies):
+    machines = {stream_key(r): r for r in loops}
+    scores = {k: stream_score(r) for k,r in machines.items()}
+    frontier = pareto_scores(scores.values())
+    places = [competition_ranks(s[i] for s in scores.values()) for i in range(3)]
+    selected = {stream_key(r):r for r in hardware}
+    anchors = {key:f"fabrication-{i}" for i,key in enumerate(sorted(selected),1)}
+    def link(key):
+        name = stream_label(machines[key])
+        return f"[{name}](#{anchors[key]})" if key in anchors else name
+
+    result = ["## Fabrication candidate ranking", "",
+              f"{len(loops)} configurations ran the same [C stream workload](../benchmarks/stream_loop.c) and passed all nine input lengths. "
+              "This ranking compares the 100-sample case (sum 1,527). "
+              "General-purpose C qualification has a [separate ranking](#ranking).", "",
+              "| Objective | Minimum | Configurations tied |", "|---|---:|---:|"]
+    for i, title in enumerate(("Execution ticks", "Linked program bytes", "Data RAM transfers")):
+        best = min(places[i])
+        result.append(f"| {title} | {best:,} | {sum(s[i] == best for s in scores.values())} |")
+    survivors = [k for k,s in scores.items() if s in frontier]
+    result.extend(["", f"**Logical frontier ({len(survivors)} configurations).** "
+                   "A design is dominated if another is at least as good on all three objectives and better on at least one. "
+                   "Identical scores retain every configuration.", ""])
+    result.extend(f"- {link(k)}" for k in sorted(survivors))
+    trials = []
+    for r in technologies:
+        if r["budget_ns"] is not None:
+            us = next(c["scenario_us"] for c in r["cases"] if c["length"] == 100)
+            trials.append((r, us))
+    if trials:
+        fastest = min(us for _,us in trials)
+        smallest = min(r["parts"] for r,_ in trials)
+        cheapest = min(r["logic_usd"] for r,_ in trials)
+        result.extend(["", "### Fabrication estimates", "",
+                       f"Fastest timing scenario: **{fastest/1000:.3f} ms**. Fewest estimated logic components: **{smallest:,}**. "
+                       f"Lowest estimated logic parts subtotal: **USD {cheapest:,.2f}**. "
+                       "These extrema cover the synthesized frontier members and engineering controls only. "
+                       "Extra time is relative to the fastest of these scenarios. "
+                       "See the [component mapping, price assumptions and exclusions](../README.md#fabrication-ranking).", "",
+                       "| Processor and program | Role | Technology | Transistors | Resistors | Total parts | Logic USD | Scenario ms | Extra time |",
+                       "|---|---|---|---:|---:|---:|---:|---:|---:|"])
+        for r,us in sorted(trials,key=lambda trial:(trial[0]["logic_usd"],trial[1],stream_key(trial[0]))):
+            key = stream_key(r)
+            role = "Frontier" if key in survivors else "Control"
+            result.append(f"| {link(key)} | {role} | {r['technology']} | {r['transistors']:,} | "
+                          f"{r['pullups']+r['base_resistors']:,} | {r['parts']:,} | {r['logic_usd']:,.2f} | "
+                          f"{us/1000:.3f} | {(us/fastest-1)*100:.2f}% |")
+
+    result.extend(["", "<details><summary>All logical candidates and their independent ranks</summary>", "",
+                   "Equal values share a place in each column. Transfers include data reads and writes. Program fetches count toward ticks.",
+                   "", "| Processor | Ticks (place) | Program bytes (place) | Transfers (place) | Frontier |",
+                   "|---|---:|---:|---:|---|"])
+    for k,s in sorted(scores.items(),key=lambda item:(item[1],item[0])):
+        metrics = " | ".join(f"{value:,} ({places[i][value]})" for i,value in enumerate(s))
+        result.append(f"| {link(k)} | {metrics} | {'Yes' if s in frontier else ''} |")
+    result.extend(["", "</details>", "", "### Inspected processors", "",
+                   "Each image starts at byte address zero. Entries show byte address, hexadecimal bytes and decoded operands. "
+                   "The common [instruction effects](../README.md#native-stream-probe) and "
+                   "[loop control and register allocation](../README.md#runtime-count-stream-loops) apply to every candidate. "
+                   "Local opcodes in decimal order: " + ", ".join(f"{i} {op}" for i,(op,_) in enumerate(FORMAT)) + "."])
+    listings = {}
+    for k in sorted(selected):
+        row = machines[k]
+        binary = link_bytes(row['code'])
+        result.extend(["", f'<a id="{anchors[k]}"></a>', f"#### {stream_label(row)}", "",
+                       f"Native register width {row['width']} bits; {row['registers']} writable registers including "
+                       f"{row['pointer']} pointer registers. Data RAM has {row['capacity']} usable bytes and a "
+                       f"{row['bus']}-bit interface. Hardwired control reads the length and samples and writes a 16-bit sum. "
+                       f"The [compiled C program](../benchmarks/stream_loop.c) has {len(binary)} linked bytes."])
+        if binary in listings:
+            result.append(f"[Identical program listing](#{listings[binary]}).")
+            continue
+        anchor = f"{anchors[k]}-code"
+        listings[binary] = anchor
+        result.extend(["",f'<a id="{anchor}"></a>',"<details><summary>Complete linked image</summary>", "", "```text"])
+        pc = 0
+        while pc < len(binary):
+            name, operands, end = fetch(binary,pc)
+            result.append(f"{pc:4d}  {binary[pc:end].hex(' '):22} {name} " + " ".join(map(str,operands)))
+            result[-1] = result[-1].rstrip()
+            pc = end
+        result.extend(["```", "", "</details>"])
+    return result
 
 
 def render(snapshot, destination):
@@ -50,7 +148,7 @@ def render(snapshot, destination):
             elif row["type"] == "stream_hardware":
                 fetch_hardware.append(row)
             elif row["type"] == "loop_probe":
-                row["stored"] = len(row.pop("code"))
+                row["stored"] = len(row["code"])
                 loops.append(row)
             elif row["type"] == "address_experiment":
                 address_rows.append(row)
@@ -78,6 +176,8 @@ def render(snapshot, destination):
                 "[Instruction definitions](instructions.md)", "", "## Workloads", "",
                 "| Program and inputs | Cases per machine | Passed | Compile failure | Execution failure |",
                 "|---|---:|---:|---:|---:|"]
+    if loops:
+        sections[2:2] = fabrication_ranking(loops, fetch_hardware, discrete_rows) + [""]
     for i, (name, data) in enumerate(workloads.items()):
         c = coverage[name]
         sections.append(f"| [{name}](#work-{i}) | {len(data['cases'])} | {c['passed']} | "
@@ -154,7 +254,7 @@ def render(snapshot, destination):
             sections.append(f"| {r['width']} | {r['capacity']} | {r['memory']} ({r['bus']}) | {r['mode']} | "
                             f"{r['rom_bytes']} | {c['rom_reads']} | {c['steps']} | {c['total_cycles']} | {c['reads']} | {c['writes']} |")
         sections.extend(["", "### Hardwired byte-fetch implementations", "",
-                         "Within each memory choice we synthesize the configurations minimizing total ticks, "
+                         "We synthesize all global frontier configurations plus a reference per memory choice minimizing total ticks, "
                          "linked image bytes or combined data transfers. Ties select the smallest core width, then capacity and pointer mode in alphabetical order. "
                          "Each row passed all nine input lengths in Icarus Verilog. Yosys generic cells cover the core and decoder; "
                          "both memories are external. Depth counts logic elements along the longest combinational path.", "",

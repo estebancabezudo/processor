@@ -157,3 +157,20 @@ class NativeProbeTests(unittest.TestCase):
         for bad in ([], ["mosfet","mosfet"], ["unknown"]):
             with self.assertRaises(ValueError):
                 families(dict(config,technologies=bad))
+
+    def test_frontier_and_ties(self):
+        from hardware import pareto_scores
+        from report import competition_ranks
+        scores = [(1,4,2), (1,4,2), (2,2,2), (2,4,2)]
+        self.assertEqual(pareto_scores(scores), {(1,4,2),(2,2,2)})
+        self.assertEqual(competition_ranks([1,1,3,5]), {1:1,3:3,5:4})
+
+    def test_discrete_component_mapping(self):
+        from discrete import estimate_parts
+        prices = {"mosfet":1,"bipolar":1,"resistor":0.5}
+        for tech,parts in (("mosfet",11),("bipolar",18)):
+            result = estimate_parts({"$_MUX_":1}, tech, prices)
+            self.assertEqual(result["transistors"],7)
+            self.assertEqual(result["parts"],parts)
+        with self.assertRaisesRegex(ValueError,"Missing discrete"):
+            estimate_parts({"$_UNKNOWN_":1},"mosfet",prices)

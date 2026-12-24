@@ -224,8 +224,24 @@ def qualify(scratch, machines, images, workloads, config, root):
         yield from pool.map(trial,jobs)
 
 
+def stream_key(row):
+    return row["width"], row["capacity"], row["memory"], row["mode"]
+
+
+def stream_score(row):
+    case = next(c for c in row["cases"] if c["length"] == 100)
+    return case["total_cycles"], row["rom_bytes"], case["reads"] + case["writes"]
+
+
+def pareto_scores(scores):
+    unique = set(scores)
+    return {point for point in unique if not any(
+        other != point and all(a <= b for a, b in zip(other, point, strict=True))
+        for other in unique)}
+
+
 def stream_hardware(rows, scratch, root):
-    """Synthesize representatives of the cycle, storage and data-traffic minima per RAM organization."""
+    """Verify every global frontier member, plus the per-memory engineering controls."""
     from native_probe import link_bytes
     selected = {}
     for memory in sorted({r["memory"] for r in rows}):
@@ -240,6 +256,10 @@ def stream_hardware(rows, scratch, root):
             row, _ = min(trials, key=score)
             key = (row["width"], row["capacity"], memory, row["mode"])
             selected.setdefault(key, (row, []))[1].append(metric)
+    frontier = pareto_scores(map(stream_score, rows))
+    for row in rows:
+        if stream_score(row) in frontier:
+            selected.setdefault(stream_key(row), (row, []))[1].append("frontier")
     for index, (row, reasons) in enumerate(selected.values()):
         folder = scratch/f"stream-{index}"
         folder.mkdir()
