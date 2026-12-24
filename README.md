@@ -1,6 +1,6 @@
 # Processor
 
-[Fabrication candidates for the C stream workload](docs/RESULTS.md#fabrication-candidate-ranking) · [Processors qualified on the Control32 C suite](docs/RESULTS.md#ranking).
+[Lowest transistor count by C qualification](docs/RESULTS.md#minimum-transistor-search) · [Fabrication candidates for the C stream workload](docs/RESULTS.md#fabrication-candidate-ranking) · [Processors qualified on the Control32 C suite](docs/RESULTS.md#ranking).
 
 The generator combines the [instruction families](c-search.json), [compact instruction families](c-search-power.json), register budgets, device interfaces, RAM sizes and operand strategies in the [matrix](matrix.json). It compiles every registered C program for each distinct machine and checks every runnable input against its expected peripheral transactions. A candidate qualifies only when every case passes. The [Boolean suite](suite.json) also runs on the independent [word-logic grid](parameters.json).
 
@@ -157,6 +157,41 @@ The [fixture generator](discrete.py) compares a resistor-loaded NMOS inverter wi
 For each synthesized representative, a second fixture chains as many inverters as the reported generic logic depth. The comparison uses the slower of its two simulated transitions. The illustrative **tick budget** adds that delay to the slower configured memory access (150 ns ROM, 55 ns RAM). The **scenario duration** multiplies this budget by the workload ticks without extra waits. All variants use the same memory model. The numbers answer how the chosen circuits behave under one load and one serial timing assumption. A processor path includes other gates, storage, board wiring, clock distribution and pin timing. An inverter-chain proxy cannot determine the build's operating frequency, construction cost or energy. Rows without synthesized depth have no tick estimate.
 
 The [current report](docs/RESULTS.md#discrete-transistor-technologies) shows both edge delays and the estimates alongside the RAM choice. The local snapshot also records each family for each candidate and all nine input lengths. The [example program memory](https://www.digikey.com/en/products/detail/microchip-technology/AT28C64B-15PU/1008529), [8-bit RAM](https://www.digikey.com/en/products/detail/alliance-memory-inc/AS6C62256-55PCN/4234592) and [16-bit RAM](https://www.digikey.com/en/products/detail/alliance-memory-inc/AS6C1016-55ZIN/4234580) motivate the shared memory access assumptions.
+
+## Compact processor search
+
+[Alba](compact.sv) implements a hardwired eight-bit accumulator (A) and index register (X). A stores arithmetic results and tests branch conditions. X selects an array byte. The carry bit connects successive additions, and an eight-bit latch retains the low half of a peripheral output. The program counter (PC) holds a physical instruction-memory address. Its width is the minimum that fits the linked image. A larger program can require a larger PC and a new synthesis.
+
+The [compiler](compact.py) reads the typed Clang representation of the [buffered stream program](benchmarks/stream_loop.c). It allocates the input length and two sum bytes in external scratch RAM, emits two counted loops and patches their jumps. The CPU receives the length and samples from a ready peripheral. It writes the samples to a volatile array, reads them back in order, computes the sum and writes a single sixteen-bit result. This compiler supports the stream program's C subset. The broader [Control32 suite](docs/RESULTS.md#ranking) has a separate qualification gate.
+
+| Opcode | Instruction | Effect |
+|---:|---|---|
+| 0 | STOP | Halt execution. |
+| 1 | IN | Read one byte from the peripheral into A. |
+| 2 | SAVE_LOW | Copy A into the output latch. |
+| 3 | OUT | Write one sixteen-bit peripheral value with A as the high byte and the latch as the low byte. |
+| 4 | LDI value | Load an immediate byte into A. |
+| 5 | LOAD slot | Read a scratch byte into A. |
+| 6 | STORE slot | Write A to a scratch byte. |
+| 7 | LOAD_X | Read array byte X into A. |
+| 8 | STORE_X | Write A to array byte X. |
+| 9 | SET_X | Copy A into X. |
+| 10 | GET_X | Copy X into A. |
+| 11 | CLC | Clear carry. |
+| 12 | ADC slot | Add a scratch byte and carry to A, retain the low byte and update carry. |
+| 13 | ADCI value | Add an immediate byte and carry to A, retain the low byte and update carry. |
+| 14 | XOR slot | Replace A with its bitwise exclusive OR with a scratch byte. |
+| 15 | JZ target | Jump to target if A is zero. |
+| 16 | JNZ target | Jump to target if A is nonzero. |
+| 17 | INC_X (optional) | Increment X modulo 256. |
+
+The indexed page spans addresses 0–255. The volatile array occupies 0–254. Direct scratch occupies 256–511, with three bytes allocated by this program. External RAM and instruction memory have zero wait states. The eight-bit instruction bus fetches the opcode and optional operand in separate ticks. The sixteen-bit bus fetches both fields together and charges two physical program bytes per word. Jump operands are addresses in the selected bus's words. Only addition processes configurable one-, two-, four- or eight-bit slices.
+
+The [matrix](matrix.json) tests both instruction buses, both choices for index increment and two logic mappings for each adder width. Each [hardware test](compact.sv) runs the emitted program before and after synthesis. The optional NOR mapping uses the ABC executable distributed with Yosys (yosys-abc). The [component model](discrete.py) estimates transistors from synthesized logic including storage and control. It excludes external memories, peripherals and board-level circuitry. The 500-, 1,000- and 2,000-transistor thresholds count qualified designs and do not terminate the search. [Ranked results and executable listings](docs/RESULTS.md#minimum-transistor-search).
+
+For the lowest-cost compact implementation, the [mapped circuit](docs/RESULTS.md#minimum-transistor-search) has 417 NOR gates, 188 inverters and 33 one-bit storage cells with reset and enable. The model charges two transistors per NOR gate, one per inverter and 29 per storage cell, giving 834 + 188 + 957 = 1,979 core transistors. The 36-word program occupies 72 bytes on the sixteen-bit instruction bus. In a separate gate-level check, all 256 legal lengths passed with sample byte at position i equal to 255 − ((197i + floor(i/9)) mod 256). For 255 samples the processor returned 32,798 in 4,354 ticks. This second input pattern exercises values across the unsigned byte range.
+
+The next qualification target is running the same Control32 C workloads on a small accumulator machine. That experiment needs compiler lowering for general branches, pointer-based memory, calls and multi-byte integer operations. Count each added addressing or control resource in the synthesized core, then rerun the common matrix before comparing the two families on that workload contract.
 
 ## Fabrication ranking
 

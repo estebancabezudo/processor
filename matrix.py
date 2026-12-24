@@ -17,6 +17,7 @@ import time
 
 from c_search import UnsupportedWordWidth, cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
+import compact
 import discrete
 import stream_loop
 import native_probe
@@ -239,6 +240,10 @@ def sweep(root, output):
                     for record in discrete.experiments(config["discrete"], fetch_rows, implementations, temp, ROOT):
                         emit(record)
                         summary[record["type"]] += 1
+            if "compact" in config:
+                for record in compact.trials(config["compact"],root/config["loop_probe"],temp,ROOT):
+                    emit(record)
+                    summary["compact_variants"] += 1
             for cpu in machines:
                 outcomes = []
                 for name,w in workloads.items():
@@ -265,7 +270,8 @@ def sweep(root, output):
                 emit(dict(type="candidate",cpu=cpu,eligible=eligible,outcomes=outcomes))
             if qualifiers:
                 for implementation in qualify(temp,qualifiers,programs,workloads,load(root/"matrix.json")["hardware"],root):
-                    emit(dict(type="hardware", **implementation))
+                    parts = discrete.estimate_parts(implementation["cells"], "mosfet", {"mosfet":0,"resistor":0})
+                    emit(dict(type="hardware", transistors=parts["transistors"], **implementation))
                     summary["hardware_variants"] += 1
             boolean_machines = list(map(processor.build, processor.combine(load(root/"parameters.json"))))
             boolean = processor.test(boolean_machines, load(root/"suite.json"))

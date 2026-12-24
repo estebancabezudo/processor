@@ -174,3 +174,18 @@ class NativeProbeTests(unittest.TestCase):
             self.assertEqual(result["parts"],parts)
         with self.assertRaisesRegex(ValueError,"Missing discrete"):
             estimate_parts({"$_UNKNOWN_":1},"mosfet",prices)
+
+    def test_compact_branch_relocation_and_c_initializers(self):
+        from compact import compile_rom, rom_words, ISA
+        operations = [("buffer",255),("input","n"),("constant","v",16,0x1234),
+                      ("store","n"),("sum","n","v"),("output","v")]
+        for inc in (False, True):
+            image,scratch = compile_rom(operations,inc)
+            self.assertEqual(scratch,3)
+            self.assertIn(bytes([ISA.index("LDI"),0x34]),image)
+            self.assertIn(bytes([ISA.index("LDI"),0x12]),image)
+            words = rom_words(image,16)
+            self.assertEqual(words[-1],ISA.index("STOP"))
+            targets = [w>>8 for w in words if w&255==ISA.index("JNZ")]
+            self.assertEqual([words[t]&255 for t in targets],[ISA.index("IN"),ISA.index("LOAD_X")])
+            self.assertEqual(any(w&255==ISA.index("INC_X") for w in words),inc)

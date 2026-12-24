@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 import gzip
 import json
 
+from compact import ISA as COMPACT_ISA, ARGUMENT as COMPACT_ARGUMENT, listing as compact_listing
 from native_probe import FORMAT, encode, fetch, link_bytes
 from hardware import pareto_scores, stream_key, stream_score
 
@@ -107,7 +108,72 @@ def fabrication_ranking(loops, hardware, technologies):
     return result
 
 
+def transistor_ranking(compact_rows, hardware, eligible, ids, technologies):
+    budgets = compact_rows[0]["budgets"]
+    smallest = min(r["transistors"] for r in compact_rows)
+    stream_controls = [r["transistors"] for r in technologies if "transistors" in r]
+    result = ["## Minimum transistor search", "",
+              "Eligibility requires executing a complete compiled C program through its terminal instruction and checking peripheral transactions. "
+              "The two workload contracts below have independent rankings. Counts estimate transistors inside the processor, using the "
+              "[same structural mapping](../README.md#fabrication-ranking). External instruction and data memories are listed separately.", "",
+              "### Complete buffered stream and peripheral I/O", "",
+              f"{len(compact_rows)} compact implementations passed the nine lengths of the [stream C program](../benchmarks/stream_loop.c) "
+              "in both RTL and mapped logic simulation. The oracle checks byte count, sample order, every volatile array access, "
+              "final array contents, exactly one 16-bit sum, and halt. "
+              f"Minimum compact estimate: **{smallest:,} transistors**. "
+              + (f"The smallest previously synthesized stream control estimates {min(stream_controls):,}." if stream_controls else ""), "",
+              "| Core budget | Qualified compact implementations at or below budget |","|---:|---:|"]
+    for budget in budgets:
+        result.append(f"| {budget:,} | {sum(r['transistors']<=budget for r in compact_rows)} |")
+    result.extend(["", "All variants use an eight-bit accumulator and index, an output-low latch, carry and control state. "
+                   "Program words are 8 or 16 bits. Data RAM has 512 addressable bytes. "
+                   "The compiler uses a 255-byte volatile array and three scalar bytes for the supplied source. "
+                   "Ticks and transfers refer to the 100-sample case returning 1,527. "
+                   "[Instruction effects, register roles and counting rules](../README.md#compact-processor-search).", "",
+                   "| Place | Processor · adder / ROM bus / mapping | Transistors | PC bits | ROM bytes | Ticks | RAM reads / writes |",
+                   "|---:|---|---:|---:|---:|---:|---|"])
+    positions = competition_ranks(r["transistors"] for r in compact_rows)
+    listings = {}
+    for r in sorted(compact_rows,key=lambda x:(x["transistors"],x["adder_bits"])):
+        feature = r["index_increment"]
+        key = (feature,r["program_bus_bits"])
+        listings[key] = r
+        c = next(c for c in r["cases"] if c["length"]==100)
+        name = f"8b-2r-{len(COMPACT_ISA)-int(not feature)}i-Alba"
+        result.append(f"| {positions[r['transistors']]} | [{name}](#alba-{int(feature)}-{r['program_bus_bits']}) · "
+                      f"{r['adder_bits']} / {r['program_bus_bits']} / {r['mapping']} | {r['transistors']:,} | {r['pc_bits']} | "
+                      f"{len(r['rom_words'])*r['program_bus_bits']//8} | {c['ticks']:,} | {c['ram_reads']:,} / {c['ram_writes']:,} |")
+    for (feature,bus),r in sorted(listings.items()):
+        result.extend(["",f'<a id="alba-{int(feature)}-{bus}"></a>',
+                       f"<details><summary>Alba compiled C · {bus}-bit ROM · index increment {feature}</summary>", "",
+                       "Entry address zero. Encoded words use hexadecimal; branch targets use physical program-word addresses.", "", "```text"])
+        if bus==8:
+            result.extend(compact_listing(bytes.fromhex(r["rom"])))
+        else:
+            for pc,word in enumerate(r["rom_words"]):
+                op=COMPACT_ISA[word & 255]
+                result.append(f"{pc:02x}  {word:04x}  {op}" + (f" {word>>8}" if op in COMPACT_ARGUMENT else ""))
+        result.extend(["```","","</details>"])
+    if hardware:
+        minimum = min(r["transistors"] for r in hardware)
+        result.extend(["","### Full Control32 C suite ordered by transistors","",
+                       f"{len(hardware)} synthesized implementations of {len(eligible)} qualified processors passed every "
+                       "required C workload, peripheral trace, RAM write sequence and instruction retirement check. "
+                       f"The smallest estimate is **{minimum:,} core transistors**. Control32 uses external four-field instruction records "
+                       "and a separate data bus. The compact stream compiler covers a narrower C subset.", "",
+                       "| Place | Processor / RAM / operand strategy / I/O | Adder bits / address adder / divider | Transistors | Total suite ticks |",
+                       "|---:|---|---|---:|---:|"])
+        positions = competition_ranks(r["transistors"] for r in hardware)
+        for r in sorted(hardware,key=lambda h:(h["transistors"],h["cycles"],h["key"])):
+            k=r["key"]; cpu=eligible[k]["cpu"]
+            result.append(f"| {positions[r['transistors']]} | [{cpu['id']}](#cpu-{ids[k]}) / {cpu['ram_bytes']} / "
+                          f"{cpu['strategy']} / {cpu['io']} | {r['width']} / {'shared' if r['shared'] else 'dedicated'} / "
+                          f"{r['divider']} | {r['transistors']:,} | {r['cycles']:,} |")
+    return result
+
+
 def render(snapshot, destination):
+    compact_rows = []
     implementations = []
     probes = []
     loops = []
@@ -157,6 +223,8 @@ def render(snapshot, destination):
                 for group in row["report"]["cases"]:
                     native_widths[group["word_bits"]].update(
                         checked=group["checked"], passed=group["qualified"])
+            elif row["type"] == "compact":
+                compact_rows.append(row)
             elif row["type"] == "hardware":
                 implementations.append(row)
             elif row["type"] == "summary":
@@ -178,6 +246,8 @@ def render(snapshot, destination):
                 "|---|---:|---:|---:|---:|"]
     if loops:
         sections[2:2] = fabrication_ranking(loops, fetch_hardware, discrete_rows) + [""]
+    if compact_rows:
+        sections[2:2] = transistor_ranking(compact_rows, implementations, eligible, ids, discrete_rows) + [""]
     for i, (name, data) in enumerate(workloads.items()):
         c = coverage[name]
         sections.append(f"| [{name}](#work-{i}) | {len(data['cases'])} | {c['passed']} | "

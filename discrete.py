@@ -65,9 +65,9 @@ def characterize(family, depth, config, folder, simulator):
 def estimate_parts(cells, family, prices):
     # Each entry counts inverters and two-input NOR gates for one generic cell.
     # Storage uses two gated SR latches, with local clock inversion.
-    library = {"NOT": (1, 0), "AND": (2, 1), "OR": (1, 1), "XOR": (1, 4),
+    library = {"NOT": (1, 0), "NOR": (0, 1), "AND": (2, 1), "OR": (1, 1), "XOR": (1, 4),
                "MUX": (1, 3), "DFF_P": (3, 8), "DFFE_PP": (4, 11),
-               "SDFFCE_PN0P": (6, 12), "SDFFE_PP0P": (5, 12)}
+               "SDFFCE_PN1P": (6, 12), "SDFFE_PP0N": (5, 12), "SDFFCE_PN0P": (6, 12), "SDFFE_PP0P": (5, 12)}
     inv = nor = 0
     for cell, number in cells.items():
         if cell[2:-1] not in library:
