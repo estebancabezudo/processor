@@ -189,3 +189,13 @@ class NativeProbeTests(unittest.TestCase):
             targets = [w>>8 for w in words if w&255==ISA.index("JNZ")]
             self.assertEqual([words[t]&255 for t in targets],[ISA.index("IN"),ISA.index("LOAD_X")])
             self.assertEqual(any(w&255==ISA.index("INC_X") for w in words),inc)
+
+    def test_alba_suite_link_uses_native_jumps_and_ram_scratch(self):
+        from alba_suite import link, OPS
+        code=[("ADDI",4,0,42),("LINK",1,3),("JREG",1),("JREG",1)]
+        words=link(code,0)
+        self.assertTrue(all(word < (1<<21) for word in words))
+        self.assertEqual([OPS[word>>16] for word in words[:5]], ["JMP"]*5)
+        self.assertEqual(len({word & 65535 for word in words[1:5]}),4)
+        with self.assertRaisesRegex(ValueError,"Unsupported intermediate"):
+            link([("ABSENT",4,0,0)],0)

@@ -1,6 +1,6 @@
 # Processor
 
-[Lowest transistor count by C qualification](docs/RESULTS.md#minimum-transistor-search) · [Fabrication candidates for the C stream workload](docs/RESULTS.md#fabrication-candidate-ranking) · [Processors qualified on the Control32 C suite](docs/RESULTS.md#ranking).
+[Alba and Valeria on the same C suite](docs/RESULTS.md#alba-and-valeria-on-the-same-c-suite) · [Stream and Control32 transistor counts](docs/RESULTS.md#minimum-transistor-search) · [Fabrication candidates for the C stream workload](docs/RESULTS.md#fabrication-candidate-ranking) · [Processors qualified on the Control32 C suite](docs/RESULTS.md#ranking).
 
 The generator combines the [instruction families](c-search.json), [compact instruction families](c-search-power.json), register budgets, device interfaces, RAM sizes and operand strategies in the [matrix](matrix.json). It compiles every registered C program for each distinct machine and checks every runnable input against its expected peripheral transactions. A candidate qualifies only when every case passes. The [Boolean suite](suite.json) also runs on the independent [word-logic grid](parameters.json).
 
@@ -191,7 +191,46 @@ The [matrix](matrix.json) tests both instruction buses, both choices for index i
 
 For the lowest-cost compact implementation, the [mapped circuit](docs/RESULTS.md#minimum-transistor-search) has 417 NOR gates, 188 inverters and 33 one-bit storage cells with reset and enable. The model charges two transistors per NOR gate, one per inverter and 29 per storage cell, giving 834 + 188 + 957 = 1,979 core transistors. The 36-word program occupies 72 bytes on the sixteen-bit instruction bus. In a separate gate-level check, all 256 legal lengths passed with sample byte at position i equal to 255 − ((197i + floor(i/9)) mod 256). For 255 samples the processor returned 32,798 in 4,354 ticks. This second input pattern exercises values across the unsigned byte range.
 
-The next qualification target is running the same Control32 C workloads on a small accumulator machine. That experiment needs compiler lowering for general branches, pointer-based memory, calls and multi-byte integer operations. Count each added addressing or control resource in the synthesized core, then rerun the common matrix before comparing the two families on that workload contract.
+## Alba full suite
+
+The [suite configuration](matrix.json) enables an eight-bit accumulator variant with an atomic 32-bit peripheral interface. The [compiler](alba_suite.py) reuses the same Clang frontend, C options and numerical runtime as [Control32](control32.py). It translates each intermediate instruction at compile time to ordinary Alba words. Calls, returns, shifts, signed high multiplication, unsigned division and multi-byte operations include their software sequences in external instruction memory. No intermediate instruction executes on the processor. Each hardware instruction has [hardwired control](alba_suite.sv).
+
+The programmer-visible arithmetic register is the eight-bit accumulator A. Carry holds one additional bit from addition, subtraction or rotation. The sixteen-bit program counter selects an external instruction word. A sixteen-bit data address latch selects an application word or peripheral register, and an eight-bit jump latch supplies the low part of an indirect target. A shared 24-bit transfer latch and A assemble a full peripheral word. Halt and fault are internal state. The 28 writable registers of the reference design are represented by external scratch locations when their intermediate values are used. The Alba core implements one generic register convention for up to 32 such values.
+
+The matrix simulates the register-transfer design with Icarus Verilog and replays both Yosys netlists with Verilator 5 and a C++ build toolchain. The two cores have 1,024 bytes of application RAM. Alba additionally exposes 256 external scratch bytes for compiler values and arithmetic temporaries. Application words use four little-endian bytes. For a device read, the first lane captures a single external result; subsequent lanes read the transfer latch. On a device write, the first three lanes fill that latch; writing the final lane emits one 32-bit value. The [hardware testbench](alba_suite.sv) checks read/read/write order, addresses, output, every application store and final return. Scratch transfers also consume clock ticks. External memory and device response take zero wait states. All code for a given workload is loaded unchanged across that workload's inputs.
+
+| Opcode | Mnemonic | Effect in one clock tick |
+|---:|---|---|
+| 0 | STOP | Set the halt state. |
+| 1 | LDI | Load the low byte of the operand into A. |
+| 2 | LD | Read the selected external scratch byte into A. |
+| 3 | ST | Write A to the selected external scratch byte. |
+| 4 | ADD | Add scratch and carry to A; store the low byte in A and the overflow in carry. |
+| 5 | SUB | Subtract scratch and the incoming borrow from A. Set carry when there is no borrow. |
+| 6 | AND | Replace A with its bitwise AND with scratch. |
+| 7 | OR | Replace A with its bitwise OR with scratch. |
+| 8 | XOR | Replace A with its bitwise exclusive OR with scratch. |
+| 9 | CLC | Clear carry. |
+| 10 | SEC | Set carry. |
+| 11 | ROL | Shift A left through carry. The old high bit becomes carry. |
+| 12 | ROR | Shift A right through carry. The old low bit becomes carry. |
+| 13 | JMP | Jump to the absolute instruction-word address in the operand. |
+| 14 | JZ | Jump to that address if A is zero. |
+| 15 | JNZ | Jump to that address if A is nonzero. |
+| 16 | JC | Jump to that address if carry is set. |
+| 17 | ADDRL | Copy A into the low byte of the data address latch. |
+| 18 | ADDRH | Copy A into its high byte. |
+| 19 | GET | Read the selected lane (0–3) at the latched aligned address into A. |
+| 20 | PUT | Write A to the selected lane at the latched aligned address. |
+| 21 | JLOW | Copy A into the low-byte jump latch. |
+| 22 | IJMP | Form a 16-bit logical return index from A and the jump latch. Index 65535 halts. Otherwise jump to ROM word index + 1 in the emitted jump table. |
+| 23 | FAULT | Stop with a fault. Invalid bus addresses or unassigned opcodes also fault. |
+
+The instruction ROM supplies a five-bit opcode and a sixteen-bit operand every clock. Listings charge three bytes per stored instruction, including padding. Address zero jumps to executable startup code. Jump-table entries consume ordinary ROM words and clock ticks on return. The compiler rejects images outside the 16-bit program address space. The [comparison and full native listings](docs/RESULTS.md#alba-and-valeria-on-the-same-c-suite) give the storage and executed instruction counts for each program.
+
+Use the generic mapping for the direct transistor comparison with Valeria. The separate NOR mapping applies an additional logic optimization to Alba. Both estimates charge internal storage, the device transfer latch, control and arithmetic. External RAM, ROM, the peripheral, wiring, clock drivers and board components remain outside the core count. Clock ticks quantify simulated work; wall-clock speed, energy and complete board cost require separate measurements.
+
+The largest Alba image in the current suite is the numeric workload: 11,461 instruction words or 34,383 ROM bytes with three-byte storage. Its 13 input cases consume 3,083,566 cycles, including the compiled numerical runtime. For example, the power workload receives 4,294,967,295 and 3, and emits 4,294,967,295 in one transaction. That case takes 7,499 instructions and clock ticks, including entry and return. The next comparison should include the program memory and scratch transfers in the cost of a complete board.
 
 ## Fabrication ranking
 

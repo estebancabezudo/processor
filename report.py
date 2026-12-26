@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 import gzip
 import json
 
+from alba_suite import OPS as ALBA_OPS
 from compact import ISA as COMPACT_ISA, ARGUMENT as COMPACT_ARGUMENT, listing as compact_listing
 from native_probe import FORMAT, encode, fetch, link_bytes
 from hardware import pareto_scores, stream_key, stream_score
@@ -172,7 +173,44 @@ def transistor_ranking(compact_rows, hardware, eligible, ids, technologies):
     return result
 
 
+def alba_comparison(alba, hardware, eligible, ids):
+    programs = alba["programs"]
+    lines = ["## Alba and Valeria on the same C suite", "",
+             "Both cores execute the original 32-bit computations and publish one atomic 32-bit result after two ordered peripheral reads. "
+             "Cycle counts sum simulated rising clock edges from entry through return. The hardware model assumes zero-wait external memory. "
+             "Transistor estimates cover the core and its device interface. See the [native ISA, scratch RAM and ROM contract](../README.md#alba-full-suite).", ""]
+    if alba["rejected"]:
+        lines.append("Alba excluded from ranking. Compilation failures: " + ", ".join(alba["rejected"]) + ".")
+        return lines
+    totals = sum(sum(p["cycles"]) for p in programs)
+    lines.extend([f"{len(programs)} compiled workloads, {sum(p['case_count'] for p in programs)} input cases. "
+                  "Alba passed in register-transfer simulation and both synthesized logic mappings. "
+                  "All application RAM writes matched the independent intermediate-machine trace byte for byte.", "",
+                  "| Processor | Logic mapping | Estimated core transistors | Suite clock ticks |", "|---|---|---:|---:|"])
+    for mapping, cost in alba["costs"].items():
+        lines.append(f"| [8b-1r-24i-Alba](../README.md#alba-full-suite) | {mapping} | {cost['transistors']:,} | {totals:,} |")
+    if hardware:
+        best=min(hardware,key=lambda h:(h["transistors"],h["cycles"]))
+        cpu=eligible[best["key"]]["cpu"]
+        lines.append(f"| [{cpu['id']}](#cpu-{ids[best['key']]}) | generic | {best['transistors']:,} | {best['cycles']:,} |")
+    lines.extend(["", "Each Alba clock tick executes one native instruction, including startup, arithmetic loops, dispatch jumps and return. "
+                  "Program bytes assume each 21-bit word occupies three external bytes, fetched together. "
+                  "Entry address is zero for every independently loaded image.", "",
+                  "| Compiled C workload | Cases | Program words | ROM bytes | Executed instructions / cycles |",
+                  "|---|---:|---:|---:|---:|"])
+    for i,p in enumerate(programs):
+        lines.append(f"| [{p['name']}](#alba-suite-{i}) | {p['case_count']} | {len(p['words']):,} | {3*len(p['words']):,} | {sum(p['cycles']):,} |")
+    for i,p in enumerate(programs):
+        lines.extend(["",f'<a id="alba-suite-{i}"></a>',f"<details><summary>{p['name']} · full native listing</summary>", "",
+                      "Hexadecimal address, encoded word, mnemonic and operand. [Opcode effects and operand units](../README.md#alba-full-suite).", "", "```text"])
+        for pc,word in enumerate(p["words"]):
+            lines.append(f"{pc:04x} {word:06x} {ALBA_OPS[word>>16]} {word&65535}")
+        lines.extend(["```","","</details>"])
+    return lines
+
+
 def render(snapshot, destination):
+    alba = None
     compact_rows = []
     implementations = []
     probes = []
@@ -223,6 +261,8 @@ def render(snapshot, destination):
                 for group in row["report"]["cases"]:
                     native_widths[group["word_bits"]].update(
                         checked=group["checked"], passed=group["qualified"])
+            elif row["type"] == "alba_suite":
+                alba = row
             elif row["type"] == "compact":
                 compact_rows.append(row)
             elif row["type"] == "hardware":
@@ -248,6 +288,8 @@ def render(snapshot, destination):
         sections[2:2] = fabrication_ranking(loops, fetch_hardware, discrete_rows) + [""]
     if compact_rows:
         sections[2:2] = transistor_ranking(compact_rows, implementations, eligible, ids, discrete_rows) + [""]
+    if alba:
+        sections[2:2] = alba_comparison(alba, implementations, eligible, ids) + [""]
     for i, (name, data) in enumerate(workloads.items()):
         c = coverage[name]
         sections.append(f"| [{name}](#work-{i}) | {len(data['cases'])} | {c['passed']} | "

@@ -17,6 +17,7 @@ import time
 
 from c_search import UnsupportedWordWidth, cycle_cost, generate, lower, timing_profiles
 from control32 import MASK, PORT, compile_program, run
+import alba_suite
 import compact
 import discrete
 import stream_loop
@@ -244,6 +245,10 @@ def sweep(root, output):
                 for record in compact.trials(config["compact"],root/config["loop_probe"],temp,ROOT):
                     emit(record)
                     summary["compact_variants"] += 1
+            if config.get("alba_suite") and 8 in processor.word_widths(load(root/"parameters.json")):
+                alba = alba_suite.qualify(workloads,root,temp/"alba-suite")
+                emit(alba)
+                summary["alba_suite_passed_cases"] = sum(p["case_count"] for p in alba["programs"])
             for cpu in machines:
                 outcomes = []
                 for name,w in workloads.items():

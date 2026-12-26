@@ -1,5 +1,6 @@
 {
   "discrete": {"technologies": ["mosfet", "bipolar"], "supply_v": 5, "pullup_ohm": 2200, "load_pf": 20, "unit_usd": {"mosfet": 0.18404, "bipolar": 0.08190, "resistor": 0.01293}, "rom_access_ns": 150, "ram_access_ns": 55},
+  "alba_suite": true,
   "compact": {"adder_bits": [1, 2, 4, 8], "index_increment": [false, true], "program_bus_bits": [8, 16], "logic_mappings": ["generic", "nor"], "transistor_budgets": [500, 1000, 2000]},
   "loop_probe": "benchmarks/stream_loop.c",
   "native_probe": "benchmarks/sample_sum.c",
